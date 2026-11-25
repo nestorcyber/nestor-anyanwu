@@ -1,13 +1,30 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
-import { useEditor, EditorContent } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
-import Underline from '@tiptap/extension-underline'
-import LinkExtension from '@tiptap/extension-link'
-import TextAlign from '@tiptap/extension-text-align'
-import ImageExtension from '@tiptap/extension-image'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { validateImageFile, getOptimizedImageUrl } from '@/lib/cloudinary'
+import EditorImageInspector from '@/components/admin/editor-image-inspector'
+import {
+  type ActiveEditorState,
+  type BlockTag,
+  type InlineTag,
+  type TextAlignValue,
+  prepareHtmlForEditor,
+  serializeEditorHtml,
+  saveSelection,
+  restoreSelection,
+  getActiveFormats,
+  toggleInlineMark,
+  setBlockFormat,
+  toggleListFormat,
+  setBlockTextAlign,
+  applyHyperlink,
+  removeHyperlink,
+  insertHorizontalDivider,
+  insertTableBlock,
+  modifyActiveTable,
+  insertFigureImageAtSelection,
+  sanitizePastedHtml,
+} from '@/lib/editor/rich-text-engine'
 import {
   Bold,
   Italic,
@@ -24,7 +41,7 @@ import {
   AlignJustify,
   Link as LinkIcon,
   Unlink,
-  Upload,
+  ImagePlus,
   Undo,
   Redo,
   X,
@@ -35,36 +52,10 @@ import {
   Heading4,
   Pilcrow,
   FileCode,
+  Table as TableIcon,
+  Plus,
+  Trash2,
 } from 'lucide-react'
-
-// Convert legacy markdown or plain text paragraphs to clean HTML for Tiptap
-function ensureHtmlContent(raw: string): string {
-  if (!raw) return ''
-  const trimmed = raw.trim()
-  if (trimmed.startsWith('<') && trimmed.endsWith('>')) {
-    return raw
-  }
-
-  // Basic conversion for legacy markdown articles
-  return raw
-    .split(/\n{2,}/)
-    .map((block) => {
-      const b = block.trim()
-      if (!b) return ''
-      if (b.startsWith('# ')) return `<h1>${b.slice(2)}</h1>`
-      if (b.startsWith('## ')) return `<h2>${b.slice(3)}</h2>`
-      if (b.startsWith('### ')) return `<h3>${b.slice(4)}</h3>`
-      if (b.startsWith('#### ')) return `<h4>${b.slice(5)}</h4>`
-      if (b.startsWith('> ')) return `<blockquote><p>${b.slice(2)}</p></blockquote>`
-      if (b.startsWith('![') && b.includes('](')) {
-        const alt = b.slice(2, b.indexOf(']('))
-        const src = b.slice(b.indexOf('](') + 2, b.lastIndexOf(')'))
-        return `<img src="${src}" alt="${alt}" />`
-      }
-      return `<p>${b.replace(/\n/g, '<br />')}</p>`
-    })
-    .join('')
-}
 
 type Props = {
   value: string
@@ -74,231 +65,556 @@ type Props = {
   folder?: string
 }
 
+const DEFAULT_ACTIVE: ActiveEditorState = {
+  bold: false,
+  italic: false,
+  underline: false,
+  strike: false,
+  code: false,
+  link: false,
+  linkHref: '',
+  block: 'p',
+  align: null,
+  inTable: false,
+}
+
+const MAX_HISTORY = 100
+
 export default function RichTextEditor({
   value,
   onChange,
+  placeholder = 'Write your article content here…',
   folder = 'journal',
 }: Props) {
+  const editorRef = useRef<HTMLDivElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const linkInputRef = useRef<HTMLInputElement>(null)
+  const savedRangeRef = useRef<Range | null>(null)
+  const isInternalChangeRef = useRef(false)
+  const initializedRef = useRef(false)
+
+  // Custom Undo / Redo History Stack
+  const historyRef = useRef<{ stack: string[]; index: number }>({
+    stack: [],
+    index: -1,
+  })
+  const inputDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const [active, setActive] = useState<ActiveEditorState>(DEFAULT_ACTIVE)
+  const [canUndo, setCanUndo] = useState(false)
+  const [canRedo, setCanRedo] = useState(false)
   const [showLinkModal, setShowLinkModal] = useState(false)
   const [linkUrl, setLinkUrl] = useState('')
   const [isUploading, setIsUploading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
   const [uploadError, setUploadError] = useState('')
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [selectedFigure, setSelectedFigure] = useState<HTMLElement | null>(null)
 
-  const editor = useEditor({
-    immediatelyRender: false,
-    extensions: [
-      StarterKit.configure({
-        heading: {
-          levels: [1, 2, 3, 4],
-        },
-      }),
-      Underline,
-      LinkExtension.configure({
-        openOnClick: false,
-        HTMLAttributes: {
-          class: 'text-[#0056D2] underline font-semibold hover:text-blue-600 transition-colors',
-          target: '_blank',
-          rel: 'noopener noreferrer',
-        },
-      }),
-      TextAlign.configure({
-        types: ['heading', 'paragraph'],
-      }),
-      ImageExtension.configure({
-        inline: false,
-        HTMLAttributes: {
-          class: 'rounded-2xl max-w-full my-6 border border-border/80 shadow-md mx-auto block',
-        },
-      }),
-    ],
-    content: ensureHtmlContent(value),
-    onUpdate: ({ editor }: { editor: any }) => {
-      onChange(editor.getHTML())
-    },
-    editorProps: {
-      attributes: {
-        class:
-          'article-editor-content focus:outline-none min-h-[380px] p-4 sm:p-6 text-foreground font-light text-base leading-relaxed',
-      },
-    },
-  })
+  const syncHistoryFlags = useCallback(() => {
+    const { stack, index } = historyRef.current
+    setCanUndo(index > 0)
+    setCanRedo(index >= 0 && index < stack.length - 1)
+  }, [])
 
-  // Synchronize initial value if changed externally (e.g. loaded async post)
+  const pushHistory = useCallback(
+    (html: string) => {
+      const hist = historyRef.current
+      if (hist.stack[hist.index] === html) return
+      const nextStack = hist.stack.slice(0, hist.index + 1)
+      nextStack.push(html)
+      if (nextStack.length > MAX_HISTORY) {
+        nextStack.shift()
+      }
+      historyRef.current = {
+        stack: nextStack,
+        index: nextStack.length - 1,
+      }
+      syncHistoryFlags()
+    },
+    [syncHistoryFlags]
+  )
+
+  const refreshActiveState = useCallback(() => {
+    if (!editorRef.current) return
+    setActive(getActiveFormats(editorRef.current))
+  }, [])
+
+  const emitChange = useCallback(
+    (recordHistory = true) => {
+      const root = editorRef.current
+      if (!root) return
+      const clean = serializeEditorHtml(root)
+      isInternalChangeRef.current = true
+      onChange(clean)
+      if (recordHistory) {
+        pushHistory(root.innerHTML)
+      }
+      refreshActiveState()
+    },
+    [onChange, pushHistory, refreshActiveState]
+  )
+
+  // Initialize editor content on mount and when loaded externally (e.g. async post)
   useEffect(() => {
-    if (editor && value !== editor.getHTML()) {
-      const currentHtml = editor.getHTML()
-      const formattedInput = ensureHtmlContent(value)
-      if (formattedInput && formattedInput !== currentHtml && editor.isEmpty) {
-        editor.commands.setContent(formattedInput)
+    const root = editorRef.current
+    if (!root) return
+
+    if (isInternalChangeRef.current) {
+      isInternalChangeRef.current = false
+      return
+    }
+
+    const prepared = prepareHtmlForEditor(value)
+    if (!initializedRef.current) {
+      root.innerHTML = prepared
+      historyRef.current = { stack: [root.innerHTML], index: 0 }
+      syncHistoryFlags()
+      initializedRef.current = true
+      return
+    }
+
+    // If external value changed while editor is empty
+    const currentClean = serializeEditorHtml(root).trim()
+    if (!currentClean || currentClean === '<p><br></p>' || currentClean === '<p></p>') {
+      if (value && value.trim()) {
+        root.innerHTML = prepared
+        historyRef.current = { stack: [root.innerHTML], index: 0 }
+        syncHistoryFlags()
       }
     }
-  }, [value, editor])
+  }, [value, syncHistoryFlags])
 
-  const uploadToCloudinary = async (file: File): Promise<string> => {
-    const validation = validateImageFile(file)
-    if (!validation.valid) {
-      throw new Error(validation.error || 'Invalid image file')
+  // Track selection changes inside the document to update toolbar active states
+  useEffect(() => {
+    const onSelectionChange = () => {
+      const root = editorRef.current
+      if (!root) return
+      const sel = window.getSelection()
+      if (sel && sel.rangeCount > 0 && root.contains(sel.anchorNode)) {
+        savedRangeRef.current = sel.getRangeAt(0).cloneRange()
+        setActive(getActiveFormats(root))
+      }
     }
+    document.addEventListener('selectionchange', onSelectionChange)
+    return () => document.removeEventListener('selectionchange', onSelectionChange)
+  }, [])
 
-    setIsUploading(true)
-    setUploadProgress(0)
-
-    try {
-      const sigRes = await fetch('/api/admin/upload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ folder }),
+  const selectFigure = useCallback((figure: HTMLElement | null) => {
+    const root = editorRef.current
+    if (root) {
+      root.querySelectorAll('.editor-selected-figure').forEach((el) => {
+        el.classList.remove('editor-selected-figure')
       })
-      const sig = await sigRes.json()
-      if (!sigRes.ok) throw new Error(sig.error || 'Failed to generate upload signature')
+    }
+    if (figure) {
+      figure.classList.add('editor-selected-figure')
+    }
+    setSelectedFigure(figure)
+  }, [])
 
-      const formData = new FormData()
-      formData.append('file', file)
-      formData.append('api_key', sig.apiKey)
-      formData.append('timestamp', String(sig.timestamp))
-      formData.append('signature', sig.signature)
-      formData.append('folder', sig.folder)
+  const handleUndo = useCallback(() => {
+    const root = editorRef.current
+    if (!root) return
+    const hist = historyRef.current
+    if (hist.index <= 0) return
+    hist.index -= 1
+    root.innerHTML = hist.stack[hist.index]
+    selectFigure(null)
+    syncHistoryFlags()
+    const clean = serializeEditorHtml(root)
+    isInternalChangeRef.current = true
+    onChange(clean)
+    refreshActiveState()
+  }, [onChange, refreshActiveState, selectFigure, syncHistoryFlags])
 
-      return await new Promise<string>((resolve, reject) => {
-        const xhr = new XMLHttpRequest()
-        const uploadUrl = `https://api.cloudinary.com/v1_1/${sig.cloudName}/image/upload`
+  const handleRedo = useCallback(() => {
+    const root = editorRef.current
+    if (!root) return
+    const hist = historyRef.current
+    if (hist.index >= hist.stack.length - 1) return
+    hist.index += 1
+    root.innerHTML = hist.stack[hist.index]
+    selectFigure(null)
+    syncHistoryFlags()
+    const clean = serializeEditorHtml(root)
+    isInternalChangeRef.current = true
+    onChange(clean)
+    refreshActiveState()
+  }, [onChange, refreshActiveState, selectFigure, syncHistoryFlags])
 
-        xhr.upload.addEventListener('progress', (e) => {
-          if (e.lengthComputable) {
-            setUploadProgress(Math.round((e.loaded / e.total) * 100))
-          }
-        })
+  const uploadToCloudinary = useCallback(
+    async (file: File): Promise<string> => {
+      const validation = validateImageFile(file)
+      if (!validation.valid) {
+        throw new Error(validation.error || 'Invalid image file')
+      }
 
-        xhr.addEventListener('load', () => {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            const res = JSON.parse(xhr.responseText)
-            if (res.secure_url) {
-              resolve(res.secure_url)
-            } else {
-              reject(new Error('Cloudinary response missing URL'))
-            }
-          } else {
-            reject(new Error(`Upload failed with status ${xhr.status}`))
-          }
-        })
-
-        xhr.addEventListener('error', () => reject(new Error('Network error during upload')))
-        xhr.open('POST', uploadUrl)
-        xhr.send(formData)
-      })
-    } finally {
-      setIsUploading(false)
+      setIsUploading(true)
       setUploadProgress(0)
+      setUploadError('')
+
+      try {
+        const sigRes = await fetch('/api/admin/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ folder }),
+        })
+        const sig = await sigRes.json()
+        if (!sigRes.ok) throw new Error(sig.error || 'Failed to generate upload signature')
+
+        const formData = new FormData()
+        formData.append('file', file)
+        formData.append('api_key', sig.apiKey)
+        formData.append('timestamp', String(sig.timestamp))
+        formData.append('signature', sig.signature)
+        formData.append('folder', sig.folder)
+
+        const secureUrl = await new Promise<string>((resolve, reject) => {
+          const xhr = new XMLHttpRequest()
+          const uploadUrl = `https://api.cloudinary.com/v1_1/${sig.cloudName}/image/upload`
+
+          xhr.upload.addEventListener('progress', (e) => {
+            if (e.lengthComputable) {
+              setUploadProgress(Math.round((e.loaded / e.total) * 100))
+            }
+          })
+
+          xhr.addEventListener('load', () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              const res = JSON.parse(xhr.responseText)
+              if (res.secure_url) {
+                resolve(res.secure_url)
+              } else {
+                reject(new Error('Cloudinary response missing URL'))
+              }
+            } else {
+              reject(new Error(`Upload failed with status ${xhr.status}`))
+            }
+          })
+
+          xhr.addEventListener('error', () => reject(new Error('Network error during upload')))
+          xhr.open('POST', uploadUrl)
+          xhr.send(formData)
+        })
+
+        return getOptimizedImageUrl(secureUrl, { width: 1200, quality: 'auto' })
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Upload failed'
+        setUploadError(message)
+        throw err
+      } finally {
+        setIsUploading(false)
+        setUploadProgress(0)
+      }
+    },
+    [folder]
+  )
+
+  const openLinkDialog = useCallback(() => {
+    const root = editorRef.current
+    if (!root) return
+    savedRangeRef.current = saveSelection(root) || savedRangeRef.current
+    const current = getActiveFormats(root)
+    setLinkUrl(current.linkHref || '')
+    setShowLinkModal(true)
+    setTimeout(() => {
+      linkInputRef.current?.focus()
+      linkInputRef.current?.select()
+    }, 0)
+  }, [])
+
+  const applyLink = () => {
+    const root = editorRef.current
+    if (!root) return
+    const trimmed = linkUrl.trim()
+    root.focus()
+    if (!trimmed) {
+      if (savedRangeRef.current) restoreSelection(root, savedRangeRef.current)
+      removeHyperlink(root)
+      setShowLinkModal(false)
+      emitChange(true)
+      return
     }
+
+    const formattedUrl =
+      trimmed.startsWith('http://') ||
+      trimmed.startsWith('https://') ||
+      trimmed.startsWith('mailto:') ||
+      trimmed.startsWith('/')
+        ? trimmed
+        : `https://${trimmed}`
+
+    applyHyperlink(root, savedRangeRef.current, formattedUrl)
+    setLinkUrl('')
+    setShowLinkModal(false)
+    emitChange(true)
   }
 
-  const handleInsertImage = (url: string, alt = '') => {
-    if (!editor) return
-    const optimized = getOptimizedImageUrl(url, { width: 1200, quality: 'auto' })
-    editor.chain().focus().setImage({ src: optimized, alt: alt || 'Article Image' }).run()
+  const runCommand = (fn: (root: HTMLElement) => void) => {
+    const root = editorRef.current
+    if (!root) return
+    root.focus()
+    if (savedRangeRef.current) {
+      restoreSelection(root, savedRangeRef.current)
+    }
+    fn(root)
+    savedRangeRef.current = saveSelection(root)
+    emitChange(true)
   }
+
+  const handleInline = (tag: InlineTag) => runCommand((root) => toggleInlineMark(root, tag))
+  const handleBlock = (tag: BlockTag) => runCommand((root) => setBlockFormat(root, tag))
+  const handleList = (listTag: 'ul' | 'ol') => runCommand((root) => toggleListFormat(root, listTag))
+  const handleAlign = (align: TextAlignValue) => runCommand((root) => setBlockTextAlign(root, align))
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files
-    if (files && files[0]) {
+    const file = e.target.files?.[0]
+    if (file) {
       try {
-        setUploadError('')
-        const url = await uploadToCloudinary(files[0])
-        handleInsertImage(url, files[0].name.replace(/\.[^/.]+$/, ''))
-      } catch (err) {
-        setUploadError(err instanceof Error ? err.message : 'Upload failed')
+        const url = await uploadToCloudinary(file)
+        const root = editorRef.current
+        if (root) {
+          root.focus()
+          const fig = insertFigureImageAtSelection(root, savedRangeRef.current, {
+            src: url,
+            alt: file.name.replace(/\.[^/.]+$/, ''),
+            caption: '',
+            width: 100,
+            align: 'center',
+          })
+          selectFigure(fig)
+          emitChange(true)
+        }
+      } catch {
+        // uploadError state is already populated
       }
     }
     if (e.target) e.target.value = ''
   }
 
-  const setLink = () => {
-    if (!editor) return
-    if (!linkUrl) {
-      editor.chain().focus().extendMarkRange('link').unsetLink().run()
-      setShowLinkModal(false)
-      return
+  const handleEditorInput = () => {
+    const root = editorRef.current
+    if (!root) return
+
+    // Ensure editor never becomes completely empty without a paragraph
+    if (!root.innerHTML.trim()) {
+      root.innerHTML = '<p><br></p>'
     }
 
-    const formattedUrl = linkUrl.startsWith('http://') || linkUrl.startsWith('https://') ? linkUrl : `https://${linkUrl}`
-    editor.chain().focus().extendMarkRange('link').setLink({ href: formattedUrl }).run()
-    setLinkUrl('')
-    setShowLinkModal(false)
+    const clean = serializeEditorHtml(root)
+    isInternalChangeRef.current = true
+    onChange(clean)
+    refreshActiveState()
+
+    if (inputDebounceRef.current) clearTimeout(inputDebounceRef.current)
+    inputDebounceRef.current = setTimeout(() => {
+      if (editorRef.current) {
+        pushHistory(editorRef.current.innerHTML)
+      }
+    }, 350)
   }
 
-  if (!editor) {
-    return (
-      <div className="flex min-h-[300px] items-center justify-center border border-border bg-background text-sm text-muted-foreground rounded-2xl">
-        Loading editor…
-      </div>
-    )
+  const handleEditorKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const isMod = e.ctrlKey || e.metaKey
+    const key = e.key.toLowerCase()
+
+    if (isMod && !e.shiftKey) {
+      if (key === 'b') {
+        e.preventDefault()
+        handleInline('strong')
+        return
+      }
+      if (key === 'i') {
+        e.preventDefault()
+        handleInline('em')
+        return
+      }
+      if (key === 'u') {
+        e.preventDefault()
+        handleInline('u')
+        return
+      }
+      if (key === 'k') {
+        e.preventDefault()
+        openLinkDialog()
+        return
+      }
+      if (key === 'z') {
+        e.preventDefault()
+        handleUndo()
+        return
+      }
+      if (key === 'y') {
+        e.preventDefault()
+        handleRedo()
+        return
+      }
+    }
+
+    if (isMod && e.shiftKey && key === 'z') {
+      e.preventDefault()
+      handleRedo()
+      return
+    }
   }
+
+  const handleEditorClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement
+    const figure = target.closest('figure[data-type="figure-image"]') as HTMLElement | null
+    if (figure && editorRef.current?.contains(figure)) {
+      selectFigure(figure)
+    } else {
+      selectFigure(null)
+    }
+    refreshActiveState()
+  }
+
+  const handleEditorPaste = async (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const root = editorRef.current
+    if (!root) return
+
+    // Check for pasted image files first
+    const items = e.clipboardData?.items
+    if (items) {
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i]
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile()
+          if (file) {
+            e.preventDefault()
+            const range = saveSelection(root)
+            try {
+              const url = await uploadToCloudinary(file)
+              const fig = insertFigureImageAtSelection(root, range, {
+                src: url,
+                alt: file.name.replace(/\.[^/.]+$/, '') || '',
+                caption: '',
+                width: 100,
+                align: 'center',
+              })
+              selectFigure(fig)
+              emitChange(true)
+            } catch {
+              // handled by uploadError
+            }
+            return
+          }
+        }
+      }
+    }
+
+    // Sanitize pasted HTML so external formatting doesn't break article typography
+    const html = e.clipboardData?.getData('text/html')
+    if (html) {
+      e.preventDefault()
+      const cleanHtml = sanitizePastedHtml(html)
+      const sel = window.getSelection()
+      if (sel && sel.rangeCount > 0) {
+        const range = sel.getRangeAt(0)
+        range.deleteContents()
+        const frag = range.createContextualFragment(cleanHtml)
+        range.insertNode(frag)
+        range.collapse(false)
+        sel.removeAllRanges()
+        sel.addRange(range)
+      }
+      emitChange(true)
+    }
+  }
+
+  const handleEditorDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    const files = e.dataTransfer?.files
+    if (!files || files.length === 0) return
+    const imageFile = Array.from(files).find((f) => f.type.startsWith('image/'))
+    if (!imageFile) return
+
+    e.preventDefault()
+    const root = editorRef.current
+    if (!root) return
+
+    try {
+      const url = await uploadToCloudinary(imageFile)
+      const fig = insertFigureImageAtSelection(root, savedRangeRef.current, {
+        src: url,
+        alt: imageFile.name.replace(/\.[^/.]+$/, '') || '',
+        caption: '',
+        width: 100,
+        align: 'center',
+      })
+      selectFigure(fig)
+      emitChange(true)
+    } catch {
+      // handled by uploadError
+    }
+  }
+
+  const keepSelectionMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault()
+  }
+
+  const toolbarBtnBase =
+    'p-1.5 rounded-2xl text-xs font-bold transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed'
+  const toolbarBtnActive = 'bg-[#0056D2] text-white shadow-xs'
+  const toolbarBtnIdle = 'text-muted-foreground hover:bg-secondary hover:text-foreground'
 
   return (
     <div className="space-y-3">
       {/* Sticky Rich Text Formatting Toolbar */}
       <div className="sticky top-28 z-10 flex flex-wrap items-center gap-1 p-2 rounded-2xl border border-border/90 bg-card/95 backdrop-blur shadow-2xs">
-        {/* Text Formatting Group */}
+        {/* Inline Formatting Group */}
         <div className="flex items-center gap-0.5 border-r border-border/70 pr-1.5 mr-1">
           <button
             type="button"
-            onClick={() => editor.chain().focus().toggleBold().run()}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive('bold')
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
-            title="Bold (Ctrl+B)"
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleInline('strong')}
+            className={`${toolbarBtnBase} ${active.bold ? toolbarBtnActive : toolbarBtnIdle}`}
+            title="Bold (Ctrl+B / Cmd+B)"
+            aria-label="Bold"
+            aria-pressed={active.bold}
           >
             <Bold className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().toggleItalic().run()}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive('italic')
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
-            title="Italic (Ctrl+I)"
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleInline('em')}
+            className={`${toolbarBtnBase} ${active.italic ? toolbarBtnActive : toolbarBtnIdle}`}
+            title="Italic (Ctrl+I / Cmd+I)"
+            aria-label="Italic"
+            aria-pressed={active.italic}
           >
             <Italic className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().toggleUnderline().run()}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive('underline')
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
-            title="Underline (Ctrl+U)"
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleInline('u')}
+            className={`${toolbarBtnBase} ${active.underline ? toolbarBtnActive : toolbarBtnIdle}`}
+            title="Underline (Ctrl+U / Cmd+U)"
+            aria-label="Underline"
+            aria-pressed={active.underline}
           >
             <UnderlineIcon className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().toggleStrike().run()}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive('strike')
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleInline('s')}
+            className={`${toolbarBtnBase} ${active.strike ? toolbarBtnActive : toolbarBtnIdle}`}
             title="Strikethrough"
+            aria-label="Strikethrough"
+            aria-pressed={active.strike}
           >
             <Strikethrough className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().toggleCode().run()}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive('code')
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleInline('code')}
+            className={`${toolbarBtnBase} ${active.code ? toolbarBtnActive : toolbarBtnIdle}`}
             title="Inline Code"
+            aria-label="Inline Code"
+            aria-pressed={active.code}
           >
             <Code className="w-4 h-4" />
           </button>
@@ -308,121 +624,107 @@ export default function RichTextEditor({
         <div className="flex items-center gap-0.5 border-r border-border/70 pr-1.5 mr-1">
           <button
             type="button"
-            onClick={() => editor.chain().focus().setParagraph().run()}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive('paragraph') && !editor.isActive('heading')
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleBlock('p')}
+            className={`${toolbarBtnBase} ${active.block === 'p' ? toolbarBtnActive : toolbarBtnIdle}`}
             title="Normal Paragraph"
+            aria-label="Normal Paragraph"
           >
             <Pilcrow className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-            className={`p-1.5 rounded-2xl text-xs font-extrabold transition-all ${
-              editor.isActive('heading', { level: 1 })
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleBlock('h1')}
+            className={`${toolbarBtnBase} ${active.block === 'h1' ? toolbarBtnActive : toolbarBtnIdle}`}
             title="Heading 1"
+            aria-label="Heading 1"
           >
             <Heading1 className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-            className={`p-1.5 rounded-2xl text-xs font-extrabold transition-all ${
-              editor.isActive('heading', { level: 2 })
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleBlock('h2')}
+            className={`${toolbarBtnBase} ${active.block === 'h2' ? toolbarBtnActive : toolbarBtnIdle}`}
             title="Heading 2"
+            aria-label="Heading 2"
           >
             <Heading2 className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-            className={`p-1.5 rounded-2xl text-xs font-extrabold transition-all ${
-              editor.isActive('heading', { level: 3 })
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleBlock('h3')}
+            className={`${toolbarBtnBase} ${active.block === 'h3' ? toolbarBtnActive : toolbarBtnIdle}`}
             title="Heading 3"
+            aria-label="Heading 3"
           >
             <Heading3 className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().toggleHeading({ level: 4 }).run()}
-            className={`p-1.5 rounded-2xl text-xs font-extrabold transition-all ${
-              editor.isActive('heading', { level: 4 })
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleBlock('h4')}
+            className={`${toolbarBtnBase} ${active.block === 'h4' ? toolbarBtnActive : toolbarBtnIdle}`}
             title="Heading 4"
+            aria-label="Heading 4"
           >
             <Heading4 className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Lists & Quotes */}
+        {/* Lists, Quotes, Code Block & Divider */}
         <div className="flex items-center gap-0.5 border-r border-border/70 pr-1.5 mr-1">
           <button
             type="button"
-            onClick={() => editor.chain().focus().toggleBulletList().run()}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive('bulletList')
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleList('ul')}
+            className={`${toolbarBtnBase} ${active.block === 'ul' ? toolbarBtnActive : toolbarBtnIdle}`}
             title="Bullet List"
+            aria-label="Bullet List"
           >
             <List className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().toggleOrderedList().run()}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive('orderedList')
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleList('ol')}
+            className={`${toolbarBtnBase} ${active.block === 'ol' ? toolbarBtnActive : toolbarBtnIdle}`}
             title="Numbered List"
+            aria-label="Numbered List"
           >
             <ListOrdered className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().toggleBlockquote().run()}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive('blockquote')
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleBlock('blockquote')}
+            className={`${toolbarBtnBase} ${
+              active.block === 'blockquote' ? toolbarBtnActive : toolbarBtnIdle
             }`}
             title="Blockquote"
+            aria-label="Blockquote"
           >
             <Quote className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive('codeBlock')
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleBlock('pre')}
+            className={`${toolbarBtnBase} ${active.block === 'pre' ? toolbarBtnActive : toolbarBtnIdle}`}
             title="Code Block"
+            aria-label="Code Block"
           >
             <FileCode className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().setHorizontalRule().run()}
-            className="p-1.5 rounded-2xl text-xs font-bold text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => runCommand((root) => insertHorizontalDivider(root))}
+            className={`${toolbarBtnBase} ${toolbarBtnIdle}`}
             title="Horizontal Divider Line"
+            aria-label="Horizontal Divider Line"
           >
             <Minus className="w-4 h-4" />
           </button>
@@ -432,79 +734,67 @@ export default function RichTextEditor({
         <div className="flex items-center gap-0.5 border-r border-border/70 pr-1.5 mr-1">
           <button
             type="button"
-            onClick={() => editor.chain().focus().setTextAlign('left').run()}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive({ textAlign: 'left' })
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleAlign('left')}
+            className={`${toolbarBtnBase} ${active.align === 'left' ? toolbarBtnActive : toolbarBtnIdle}`}
             title="Align Left"
+            aria-label="Align Left"
           >
             <AlignLeft className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().setTextAlign('center').run()}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive({ textAlign: 'center' })
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleAlign('center')}
+            className={`${toolbarBtnBase} ${active.align === 'center' ? toolbarBtnActive : toolbarBtnIdle}`}
             title="Align Center"
+            aria-label="Align Center"
           >
             <AlignCenter className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().setTextAlign('right').run()}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive({ textAlign: 'right' })
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleAlign('right')}
+            className={`${toolbarBtnBase} ${active.align === 'right' ? toolbarBtnActive : toolbarBtnIdle}`}
             title="Align Right"
+            aria-label="Align Right"
           >
             <AlignRight className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().setTextAlign('justify').run()}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive({ textAlign: 'justify' })
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => handleAlign('justify')}
+            className={`${toolbarBtnBase} ${active.align === 'justify' ? toolbarBtnActive : toolbarBtnIdle}`}
             title="Justify Text"
+            aria-label="Justify Text"
           >
             <AlignJustify className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Links & Cloudinary Image Upload */}
+        {/* Links, Table & Inline Image Upload */}
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => {
-              const previousUrl = editor.getAttributes('link').href
-              setLinkUrl(previousUrl || '')
-              setShowLinkModal(true)
-            }}
-            className={`p-1.5 rounded-2xl text-xs font-bold transition-all ${
-              editor.isActive('link')
-                ? 'bg-[#0056D2] text-white shadow-xs'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-            }`}
-            title="Insert Link"
+            onMouseDown={keepSelectionMouseDown}
+            onClick={openLinkDialog}
+            className={`${toolbarBtnBase} ${active.link ? toolbarBtnActive : toolbarBtnIdle}`}
+            title="Insert or Edit Link (Ctrl+K / Cmd+K)"
+            aria-label="Insert or Edit Link"
           >
             <LinkIcon className="w-4 h-4" />
           </button>
 
-          {editor.isActive('link') && (
+          {active.link && (
             <button
               type="button"
-              onClick={() => editor.chain().focus().unsetLink().run()}
-              className="p-1.5 rounded-2xl text-xs font-bold text-muted-foreground hover:bg-red-500/10 hover:text-red-500 transition-all"
+              onMouseDown={keepSelectionMouseDown}
+              onClick={() => runCommand((root) => removeHyperlink(root))}
+              className="p-1.5 rounded-2xl text-xs font-bold text-muted-foreground hover:bg-red-500/10 hover:text-red-500 cursor-pointer transition-all"
               title="Remove Link"
+              aria-label="Remove Link"
             >
               <Unlink className="w-4 h-4" />
             </button>
@@ -512,13 +802,30 @@ export default function RichTextEditor({
 
           <button
             type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isUploading}
-            className="inline-flex items-center gap-1.5 rounded-2xl border border-border bg-card px-2.5 py-1.5 text-xs font-bold text-foreground hover:bg-secondary transition-colors shadow-2xs cursor-pointer ml-1"
-            title="Upload image directly to article body"
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => runCommand((root) => insertTableBlock(root, 3, 3))}
+            className={`${toolbarBtnBase} ${active.inTable ? toolbarBtnActive : toolbarBtnIdle}`}
+            title="Insert Table"
+            aria-label="Insert Table"
           >
-            <Upload className="w-3.5 h-3.5 text-[#0056D2]" />
-            <span>Upload Image</span>
+            <TableIcon className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => {
+              if (editorRef.current) {
+                savedRangeRef.current = saveSelection(editorRef.current) || savedRangeRef.current
+              }
+              fileInputRef.current?.click()
+            }}
+            disabled={isUploading}
+            className="inline-flex items-center gap-1.5 rounded-2xl border border-border bg-card px-2.5 py-1.5 text-xs font-bold text-foreground hover:bg-secondary transition-colors shadow-2xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ml-1"
+            title="Insert image at current cursor position"
+          >
+            <ImagePlus className="w-3.5 h-3.5 text-[#0056D2]" />
+            <span>Insert Image</span>
           </button>
 
           <input
@@ -534,24 +841,77 @@ export default function RichTextEditor({
         <div className="flex items-center gap-0.5 ml-auto">
           <button
             type="button"
-            onClick={() => editor.chain().focus().undo().run()}
-            disabled={!editor.can().undo()}
-            className="p-1.5 rounded-2xl text-xs text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-30 transition-all"
-            title="Undo"
+            onMouseDown={keepSelectionMouseDown}
+            onClick={handleUndo}
+            disabled={!canUndo}
+            className={`${toolbarBtnBase} ${toolbarBtnIdle}`}
+            title="Undo (Ctrl+Z / Cmd+Z)"
+            aria-label="Undo"
           >
             <Undo className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => editor.chain().focus().redo().run()}
-            disabled={!editor.can().redo()}
-            className="p-1.5 rounded-2xl text-xs text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-30 transition-all"
-            title="Redo"
+            onMouseDown={keepSelectionMouseDown}
+            onClick={handleRedo}
+            disabled={!canRedo}
+            className={`${toolbarBtnBase} ${toolbarBtnIdle}`}
+            title="Redo (Ctrl+Y / Cmd+Shift+Z)"
+            aria-label="Redo"
           >
             <Redo className="w-4 h-4" />
           </button>
         </div>
       </div>
+
+      {/* Contextual Table Controls */}
+      {active.inTable && (
+        <div className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-2xl border border-border bg-card text-xs">
+          <span className="font-mono font-semibold text-muted-foreground">Table:</span>
+          <button
+            type="button"
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => runCommand((root) => modifyActiveTable(root, 'addRow'))}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-2xl border border-border hover:bg-secondary cursor-pointer font-semibold"
+          >
+            <Plus className="w-3 h-3" />
+            <span>Add Row</span>
+          </button>
+          <button
+            type="button"
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => runCommand((root) => modifyActiveTable(root, 'addCol'))}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-2xl border border-border hover:bg-secondary cursor-pointer font-semibold"
+          >
+            <Plus className="w-3 h-3" />
+            <span>Add Column</span>
+          </button>
+          <button
+            type="button"
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => runCommand((root) => modifyActiveTable(root, 'deleteTable'))}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-2xl border border-red-500/30 text-red-500 hover:bg-red-500/10 cursor-pointer font-semibold ml-auto"
+          >
+            <Trash2 className="w-3 h-3" />
+            <span>Delete Table</span>
+          </button>
+        </div>
+      )}
+
+      {/* Selected Image Inspector */}
+      {selectedFigure && (
+        <EditorImageInspector
+          figure={selectedFigure}
+          onUploadFile={uploadToCloudinary}
+          onMutate={() => emitChange(true)}
+          onRemove={() => {
+            selectedFigure.remove()
+            selectFigure(null)
+            emitChange(true)
+          }}
+          onClose={() => selectFigure(null)}
+        />
+      )}
 
       {/* Cloudinary Progress & Errors */}
       {isUploading && (
@@ -563,7 +923,10 @@ export default function RichTextEditor({
               <span>{uploadProgress}%</span>
             </div>
             <div className="h-1.5 w-full bg-secondary rounded-2xl overflow-hidden">
-              <div className="h-full bg-[#0056D2] transition-all duration-200" style={{ width: `${uploadProgress}%` }} />
+              <div
+                className="h-full bg-[#0056D2] transition-all duration-200"
+                style={{ width: `${uploadProgress}%` }}
+              />
             </div>
           </div>
         </div>
@@ -572,7 +935,11 @@ export default function RichTextEditor({
       {uploadError && (
         <div className="p-3 rounded-2xl border border-red-500/30 bg-red-500/10 text-red-500 text-xs flex items-center justify-between">
           <span>Upload error: {uploadError}</span>
-          <button type="button" onClick={() => setUploadError('')} className="text-red-400 hover:text-red-300">
+          <button
+            type="button"
+            onClick={() => setUploadError('')}
+            className="text-red-400 hover:text-red-300 cursor-pointer"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -582,100 +949,64 @@ export default function RichTextEditor({
       {showLinkModal && (
         <div className="p-3 rounded-2xl border border-border bg-card shadow-lg flex items-center gap-2 max-w-md">
           <input
+            ref={linkInputRef}
             type="url"
             placeholder="https://example.com"
             value={linkUrl}
             onChange={(e) => setLinkUrl(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                e.stopPropagation()
+                applyLink()
+              } else if (e.key === 'Escape') {
+                e.preventDefault()
+                e.stopPropagation()
+                setShowLinkModal(false)
+                editorRef.current?.focus()
+              }
+            }}
             className="flex-1 px-3 py-1.5 text-xs rounded-2xl border border-border bg-background text-foreground focus:outline-none focus:border-[#0056D2]"
           />
           <button
             type="button"
-            onClick={setLink}
-            className="px-3 py-1.5 text-xs font-bold bg-[#0056D2] text-white rounded-2xl hover:bg-[#0044a8] transition-colors"
+            onClick={applyLink}
+            className="px-3 py-1.5 text-xs font-bold bg-[#0056D2] text-white rounded-2xl hover:bg-[#0044a8] cursor-pointer transition-colors"
           >
             Apply Link
           </button>
           <button
             type="button"
-            onClick={() => setShowLinkModal(false)}
-            className="p-1.5 text-muted-foreground hover:text-foreground"
+            onClick={() => {
+              setShowLinkModal(false)
+              editorRef.current?.focus()
+            }}
+            className="p-1.5 text-muted-foreground hover:text-foreground cursor-pointer"
+            title="Cancel (Esc)"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* Tiptap Visual Canvas */}
+      {/* Independent Native ContentEditable Canvas */}
       <div className="border border-border/80 rounded-2xl bg-card overflow-hidden shadow-2xs">
-        <EditorContent editor={editor} />
+        <div
+          ref={editorRef}
+          contentEditable
+          suppressContentEditableWarning
+          role="textbox"
+          aria-multiline="true"
+          aria-label="Article content editor"
+          data-placeholder={placeholder}
+          onInput={handleEditorInput}
+          onKeyDown={handleEditorKeyDown}
+          onClick={handleEditorClick}
+          onPaste={handleEditorPaste}
+          onDrop={handleEditorDrop}
+          className="article-editor-content cursor-text focus:outline-none min-h-[380px] p-4 sm:p-6 text-foreground font-light text-base leading-relaxed"
+        />
       </div>
-
-      <style jsx global>{`
-        .article-editor-content p {
-          margin-bottom: 1.25rem;
-          line-height: 1.75;
-        }
-        .article-editor-content h1 {
-          font-size: 2.25rem;
-          font-weight: 800;
-          margin-top: 2rem;
-          margin-bottom: 1rem;
-          line-height: 1.2;
-        }
-        .article-editor-content h2 {
-          font-size: 1.75rem;
-          font-weight: 800;
-          margin-top: 1.75rem;
-          margin-bottom: 0.85rem;
-          line-height: 1.25;
-        }
-        .article-editor-content h3 {
-          font-size: 1.35rem;
-          font-weight: 700;
-          margin-top: 1.5rem;
-          margin-bottom: 0.75rem;
-        }
-        .article-editor-content h4 {
-          font-size: 1.1rem;
-          font-weight: 700;
-          margin-top: 1.25rem;
-          margin-bottom: 0.5rem;
-        }
-        .article-editor-content blockquote {
-          border-left: 4px solid #0056D2;
-          padding-left: 1rem;
-          font-style: italic;
-          margin-top: 1.25rem;
-          margin-bottom: 1.25rem;
-          opacity: 0.9;
-        }
-        .article-editor-content ul {
-          list-style-type: disc;
-          padding-left: 1.5rem;
-          margin-bottom: 1.25rem;
-        }
-        .article-editor-content ol {
-          list-style-type: decimal;
-          padding-left: 1.5rem;
-          margin-bottom: 1.25rem;
-        }
-        .article-editor-content pre {
-          background-color: rgba(15, 23, 42, 0.9);
-          color: #f8fafc;
-          padding: 1rem;
-          border-radius: var(--radius);
-          font-family: monospace;
-          margin-top: 1.25rem;
-          margin-bottom: 1.25rem;
-          overflow-x: auto;
-        }
-        .article-editor-content hr {
-          border: none;
-          border-top: 1px solid var(--border);
-          margin-top: 2rem;
-          margin-bottom: 2rem;
-        }
-      `}</style>
     </div>
   )
 }

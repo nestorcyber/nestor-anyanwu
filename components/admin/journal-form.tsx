@@ -1,7 +1,8 @@
 'use client'
 
-import { FormEvent, useState } from 'react'
+import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Eye } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { slugify } from '@/lib/utils/slug'
 import ImageUpload from '@/components/admin/image-upload'
@@ -47,6 +48,49 @@ export default function JournalForm({ initial }: Props) {
   const [content, setContent] = useState(initial?.content ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+
+  const previewStorageKey = useMemo(
+    () => `nestor_article_preview:${initial?.id || initial?.slug || 'new'}`,
+    [initial?.id, initial?.slug]
+  )
+
+  const buildPreviewPayload = () => ({
+    title: title || 'Untitled Article',
+    excerpt: excerpt || '',
+    coverImage: coverImage || null,
+    category,
+    tags: tags
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean),
+    publishedDate: publishedDate || new Date().toISOString().split('T')[0],
+    author: author || 'Nestor Anyanwu',
+    content,
+    draft,
+    updatedAt: Date.now(),
+  })
+
+  // Keep open preview tab updated live whenever the user edits in the dashboard
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(previewStorageKey) !== null) {
+        localStorage.setItem(previewStorageKey, JSON.stringify(buildPreviewPayload()))
+      }
+    } catch {
+      // ignore storage errors
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [title, excerpt, coverImage, category, tags, publishedDate, author, content, draft, previewStorageKey])
+
+  function onPreview() {
+    try {
+      localStorage.setItem(previewStorageKey, JSON.stringify(buildPreviewPayload()))
+    } catch {
+      // ignore storage errors
+    }
+    const url = `/admin/journal/preview?key=${encodeURIComponent(previewStorageKey)}`
+    window.open(url, 'nestor_article_preview', 'noopener')
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -165,6 +209,15 @@ export default function JournalForm({ initial }: Props) {
               Delete
             </button>
           )}
+          <button
+            type="button"
+            onClick={onPreview}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-2xl border border-[#0056D2]/40 bg-[#0056D2]/10 text-[#0056D2] hover:bg-[#0056D2]/20 transition-colors cursor-pointer shadow-2xs"
+            title="Preview article with unsaved changes in a new tab"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>Preview</span>
+          </button>
           <PrimaryButton type="submit" disabled={saving}>
             {saving ? 'Saving…' : initial ? 'Update Article' : 'Publish Article'}
           </PrimaryButton>

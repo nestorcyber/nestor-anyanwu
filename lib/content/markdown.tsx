@@ -39,7 +39,21 @@ const SAFE_ARTICLE_HTML_CONFIG = {
     'th',
     'td',
   ],
-  ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class', 'target', 'rel', 'width', 'height'],
+  ALLOWED_ATTR: [
+    'href',
+    'src',
+    'alt',
+    'title',
+    'class',
+    'style',
+    'target',
+    'rel',
+    'width',
+    'height',
+    'data-type',
+    'data-align',
+    'data-width',
+  ],
   ALLOW_DATA_ATTR: false,
   ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto):|\/|#)/i,
 }
@@ -60,7 +74,10 @@ function formatMarkdownSpacing(rawContent: string): string {
 export function Markdown({ content }: { content: string }) {
   if (!content) return null
 
-  const isHtml = content.trim().startsWith('<') && content.trim().endsWith('>')
+  const trimmed = content.trim()
+  const isHtml =
+    /^<(?:p|h[1-6]|div|figure|blockquote|ul|ol|pre|hr|img|table)\b/i.test(trimmed) ||
+    (trimmed.startsWith('<') && trimmed.endsWith('>'))
 
   if (isHtml) {
     const cleanHtml = sanitizeArticleHtml(content)

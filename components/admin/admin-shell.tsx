@@ -173,6 +173,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const pathname = usePathname()
   const router = useRouter()
   const isLogin = pathname === '/admin/login'
+  const isPreview = pathname === '/admin/journal/preview'
   const [open, setOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -224,7 +225,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     router.refresh()
   }
 
-  if (isLogin) {
+  if (isLogin || isPreview) {
     return <>{children}</>
   }
 

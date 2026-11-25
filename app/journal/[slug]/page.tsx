@@ -2,10 +2,10 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getJournalArticleBySlug, getJournalArticles } from '@/lib/content'
-import { Markdown } from '@/lib/content/markdown'
+import ArticlePresentation from '@/components/journal/article-presentation'
 import { safeJsonLd } from '@/lib/security'
 import Footer from '@/components/footer'
-import { Calendar, User, ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import type { Metadata } from 'next'
 
 interface Props {
@@ -97,52 +97,22 @@ export default async function JournalDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <main className="min-h-screen bg-background text-foreground pt-14 md:pt-16 pb-16 md:pb-24">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 pt-2 sm:pt-4">
-          {/* Article Header (Full Width) */}
-          <header className="space-y-4 w-full mb-8 sm:mb-10">
-            <h1 className="text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-tight">
-              {article.title}
-            </h1>
+      <main className="min-h-screen bg-background text-foreground pt-20 md:pt-24 pb-16 md:pb-24">
+        <div className="max-w-7xl mx-auto px-4 md:px-8">
+          {/* Back Navigation */}
+          <div className="max-w-4xl mx-auto mb-6">
+            <Link
+              href="/journal"
+              className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground hover:text-[#0056D2] transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Journal</span>
+            </Link>
+          </div>
 
-            <p className="text-base md:text-xl text-muted-foreground font-light leading-relaxed max-w-5xl">
-              {article.excerpt}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-6 pt-4 border-t border-border/40 text-xs text-muted-foreground font-mono">
-              <span className="flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-[#0056D2]" />
-                {article.author || 'Nestor Anyanwu'}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#0056D2]" />
-                {new Date(article.publishedDate).toLocaleDateString('en-US', {
-                  month: 'long',
-                  day: 'numeric',
-                  year: 'numeric',
-                })}
-              </span>
-            </div>
-          </header>
-
-          {/* Hero Cover Image */}
-          {article.coverImage && (
-            <div className="relative w-full h-[320px] md:h-[500px] mb-12 sm:mb-16 overflow-hidden border border-border rounded-2xl shadow-lg">
-              <Image
-                src={article.coverImage}
-                alt={article.title}
-                fill
-                className="object-cover"
-                priority
-              />
-            </div>
-          )}
-
-          {/* Article Body Content */}
-          <div className="max-w-3xl mx-auto mb-16 md:mb-24">
-            <article className="text-foreground/90 text-base md:text-lg leading-relaxed font-light space-y-6">
-              <Markdown content={article.content} />
-            </article>
+          {/* Self-Contained Article Card */}
+          <div className="mb-16 md:mb-24">
+            <ArticlePresentation article={article} />
           </div>
 
           {/* Related Articles (Full-Width Responsive Grid with Balanced Padding) */}
