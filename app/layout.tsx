@@ -1,26 +1,11 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { Analytics } from "@vercel/analytics/next"
-import { Plus_Jakarta_Sans, Inter } from "next/font/google"
 import SiteShell from "@/components/site-shell"
 import { ThemeProvider } from "@/components/theme-provider"
 import GoogleAnalytics from "@/components/analytics/google-analytics"
 import { safeJsonLd } from "@/lib/security"
 import "./globals.css"
-
-const headingFont = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-heading-fallback",
-  display: "swap",
-  weight: ["400", "500", "600", "700", "800"],
-})
-
-const bodyFont = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans-fallback",
-  display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
-})
 
 
 export const metadata: Metadata = {
@@ -195,8 +180,15 @@ export default function RootLayout({
   }
 
   return (
-    <html lang="en" className={`bg-background ${headingFont.variable} ${bodyFont.variable}`} suppressHydrationWarning>
+    <html lang="en" className="bg-background" suppressHydrationWarning>
       <head suppressHydrationWarning>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://db.onlinewebfonts.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />

@@ -4,9 +4,9 @@ const isProd = process.env.NODE_ENV === "production"
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"} https://www.googletagmanager.com https://va.vercel-scripts.com`,
-  "style-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https://res.cloudinary.com https://hebbkx1anhila5yf.public.blob.vercel-storage.com https://api.iconify.design https://cdn.simpleicons.org https://www.google-analytics.com https://www.googletagmanager.com",
-  "font-src 'self' data: https://cdn.jsdelivr.net https://db.onlinewebfonts.com",
+  "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://db.onlinewebfonts.com",
   "connect-src 'self' https://*.supabase.co https://api.cloudinary.com https://api.iconify.design https://www.google-analytics.com https://www.googletagmanager.com https://vitals.vercel-insights.com",
   "media-src 'self' https://res.cloudinary.com https://hebbkx1anhila5yf.public.blob.vercel-storage.com",
   "object-src 'none'",
