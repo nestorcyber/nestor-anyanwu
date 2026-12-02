@@ -84,7 +84,7 @@ export function Markdown({ content }: { content: string }) {
 
     return (
       <div
-        className="article-content text-foreground/90 font-light text-base md:text-lg leading-relaxed md:leading-loose space-y-6"
+        className="article-content text-foreground/95 font-normal text-[17px] md:text-[18px] leading-[1.82] space-y-6"
         dangerouslySetInnerHTML={{ __html: cleanHtml }}
       />
     )

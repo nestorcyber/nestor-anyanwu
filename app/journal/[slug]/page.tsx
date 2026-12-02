@@ -2,10 +2,11 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getJournalArticleBySlug, getJournalArticles } from '@/lib/content'
+import { getSocialShareImageUrl } from '@/lib/cloudinary'
 import ArticlePresentation from '@/components/journal/article-presentation'
 import { safeJsonLd } from '@/lib/security'
 import Footer from '@/components/footer'
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import type { Metadata } from 'next'
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export const revalidate = 3600
+export const dynamicParams = true
 
 export async function generateStaticParams() {
   const articles = await getJournalArticles()
@@ -26,28 +28,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await getJournalArticleBySlug(slug)
   if (!article) return { title: 'Article Not Found' }
 
-  const articleUrl = `/journal/${article.slug}`
+  const canonicalPath = `/journal/${article.slug}`
+  const absoluteUrl = `https://nestor.name.ng${canonicalPath}`
+  const displayTitle = article.seoTitle || article.title
+  const displayDescription = article.seoDescription || article.excerpt || article.title
+  const ogImage = getSocialShareImageUrl(article.coverImage)
 
   return {
-    title: `${article.seoTitle || article.title} | Nestor Cyber Journal`,
-    description: article.seoDescription || article.excerpt,
+    title: `${displayTitle} | Nestor Cyber Journal`,
+    description: displayDescription,
     alternates: {
-      canonical: articleUrl,
+      canonical: canonicalPath,
     },
     openGraph: {
-      title: article.title,
-      description: article.excerpt,
-      url: articleUrl,
+      title: displayTitle,
+      description: displayDescription,
+      url: absoluteUrl,
+      siteName: 'Nestor Anyanwu',
       type: 'article',
       publishedTime: article.publishedDate,
       authors: [article.author || 'Nestor Anyanwu'],
-      images: article.coverImage ? [{ url: article.coverImage }] : [],
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: displayTitle,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: article.title,
-      description: article.excerpt,
-      images: article.coverImage ? [article.coverImage] : [],
+      title: displayTitle,
+      description: displayDescription,
+      images: [ogImage],
     },
   }
 }
@@ -97,24 +111,13 @@ export default async function JournalDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <main className="min-h-screen bg-background text-foreground pt-20 md:pt-24 pb-16 md:pb-24">
+      <main className="min-h-screen bg-background text-foreground pt-0 pb-16 md:pb-24">
+        {/* Split Hero + Editorial Article Content */}
+        <div className="mb-12 md:mb-20">
+          <ArticlePresentation article={article} shareUrl={articleUrl} />
+        </div>
+
         <div className="max-w-7xl mx-auto px-4 md:px-8">
-          {/* Back Navigation */}
-          <div className="max-w-4xl mx-auto mb-6">
-            <Link
-              href="/journal"
-              className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground hover:text-[#0056D2] transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Journal</span>
-            </Link>
-          </div>
-
-          {/* Self-Contained Article Card */}
-          <div className="mb-16 md:mb-24">
-            <ArticlePresentation article={article} />
-          </div>
-
           {/* Related Articles (Full-Width Responsive Grid with Balanced Padding) */}
           {relatedArticles.length > 0 && (
             <div className="w-full pt-10 border-t border-border space-y-6 mb-12 md:mb-20">
@@ -171,8 +174,8 @@ export default async function JournalDetailPage({ params }: Props) {
             </div>
           )}
         </div>
-        <Footer />
       </main>
+      <Footer />
     </>
   )
 }

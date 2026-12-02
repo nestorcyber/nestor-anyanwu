@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
 import { createPublicClient } from '@/lib/supabase/public'
+import { calculateReadingTime } from '@/lib/content/reading-time'
 import type { ImpactStat, Tables } from '@/lib/supabase/types'
 import {
   journeyTimeline,
@@ -60,6 +61,8 @@ export type JournalArticle = {
   seoTitle: string | null
   seoDescription: string | null
   content: string
+  readingTimeMinutes: number
+  wordCount: number
 }
 
 export type PortfolioProject = {
@@ -205,6 +208,7 @@ const defaultSettings: SiteSettings = {
 }
 
 function mapJournal(row: Tables<'journal_articles'>): JournalArticle {
+  const reading = calculateReadingTime(row.content || '')
   return {
     id: row.id,
     slug: row.slug,
@@ -221,6 +225,8 @@ function mapJournal(row: Tables<'journal_articles'>): JournalArticle {
     seoTitle: row.seo_title,
     seoDescription: row.seo_description,
     content: row.content,
+    readingTimeMinutes: reading.minutes,
+    wordCount: reading.wordCount,
   }
 }
 
@@ -274,23 +280,28 @@ function db() {
 export async function getJournalArticles(): Promise<JournalArticle[]> {
   const localFiles = readLocalMdxDir('journal')
   const localArticles: JournalArticle[] = localFiles
-    .map(({ slug, data, content }) => ({
-      id: slug,
-      slug,
-      title: data.title ?? slug,
-      excerpt: data.excerpt ?? '',
-      coverImage: data.coverImage || PLACEHOLDER,
-      category: data.category ?? 'Technology',
-      tags: data.tags ?? [],
-      featured: !!data.featured,
-      pinned: !!data.pinned,
-      publishedDate: data.publishedDate ? String(data.publishedDate) : '2026-01-15',
-      lastUpdated: data.lastUpdated ? String(data.lastUpdated) : null,
-      author: data.author ?? 'Nestor Anyanwu',
-      seoTitle: data.seoTitle ?? null,
-      seoDescription: data.seoDescription ?? null,
-      content,
-    }))
+    .map(({ slug, data, content }) => {
+      const reading = calculateReadingTime(content || '')
+      return {
+        id: slug,
+        slug,
+        title: data.title ?? slug,
+        excerpt: data.excerpt ?? '',
+        coverImage: data.coverImage || PLACEHOLDER,
+        category: data.category ?? 'Technology',
+        tags: data.tags ?? [],
+        featured: !!data.featured,
+        pinned: !!data.pinned,
+        publishedDate: data.publishedDate ? String(data.publishedDate) : '2026-01-15',
+        lastUpdated: data.lastUpdated ? String(data.lastUpdated) : null,
+        author: data.author ?? 'Nestor Anyanwu',
+        seoTitle: data.seoTitle ?? null,
+        seoDescription: data.seoDescription ?? null,
+        content,
+        readingTimeMinutes: reading.minutes,
+        wordCount: reading.wordCount,
+      }
+    })
 
   const supabase = db()
   let dbArticles: JournalArticle[] = []

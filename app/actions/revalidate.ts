@@ -27,7 +27,7 @@ async function revalidateWithAdminAuth(
 }
 
 export async function revalidateJournal(slug?: string) {
-  const paths = ['/', '/journal', '/admin/journal', '/feed.xml']
+  const paths = ['/', '/journal', '/admin/journal', '/feed.xml', '/sitemap.xml']
   if (slug) {
     paths.push(`/journal/${slug}`)
   }
@@ -66,6 +66,7 @@ export async function revalidateCommunity(slug?: string) {
     '/community/gallery',
     '/admin/community',
     '/admin/journey',
+    '/sitemap.xml',
   ]
   if (slug) {
     paths.push(`/community/${slug}`)

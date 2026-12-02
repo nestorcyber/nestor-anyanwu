@@ -2,9 +2,10 @@
 
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Eye } from 'lucide-react'
+import { Clock, Eye } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { slugify } from '@/lib/utils/slug'
+import { calculateReadingTime } from '@/lib/content/reading-time'
 import ImageUpload from '@/components/admin/image-upload'
 import MarkdownEditor from '@/components/admin/markdown-editor'
 import { logAdminActivity } from '@/lib/admin-activity'
@@ -48,6 +49,8 @@ export default function JournalForm({ initial }: Props) {
   const [content, setContent] = useState(initial?.content ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+
+  const readingTime = useMemo(() => calculateReadingTime(content), [content])
 
   const previewStorageKey = useMemo(
     () => `nestor_article_preview:${initial?.id || initial?.slug || 'new'}`,
@@ -302,6 +305,17 @@ export default function JournalForm({ initial }: Props) {
             <Field label="Author">
               <TextInput value={author} onChange={(e) => setAuthor(e.target.value)} />
             </Field>
+
+            {/* Automatic Reading Time (Computed live from article content at 200 WPM) */}
+            <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl border border-border/70 bg-background text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 font-mono font-semibold">
+                <Clock className="w-3.5 h-3.5 text-[#0056D2]" />
+                <span>Est. Reading Time</span>
+              </span>
+              <span className="font-mono font-bold text-foreground">
+                {readingTime.label} ({readingTime.wordCount.toLocaleString()} words)
+              </span>
+            </div>
 
             <div className="space-y-2 pt-2 border-t border-border/70">
               <Checkbox label="Featured Post" checked={featured} onChange={setFeatured} />

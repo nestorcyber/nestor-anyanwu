@@ -75,7 +75,7 @@ function PreviewContent() {
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       {/* Sticky Admin Preview Bar */}
       <div className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur px-4 md:px-8 py-3">
-        <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 text-xs">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-2xl bg-[#0056D2]/10 text-[#0056D2] border border-[#0056D2]/25 font-mono font-bold uppercase tracking-wider">
               <Eye className="w-3.5 h-3.5" />
@@ -104,14 +104,16 @@ function PreviewContent() {
       </div>
 
       {/* Public Article Layout Container */}
-      <main className="flex-1 pt-8 md:pt-12 pb-16 md:pb-24">
-        <div className="max-w-7xl mx-auto px-4 md:px-8">
-          {!loaded ? (
-            <div className="max-w-4xl mx-auto rounded-2xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
+      <main className="flex-1 pt-0 pb-16 md:pb-24">
+        {!loaded ? (
+          <div className="max-w-4xl mx-auto mt-10 px-4">
+            <div className="rounded-2xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
               Loading preview…
             </div>
-          ) : !article ? (
-            <div className="max-w-4xl mx-auto rounded-2xl border border-border bg-card p-10 text-center space-y-4">
+          </div>
+        ) : !article ? (
+          <div className="max-w-4xl mx-auto mt-10 px-4">
+            <div className="rounded-2xl border border-border bg-card p-10 text-center space-y-4">
               <p className="text-base font-semibold text-foreground">
                 No preview data found
               </p>
@@ -127,10 +129,10 @@ function PreviewContent() {
                 <span>Return to Editor</span>
               </button>
             </div>
-          ) : (
-            <ArticlePresentation article={article} />
-          )}
-        </div>
+          </div>
+        ) : (
+          <ArticlePresentation article={article} />
+        )}
       </main>
     </div>
   )

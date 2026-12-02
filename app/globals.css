@@ -176,6 +176,8 @@ body {
   --font-sans: var(--font-global);
   --font-heading: var(--font-global);
   --font-display: var(--font-global);
+  --font-article-heading: var(--font-heading-fallback), var(--font-heading);
+  --font-article-body: var(--font-sans-fallback), var(--font-sans);
 
   /* Brand Blue strictly rgb(0, 86, 210) / #0056D2 */
   --brand-blue: rgb(0, 86, 210);
@@ -536,14 +538,34 @@ h6 {
 }
 
 /* Professional Article Editorial Typography System */
+.article-editorial-title {
+  font-family: var(--font-article-heading);
+}
+
+.article-editorial-excerpt {
+  font-family: var(--font-article-body);
+}
+
 .article-content {
   width: 100%;
+  font-family: var(--font-article-body);
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.82;
+  letter-spacing: -0.008em;
 }
 
 .article-content p {
   margin-bottom: 1.5rem;
-  line-height: 1.8;
-  letter-spacing: -0.01em;
+  line-height: 1.82;
+  letter-spacing: -0.008em;
+}
+
+.article-content h1,
+.article-content h2,
+.article-content h3,
+.article-content h4 {
+  font-family: var(--font-article-heading);
 }
 
 .article-content h1 {

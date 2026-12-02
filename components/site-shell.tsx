@@ -19,7 +19,10 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     "/gallery",
     "/community/gallery",
   ]
-  const isFullBleed = fullBleedRoutes.includes(pathname || "")
+  const isFullBleed =
+    fullBleedRoutes.includes(pathname || "") ||
+    Boolean(pathname?.startsWith("/journal/")) ||
+    Boolean(pathname?.startsWith("/community/"))
 
   return (
     <>

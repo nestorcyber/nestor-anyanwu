@@ -90,6 +90,35 @@ export function getOptimizedImageUrl(
 }
 
 /**
+ * Generates an absolute, crawler-friendly 1200x630 JPEG OpenGraph/Twitter image URL
+ * so social platforms (WhatsApp, X, LinkedIn, Facebook, Discord) reliably render the page's image.
+ */
+export function getSocialShareImageUrl(
+  url: string | null | undefined,
+  siteUrl = 'https://nestor.name.ng'
+): string {
+  const fallback = `${siteUrl}/og-image.png`
+  if (!url || !url.trim()) return fallback
+
+  const trimmed = url.trim()
+  if (trimmed.includes('res.cloudinary.com')) {
+    return getOptimizedImageUrl(trimmed, {
+      width: 1200,
+      height: 630,
+      crop: 'fill',
+      quality: 'auto',
+      format: 'jpg',
+    })
+  }
+
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    return trimmed
+  }
+
+  return `${siteUrl}${trimmed.startsWith('/') ? trimmed : `/${trimmed}`}`
+}
+
+/**
  * Extracts public ID from a Cloudinary URL (useful for deletion or asset reference tracking).
  */
 export function extractPublicId(url: string | null | undefined): string | null {

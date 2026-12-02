@@ -57,7 +57,8 @@ export default async function PortfolioDetailPage({ params }: Props) {
   }
 
   return (
-    <main className="min-h-screen bg-background text-foreground pt-0 pb-16">
+    <>
+      <main className="min-h-screen bg-background text-foreground pt-0 pb-16">
       <SectionContainer className="py-4 sm:py-6 md:py-8">
         {/* Header */}
         <div className="space-y-3 max-w-4xl mb-8">
@@ -172,7 +173,8 @@ export default async function PortfolioDetailPage({ params }: Props) {
           </aside>
         </div>
       </SectionContainer>
+      </main>
       <Footer />
-    </main>
+    </>
   )
 }
