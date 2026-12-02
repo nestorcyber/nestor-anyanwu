@@ -581,6 +581,77 @@ export function removeHyperlink(root: HTMLElement): void {
 }
 
 /**
+ * Strip all inline formatting tags from the selected range (or enclosing inline tags at cursor).
+ */
+export function clearSelectionFormatting(root: HTMLElement): void {
+  const range = getSelectionRangeInRoot(root)
+  if (!range) return
+  const sel = window.getSelection()
+  if (!sel) return
+
+  const inlineTags = ['strong', 'b', 'em', 'i', 'u', 's', 'del', 'strike', 'code', 'a']
+
+  if (range.collapsed) {
+    let curr = findAncestorTag(range.startContainer, root, inlineTags)
+    while (curr) {
+      unwrapElement(curr)
+      curr = findAncestorTag(range.startContainer, root, inlineTags)
+    }
+    return
+  }
+
+  const extracted = range.extractContents()
+  const temp = document.createElement('div')
+  temp.appendChild(extracted)
+  temp.querySelectorAll(inlineTags.join(',')).forEach((el) => {
+    unwrapElement(el as HTMLElement)
+  })
+
+  const plainFragment = document.createDocumentFragment()
+  while (temp.firstChild) {
+    plainFragment.appendChild(temp.firstChild)
+  }
+  range.insertNode(plainFragment)
+  range.collapse(false)
+  sel.removeAllRanges()
+  sel.addRange(range)
+}
+
+/**
+ * When pressing Enter at the end of a heading (h1-h4), insert a fresh paragraph below
+ * instead of carrying the heading tag onto the next line.
+ */
+export function handleHeadingEnterKey(root: HTMLElement): boolean {
+  const range = getSelectionRangeInRoot(root)
+  if (!range || !range.collapsed) return false
+
+  const heading = findAncestorTag(range.startContainer, root, ['h1', 'h2', 'h3', 'h4'])
+  if (!heading || heading.parentNode !== root) return false
+
+  // Check if caret is at the end of the heading
+  const afterRange = document.createRange()
+  afterRange.setStart(range.endContainer, range.endOffset)
+  afterRange.setEnd(heading, heading.childNodes.length)
+  if (afterRange.toString().trim().length > 0) {
+    return false
+  }
+
+  const p = document.createElement('p')
+  p.innerHTML = '<br />'
+  heading.parentNode.insertBefore(p, heading.nextSibling)
+
+  const sel = window.getSelection()
+  if (sel) {
+    const nextRange = document.createRange()
+    nextRange.setStart(p, 0)
+    nextRange.collapse(true)
+    sel.removeAllRanges()
+    sel.addRange(nextRange)
+  }
+  return true
+}
+
+/**
  * Insert a horizontal rule after the current block and place caret in a new paragraph.
  */
 export function insertHorizontalDivider(root: HTMLElement): void {

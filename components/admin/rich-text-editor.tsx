@@ -19,6 +19,8 @@ import {
   setBlockTextAlign,
   applyHyperlink,
   removeHyperlink,
+  clearSelectionFormatting,
+  handleHeadingEnterKey,
   insertHorizontalDivider,
   insertTableBlock,
   modifyActiveTable,
@@ -55,6 +57,9 @@ import {
   Table as TableIcon,
   Plus,
   Trash2,
+  RemoveFormatting,
+  ExternalLink,
+  Pencil,
 } from 'lucide-react'
 
 type Props = {
@@ -456,6 +461,14 @@ export default function RichTextEditor({
       handleRedo()
       return
     }
+
+    if (e.key === 'Enter' && !e.shiftKey && editorRef.current) {
+      if (handleHeadingEnterKey(editorRef.current)) {
+        e.preventDefault()
+        emitChange(true)
+        return
+      }
+    }
   }
 
   const handleEditorClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -617,6 +630,16 @@ export default function RichTextEditor({
             aria-pressed={active.code}
           >
             <Code className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onMouseDown={keepSelectionMouseDown}
+            onClick={() => runCommand((root) => clearSelectionFormatting(root))}
+            className={`${toolbarBtnBase} ${toolbarBtnIdle}`}
+            title="Clear Inline Formatting"
+            aria-label="Clear Inline Formatting"
+          >
+            <RemoveFormatting className="w-4 h-4" />
           </button>
         </div>
 
@@ -863,6 +886,43 @@ export default function RichTextEditor({
           </button>
         </div>
       </div>
+
+      {/* Contextual Active Link Inspector Bar */}
+      {active.link && !showLinkModal && (
+        <div className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-2xl border border-[#0056D2]/30 bg-[#0056D2]/5 text-xs">
+          <LinkIcon className="w-3.5 h-3.5 text-[#0056D2] shrink-0" />
+          <a
+            href={active.linkHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#0056D2] dark:text-[#60A5FA] underline truncate max-w-xs sm:max-w-md font-medium inline-flex items-center gap-1"
+            title={active.linkHref}
+          >
+            <span className="truncate">{active.linkHref}</span>
+            <ExternalLink className="w-3 h-3 shrink-0" />
+          </a>
+          <div className="flex items-center gap-1.5 ml-auto">
+            <button
+              type="button"
+              onMouseDown={keepSelectionMouseDown}
+              onClick={openLinkDialog}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-2xl border border-border bg-card hover:bg-secondary cursor-pointer font-semibold"
+            >
+              <Pencil className="w-3 h-3" />
+              <span>Edit Link</span>
+            </button>
+            <button
+              type="button"
+              onMouseDown={keepSelectionMouseDown}
+              onClick={() => runCommand((root) => removeHyperlink(root))}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-2xl border border-red-500/30 text-red-500 hover:bg-red-500/10 cursor-pointer font-semibold"
+            >
+              <Unlink className="w-3 h-3" />
+              <span>Remove</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Contextual Table Controls */}
       {active.inTable && (

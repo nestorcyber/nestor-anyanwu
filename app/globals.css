@@ -804,8 +804,37 @@ h6 {
 }
 
 .ProseMirror s,
-.article-editor-content s {
+.article-editor-content s,
+.article-editor-content del,
+.article-editor-content strike {
   text-decoration: line-through !important;
+}
+
+.article-editor-content a {
+  color: #0056D2 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.article-editor-content a:hover {
+  color: #0044a8 !important;
+}
+
+.dark .article-editor-content a,
+.dark .article-content a {
+  color: #60A5FA !important;
+}
+
+.dark .article-editor-content a:hover,
+.dark .article-content a:hover {
+  color: #93C5FD !important;
+}
+
+.article-editor-content::selection,
+.article-editor-content *::selection {
+  background-color: rgba(0, 86, 210, 0.22);
 }
 
 .ProseMirror p,

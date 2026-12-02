@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { getCommunityEntryBySlug, getCommunityEntries } from '@/lib/content'
+import { calculateReadingTime } from '@/lib/content/reading-time'
 import { getSocialShareImageUrl } from '@/lib/cloudinary'
 import { Markdown } from '@/lib/content/markdown'
 import EditorialSplitHero from '@/components/shared/editorial-split-hero'
@@ -71,6 +72,8 @@ export default async function CommunityDetailPage({ params }: Props) {
   }
 
   const communityUrl = `https://nestor.name.ng/community/${entry.slug}`
+  const reading = calculateReadingTime(entry.description || '')
+  const readingTimeLabel = reading.minutes > 0 ? reading.label : null
 
   return (
     <>
@@ -83,6 +86,8 @@ export default async function CommunityDetailPage({ params }: Props) {
         coverAlt={entry.organization}
         author="Nestor Anyanwu"
         category="Community Leadership"
+        dateLabel={entry.duration}
+        readingTimeLabel={readingTimeLabel}
         shareUrl={communityUrl}
       />
 

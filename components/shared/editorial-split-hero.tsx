@@ -7,6 +7,8 @@ export interface EditorialSplitHeroProps {
   author?: string | null
   category?: string | null
   subtitle?: string | null
+  dateLabel?: string | null
+  readingTimeLabel?: string | null
   shareUrl?: string
 }
 
@@ -17,6 +19,8 @@ export default function EditorialSplitHero({
   author,
   category,
   subtitle,
+  dateLabel,
+  readingTimeLabel,
   shareUrl,
 }: EditorialSplitHeroProps) {
   const hasImage = Boolean(coverImage)
@@ -79,20 +83,40 @@ export default function EditorialSplitHero({
                 </p>
               )}
 
-              {/* Byline (Bold only, no underlines, no date text) */}
-              {(author || category) && (
-                <p className="text-sm sm:text-[15px] text-muted-foreground font-normal leading-relaxed pt-1">
-                  {author && (
-                    <>
-                      <span>by </span>
-                      <strong className="font-bold text-foreground">{author}</strong>
-                    </>
+              {/* Byline + Date & Automatic Reading Time */}
+              {(author || category || dateLabel || readingTimeLabel) && (
+                <div className="space-y-1.5 pt-1">
+                  {(author || category) && (
+                    <p className="text-sm sm:text-[15px] text-muted-foreground font-normal leading-relaxed">
+                      {author && (
+                        <>
+                          <span>by </span>
+                          <strong className="font-bold text-foreground">{author}</strong>
+                        </>
+                      )}
+                      {author && category && <span> in </span>}
+                      {category && (
+                        <strong className="font-bold text-foreground">{category}</strong>
+                      )}
+                    </p>
                   )}
-                  {author && category && <span> in </span>}
-                  {category && (
-                    <strong className="font-bold text-foreground">{category}</strong>
+
+                  {(dateLabel || readingTimeLabel) && (
+                    <div className="flex flex-wrap items-center gap-2 text-[13px] sm:text-sm text-muted-foreground font-medium">
+                      {dateLabel && <span>{dateLabel}</span>}
+                      {dateLabel && readingTimeLabel && (
+                        <span className="text-border select-none" aria-hidden="true">
+                          |
+                        </span>
+                      )}
+                      {readingTimeLabel && (
+                        <span className="text-foreground/85 font-semibold">
+                          {readingTimeLabel}
+                        </span>
+                      )}
+                    </div>
                   )}
-                </p>
+                </div>
               )}
 
               {/* Interactive Share Buttons Row */}

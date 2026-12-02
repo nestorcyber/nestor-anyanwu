@@ -1,4 +1,5 @@
 import { Markdown } from '@/lib/content/markdown'
+import { calculateReadingTime } from '@/lib/content/reading-time'
 import EditorialSplitHero from '@/components/shared/editorial-split-hero'
 
 export interface ArticlePresentationData {
@@ -12,6 +13,17 @@ export interface ArticlePresentationData {
   content: string
 }
 
+function formatArticleDate(dateStr?: string | null): string | null {
+  if (!dateStr) return null
+  const parsed = new Date(dateStr)
+  if (Number.isNaN(parsed.getTime())) return dateStr
+  return parsed.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
+
 export default function ArticlePresentation({
   article,
   shareUrl,
@@ -19,6 +31,10 @@ export default function ArticlePresentation({
   article: ArticlePresentationData
   shareUrl?: string
 }) {
+  const dateLabel = formatArticleDate(article.publishedDate)
+  const reading = calculateReadingTime(article.content || '')
+  const readingTimeLabel = reading.minutes > 0 ? reading.label : null
+
   return (
     <div className="w-full">
       {/* Full-Height Split Editorial Hero: Cover Image Left, Editorial Text & Share Bar Right */}
@@ -28,6 +44,8 @@ export default function ArticlePresentation({
         coverAlt={article.title || 'Article cover image'}
         author={article.author || 'Nestor Anyanwu'}
         category={article.category || 'Journal'}
+        dateLabel={dateLabel}
+        readingTimeLabel={readingTimeLabel}
         shareUrl={shareUrl}
       />
 
