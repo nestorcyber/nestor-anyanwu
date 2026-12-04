@@ -4,6 +4,7 @@ import { getSocialShareImageUrl } from "@/lib/cloudinary"
 export const SITE_IDENTITY = {
   name: "Nestor Anyanwu",
   alternateName: "Nestor Cyber",
+  alternateNames: ["Nestor Cyber", "Nestor", "Anyanwu Nestor Ifeanyi"] as const,
   origin: "https://www.nestor.name.ng",
   homepageUrl: "https://www.nestor.name.ng/",
   role: "Software Engineer, AI Enthusiast, and Tech Leader",
@@ -87,10 +88,19 @@ export function buildPageMetadata({
     : SITE_IDENTITY.defaultOgImage
   const resolvedImageAlt = imageAlt || fullSocialTitle
 
+  const mergedKeywords = Array.from(
+    new Set([
+      ...(keywords || []),
+      SITE_IDENTITY.name,
+      SITE_IDENTITY.alternateName,
+      "Nestor",
+    ])
+  )
+
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    ...(keywords && keywords.length > 0 ? { keywords } : {}),
+    keywords: mergedKeywords,
     alternates: {
       canonical: canonicalUrl,
     },
@@ -139,7 +149,7 @@ export function buildWebSiteJsonLd() {
     "@type": "WebSite",
     "@id": WEBSITE_SCHEMA_ID,
     name: SITE_IDENTITY.name,
-    alternateName: SITE_IDENTITY.alternateName,
+    alternateName: [SITE_IDENTITY.alternateName, "Nestor"],
     url: SITE_IDENTITY.homepageUrl,
     description: SITE_IDENTITY.defaultDescription,
     inLanguage: "en",
@@ -163,7 +173,7 @@ export function buildPersonJsonLd() {
     "@type": "Person",
     "@id": PERSON_SCHEMA_ID,
     name: SITE_IDENTITY.name,
-    alternateName: SITE_IDENTITY.alternateName,
+    alternateName: [...SITE_IDENTITY.alternateNames],
     url: SITE_IDENTITY.homepageUrl,
     image: SITE_IDENTITY.portraitImage,
     jobTitle: SITE_IDENTITY.role,
@@ -273,13 +283,18 @@ export function buildArticleJsonLd(options: {
       "@type": "Person",
       "@id": PERSON_SCHEMA_ID,
       name: options.authorName || SITE_IDENTITY.name,
+      alternateName: SITE_IDENTITY.alternateName,
       url: SITE_IDENTITY.homepageUrl,
     },
     publisher: {
       "@type": "Person",
       "@id": PERSON_SCHEMA_ID,
       name: SITE_IDENTITY.name,
+      alternateName: SITE_IDENTITY.alternateName,
       url: SITE_IDENTITY.homepageUrl,
+    },
+    isPartOf: {
+      "@id": WEBSITE_SCHEMA_ID,
     },
     mainEntityOfPage: {
       "@type": "WebPage",
@@ -324,6 +339,7 @@ export function buildProjectJsonLd(options: {
       "@type": "Person",
       "@id": PERSON_SCHEMA_ID,
       name: SITE_IDENTITY.name,
+      alternateName: SITE_IDENTITY.alternateName,
       url: SITE_IDENTITY.homepageUrl,
     },
     isPartOf: {

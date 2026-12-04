@@ -11,8 +11,16 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Projects & Deliverables",
   description:
-    "Explore all production software projects, web applications, engineering deliverables, and design systems built by Nestor Anyanwu.",
+    "Explore production software projects, web applications, engineering deliverables, and design systems built by Nestor Anyanwu (Nestor Cyber).",
   path: "/projects",
+  keywords: [
+    "Software Projects",
+    "Web Applications",
+    "Next.js",
+    "TypeScript",
+    "Brand Systems",
+    "Engineering Deliverables",
+  ],
 })
 
 export default async function ProjectsPage() {

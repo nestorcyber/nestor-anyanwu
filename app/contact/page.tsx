@@ -9,8 +9,15 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Contact & Collaboration",
   description:
-    "Get in touch with Nestor Anyanwu for software engineering, AI workflows, product & IT consulting, UI/UX design, speaking engagements, DevRel, and community initiatives.",
+    "Get in touch with Nestor Anyanwu (Nestor Cyber) for software engineering, AI workflows, product & IT consulting, UI/UX design, speaking engagements, DevRel, and community initiatives.",
   path: "/contact",
+  keywords: [
+    "Contact Nestor Anyanwu",
+    "Contact Nestor Cyber",
+    "Hire Software Engineer",
+    "IT Consulting",
+    "Speaking Engagements",
+  ],
 })
 
 export default async function Page() {

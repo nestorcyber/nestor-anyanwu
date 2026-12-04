@@ -9,8 +9,9 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Visual Gallery",
   description:
-    "A visual archive documenting Nestor Anyanwu's speaking engagements, technical conferences, hackathons, engineering sessions, community gatherings, and workshops.",
+    "A visual archive documenting Nestor Anyanwu's (Nestor Cyber) speaking engagements, technical conferences, hackathons, engineering sessions, community gatherings, and workshops.",
   path: "/gallery",
+  keywords: ["Gallery", "Speaking Engagements", "Tech Conferences", "Hackathons"],
 })
 
 export default async function Page() {

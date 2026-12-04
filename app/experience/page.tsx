@@ -12,8 +12,17 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Experience & Career Journey",
   description:
-    "Comprehensive timeline of software engineering roles, IT advisory positions, developer relations initiatives, and technology leadership milestones by Nestor Anyanwu.",
+    "Comprehensive timeline of software engineering roles, IT advisory positions, developer relations initiatives, and technology leadership milestones by Nestor Anyanwu (Nestor Cyber).",
   path: "/experience",
+  keywords: [
+    "Experience",
+    "Career Roadmap",
+    "Software Engineer",
+    "IT Consultant",
+    "Developer Relations",
+    "NACOS",
+    "GDG Owerri",
+  ],
 })
 
 export default async function ExperiencePage() {

@@ -9,8 +9,9 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Community & Volunteering Roadmap",
   description:
-    "A chronological roadmap documenting Nestor Anyanwu's grassroots tech leadership, student engineering chapters, developer conferences, and community advocacy.",
+    "A chronological roadmap documenting Nestor Anyanwu's (Nestor Cyber) grassroots tech leadership, student engineering chapters, developer conferences, and community advocacy.",
   path: "/community/roadmap",
+  keywords: ["Community Roadmap", "Volunteering Timeline", "Tech Leadership"],
 })
 
 export default async function CommunityRoadmapPage() {

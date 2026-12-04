@@ -19,8 +19,16 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Community & Volunteering Impact",
   description:
-    "Explore Nestor Anyanwu's volunteering journey, grassroots tech leadership, developer relations, event operations, and community impact across Nigeria.",
+    "Explore Nestor Anyanwu's (Nestor Cyber) volunteering journey, grassroots tech leadership, developer relations, event operations, and community impact across Nigeria.",
   path: "/community",
+  keywords: [
+    "Community Leadership",
+    "Volunteering",
+    "Developer Relations",
+    "DevRel",
+    "Hackathons",
+    "Mentorship",
+  ],
 })
 
 export default async function CommunityPage() {

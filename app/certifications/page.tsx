@@ -11,8 +11,14 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Licenses & Certifications",
   description:
-    "Explore verified licenses, engineering accreditations, technical credentials, and professional leadership certifications earned by Nestor Anyanwu.",
+    "Explore verified licenses, engineering accreditations, technical credentials, and professional leadership certifications earned by Nestor Anyanwu (Nestor Cyber).",
   path: "/certifications",
+  keywords: [
+    "Licenses",
+    "Certifications",
+    "Technical Credentials",
+    "Engineering Accreditations",
+  ],
 })
 
 export default async function CertificationsPage() {

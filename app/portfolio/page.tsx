@@ -27,8 +27,16 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Portfolio & Engineering Work",
   description:
-    "Explore the software engineering portfolio, AI workflows, production web applications, brand systems, and technical leadership deliverables of Nestor Anyanwu.",
+    "Explore the software engineering portfolio, AI workflows, production web applications, brand systems, and technical leadership deliverables of Nestor Anyanwu (Nestor Cyber).",
   path: "/portfolio",
+  keywords: [
+    "Software Engineering Portfolio",
+    "Web Development",
+    "AI Workflows",
+    "Product Strategy",
+    "IT Consulting",
+    "Brand Design",
+  ],
 })
 
 export default async function PortfolioPage() {

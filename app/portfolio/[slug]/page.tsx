@@ -32,16 +32,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await getPortfolioProjectBySlug(slug)
   if (!project) return { title: 'Project Not Found', robots: { index: false, follow: true } }
 
+  const rawDesc =
+    project.shortDescription ||
+    `Explore ${project.title}, a ${project.category || 'software engineering'} project by Nestor Anyanwu (Nestor Cyber).`
+  const description = rawDesc.toLowerCase().includes('nestor')
+    ? rawDesc
+    : `${rawDesc} — Built by Nestor Anyanwu (Nestor Cyber).`
+
   return buildPageMetadata({
     title: project.title,
-    description:
-      project.shortDescription ||
-      `Explore ${project.title}, a ${project.category || 'software engineering'} project by Nestor Anyanwu.`,
+    description,
     path: `/portfolio/${project.slug}`,
     image: project.coverImage,
-    imageAlt: project.title,
+    imageAlt: `${project.title} — Nestor Anyanwu (Nestor Cyber)`,
     type: 'article',
-    keywords: project.technologies,
+    keywords: [
+      ...(project.technologies || []),
+      project.category || 'Software Engineering',
+    ],
   })
 }
 

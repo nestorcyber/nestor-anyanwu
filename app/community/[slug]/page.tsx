@@ -36,18 +36,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!entry) return { title: 'Community Story Not Found', robots: { index: false, follow: true } }
 
   const description = entry.achievements?.[0]
-    ? `${entry.role} (${entry.duration}) — ${entry.achievements[0]}`
-    : `${entry.role} at ${entry.organization} (${entry.duration}) — Community leadership and volunteering impact by Nestor Anyanwu.`
+    ? `${entry.role} (${entry.duration}) — ${entry.achievements[0]} | Nestor Anyanwu (Nestor Cyber).`
+    : `${entry.role} at ${entry.organization} (${entry.duration}) — Community leadership and volunteering impact by Nestor Anyanwu (Nestor Cyber).`
 
   return buildPageMetadata({
     title: `${entry.organization} — ${entry.role}`,
     description,
     path: `/community/${entry.slug}`,
     image: entry.coverImage,
-    imageAlt: `${entry.organization} — ${entry.role}`,
+    imageAlt: `${entry.organization} — ${entry.role} | Nestor Anyanwu`,
     type: 'article',
     authors: [SITE_IDENTITY.name],
-    keywords: entry.tags,
+    keywords: [...(entry.tags || []), entry.organization, 'Community Leadership'],
   })
 }
 

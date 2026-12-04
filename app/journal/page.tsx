@@ -11,8 +11,16 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Journal & Articles",
   description:
-    "Read articles, technical notes, case studies, and essays by Nestor Anyanwu on software engineering, AI, technology leadership, design systems, and community building.",
+    "Read articles, technical notes, case studies, and essays by Nestor Anyanwu (Nestor Cyber) on software engineering, AI, technology leadership, design systems, and community building.",
   path: "/journal",
+  keywords: [
+    "Technical Blog",
+    "Journal",
+    "Articles",
+    "Software Engineering Essays",
+    "AI Insights",
+    "Tech Leadership",
+  ],
 })
 
 export default async function JournalPage() {

@@ -35,18 +35,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) return { title: 'Article Not Found', robots: { index: false, follow: true } }
 
   const displayTitle = article.seoTitle || article.title
-  const displayDescription = article.seoDescription || article.excerpt || article.title
+  const rawDesc = article.seoDescription || article.excerpt || article.title
+  const displayDescription = rawDesc.toLowerCase().includes('nestor cyber')
+    ? rawDesc
+    : rawDesc.toLowerCase().includes('nestor')
+      ? rawDesc
+      : `${rawDesc} — By Nestor Anyanwu (Nestor Cyber).`
 
   return buildPageMetadata({
     title: displayTitle,
     description: displayDescription,
     path: `/journal/${article.slug}`,
     image: article.coverImage,
-    imageAlt: displayTitle,
+    imageAlt: `${displayTitle} — Nestor Anyanwu (Nestor Cyber)`,
     type: 'article',
     publishedTime: article.publishedDate,
     authors: [article.author || SITE_IDENTITY.name],
-    keywords: article.tags,
+    keywords: [...(article.tags || []), article.category || 'Journal'],
   })
 }
 

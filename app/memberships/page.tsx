@@ -11,8 +11,15 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Professional Memberships & Affiliations",
   description:
-    "Explore accredited memberships, industry councils, and professional associations where Nestor Anyanwu contributes to technology policy, AI research, and digital governance.",
+    "Explore accredited memberships, industry councils, and professional associations where Nestor Anyanwu (Nestor Cyber) contributes to technology policy, AI research, and digital governance.",
   path: "/memberships",
+  keywords: [
+    "Memberships",
+    "Affiliations",
+    "Technology Policy",
+    "AI Research",
+    "IEEE",
+  ],
 })
 
 export default async function MembershipsPage() {
