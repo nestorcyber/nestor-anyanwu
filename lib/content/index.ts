@@ -1,6 +1,5 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import matter from 'gray-matter'
 import { createPublicClient } from '@/lib/supabase/public'
 import { calculateReadingTime } from '@/lib/content/reading-time'
 import type { ImpactStat, Tables } from '@/lib/supabase/types'
@@ -17,6 +16,89 @@ import {
 import { getOptimizedImageUrl } from '@/lib/cloudinary'
 
 const PLACEHOLDER = '/placeholder.svg'
+
+function parseYamlScalar(value: string): unknown {
+  const trimmed = value.trim()
+  if (trimmed === '' || trimmed === "''" || trimmed === '""') return ''
+  if (trimmed === 'true') return true
+  if (trimmed === 'false') return false
+  if (trimmed === 'null' || trimmed === '~') return null
+  if (trimmed === '[]') return []
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1)
+  }
+  return trimmed
+}
+
+/**
+ * Parses YAML frontmatter and body directly (independent of gray-matter's
+ * poisoned cache and js-yaml v3 safeLoad incompatibility with js-yaml v4).
+ */
+function parseMdx(raw: string): { data: Record<string, any>; content: string } {
+  const normalized = raw.replace(/\r\n/g, '\n')
+  if (!normalized.startsWith('---\n')) {
+    return { data: {}, content: raw.trim() }
+  }
+  const endIdx = normalized.indexOf('\n---', 4)
+  if (endIdx === -1) {
+    return { data: {}, content: raw.trim() }
+  }
+
+  const frontmatterBlock = normalized.slice(4, endIdx)
+  const body = normalized.slice(endIdx + 4).trim()
+  const data: Record<string, any> = {}
+  const lines = frontmatterBlock.split('\n')
+
+  let activeKey: string | null = null
+  let activeList: any[] | null = null
+
+  for (const line of lines) {
+    if (!line.trim() || line.trim().startsWith('#')) continue
+
+    const listMatch = line.match(/^\s+-\s+(.*)$/)
+    if (listMatch && activeKey) {
+      if (!activeList) {
+        activeList = []
+        data[activeKey] = activeList
+      }
+      const itemRaw = listMatch[1].trim()
+      const nestedKv = itemRaw.match(/^([A-Za-z0-9_]+):\s*(.*)$/)
+      if (nestedKv) {
+        activeList.push({ [nestedKv[1]]: parseYamlScalar(nestedKv[2]) })
+      } else {
+        activeList.push(parseYamlScalar(itemRaw))
+      }
+      continue
+    }
+
+    const nestedPropMatch = line.match(/^\s{4,}([A-Za-z0-9_]+):\s*(.*)$/)
+    if (nestedPropMatch && activeList && activeList.length > 0) {
+      const last = activeList[activeList.length - 1]
+      if (last && typeof last === 'object' && !Array.isArray(last)) {
+        last[nestedPropMatch[1]] = parseYamlScalar(nestedPropMatch[2])
+      }
+      continue
+    }
+
+    const kvMatch = line.match(/^([A-Za-z0-9_]+):\s*(.*)$/)
+    if (kvMatch) {
+      activeKey = kvMatch[1]
+      const val = kvMatch[2].trim()
+      if (val === '') {
+        activeList = []
+        data[activeKey] = activeList
+      } else {
+        activeList = null
+        data[activeKey] = parseYamlScalar(val)
+      }
+    }
+  }
+
+  return { data, content: body }
+}
 
 function readLocalMdxDir(folder: 'journal' | 'portfolio' | 'community') {
   try {
@@ -37,8 +119,8 @@ function readLocalMdxDir(folder: 'journal' | 'portfolio' | 'community') {
       .map((file) => {
         const slug = file.replace(/\.mdx?$/, '')
         const raw = fs.readFileSync(path.join(abs, file), 'utf8')
-        const { data, content } = matter(raw)
-        return { slug, data, content: content.trim() }
+        const { data, content } = parseMdx(raw)
+        return { slug, data, content }
       })
   } catch {
     return []

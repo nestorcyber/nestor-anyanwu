@@ -30,7 +30,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const project = await getPortfolioProjectBySlug(slug)
-  if (!project) return { title: 'Project Not Found', robots: { index: false, follow: true } }
+  if (!project) {
+    notFound()
+  }
 
   const rawDesc =
     project.shortDescription ||

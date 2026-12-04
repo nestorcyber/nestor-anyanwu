@@ -1,12 +1,27 @@
 import type { Metadata } from "next"
 import { getSocialShareImageUrl } from "@/lib/cloudinary"
 
+function resolveSiteOrigin(): string {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim()
+  if (explicit) {
+    return explicit.replace(/\/+$/, "")
+  }
+  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+  if (vercelProd) {
+    const withProtocol = /^https?:\/\//i.test(vercelProd) ? vercelProd : `https://${vercelProd}`
+    return withProtocol.replace(/\/+$/, "")
+  }
+  return "https://www.nestor.name.ng"
+}
+
+const RESOLVED_ORIGIN = resolveSiteOrigin()
+
 export const SITE_IDENTITY = {
   name: "Nestor Anyanwu",
   alternateName: "Nestor Cyber",
   alternateNames: ["Nestor Cyber", "Nestor", "Anyanwu Nestor Ifeanyi"] as const,
-  origin: "https://www.nestor.name.ng",
-  homepageUrl: "https://www.nestor.name.ng/",
+  origin: RESOLVED_ORIGIN,
+  homepageUrl: `${RESOLVED_ORIGIN}/`,
   role: "Software Engineer, AI Enthusiast, and Tech Leader",
   defaultTitle: "Nestor Anyanwu | Software Engineer, AI Enthusiast & Tech Leader",
   defaultDescription:

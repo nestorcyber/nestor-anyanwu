@@ -33,7 +33,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const entry = await getCommunityEntryBySlug(slug)
-  if (!entry) return { title: 'Community Story Not Found', robots: { index: false, follow: true } }
+  if (!entry) {
+    notFound()
+  }
 
   const description = entry.achievements?.[0]
     ? `${entry.role} (${entry.duration}) — ${entry.achievements[0]} | Nestor Anyanwu (Nestor Cyber).`

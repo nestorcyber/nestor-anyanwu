@@ -51,6 +51,7 @@ export async function revalidatePortfolio(slug?: string) {
     '/admin/stats',
     '/admin/skills',
     '/admin/brands',
+    '/sitemap.xml',
   ]
   if (slug) {
     paths.push(`/portfolio/${slug}`)
@@ -81,6 +82,7 @@ export async function revalidateGallery() {
     '/community',
     '/community/gallery',
     '/admin/gallery',
+    '/sitemap.xml',
   ])
 }
 

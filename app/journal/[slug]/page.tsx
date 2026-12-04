@@ -32,7 +32,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const article = await getJournalArticleBySlug(slug)
-  if (!article) return { title: 'Article Not Found', robots: { index: false, follow: true } }
+  if (!article) {
+    notFound()
+  }
 
   const displayTitle = article.seoTitle || article.title
   const rawDesc = article.seoDescription || article.excerpt || article.title
