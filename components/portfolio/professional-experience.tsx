@@ -4,6 +4,7 @@ import React from "react"
 import Link from "next/link"
 import type { JourneyItem } from "@/lib/content"
 import { ArrowUpRight } from "lucide-react"
+import { ScrollReveal, StaggerGroup } from "@/components/motion"
 
 export interface ProfessionalExperienceProps {
   journeyTimeline?: JourneyItem[]
@@ -60,7 +61,7 @@ export default function ProfessionalExperience({
     <section id="experience" className="w-full py-16 md:py-24 border-b border-border/70 bg-background transition-colors">
       <div className="site-container max-w-5xl space-y-10 sm:space-y-12">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-400 dark:border-slate-600">
+        <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-400 dark:border-slate-600">
           <div>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-foreground tracking-tight font-heading">
               Experience
@@ -76,10 +77,10 @@ export default function ProfessionalExperience({
             <span>View All Experience</span>
             <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
-        </div>
+        </ScrollReveal>
 
         {/* Minimal Linear Rows with Distinct, Visible Divider Lines */}
-        <div className="flex flex-col">
+        <StaggerGroup stagger={0.08} className="flex flex-col">
           {displayItems.map((item, idx) => (
             <Link
               key={item.id || idx}
@@ -111,7 +112,7 @@ export default function ProfessionalExperience({
               </div>
             </Link>
           ))}
-        </div>
+        </StaggerGroup>
 
 
       </div>

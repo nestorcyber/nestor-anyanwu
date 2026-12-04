@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import type { JourneyItem } from "@/lib/content"
 import MembershipCard, { mapJourneyToMembership, type MembershipCardItem } from "@/components/shared/membership-card"
+import { ScrollReveal, StaggerGroup } from "@/components/motion"
 
 interface MembershipsSectionProps {
   membershipsList?: JourneyItem[]
@@ -22,7 +23,7 @@ export default function MembershipsSection({ membershipsList = [] }: Memberships
 
       <div className="site-container relative z-10 space-y-10">
         {/* Centered Section Header */}
-        <div className="text-center flex flex-col items-center justify-center space-y-3 mx-auto max-w-3xl pb-2">
+        <ScrollReveal className="text-center flex flex-col items-center justify-center space-y-3 mx-auto max-w-3xl pb-2">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-foreground tracking-tight font-heading">
             Professional <span className="text-[#0056D2]">Memberships</span> &amp; Affiliations
           </h2>
@@ -30,14 +31,14 @@ export default function MembershipsSection({ membershipsList = [] }: Memberships
             Accredited memberships, industry councils, and professional associations contributing to national technology policy, AI research, and digital governance.
           </p>
           <div className="w-14 h-1 bg-[#0056D2] rounded-2xl mt-2" />
-        </div>
+        </ScrollReveal>
 
         {/* Memberships Landscape Stack (Taking up a full line, stacked vertically) */}
-        <div className="flex flex-col gap-4 sm:gap-5 max-w-5xl mx-auto w-full">
+        <StaggerGroup stagger={0.09} className="flex flex-col gap-4 sm:gap-5 max-w-5xl mx-auto w-full">
           {displayItems.map((item, idx) => (
             <MembershipCard key={item.id || idx} membership={item} index={idx} layout="landscape" />
           ))}
-        </div>
+        </StaggerGroup>
 
         {displayItems.length === 0 && (
           <div className="p-8 text-center text-xs text-muted-foreground bg-card border border-border/80 rounded-2xl max-w-md mx-auto">

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation"
 import Navigation from "@/components/navigation"
+import { SmoothScrollProvider, PageTransition } from "@/components/motion"
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -25,9 +26,11 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     Boolean(pathname?.startsWith("/community/"))
 
   return (
-    <>
+    <SmoothScrollProvider>
       <Navigation />
-      <div className={isFullBleed ? "pt-0" : "pt-20 sm:pt-24"}>{children}</div>
-    </>
+      <PageTransition>
+        <div className={isFullBleed ? "pt-0" : "pt-20 sm:pt-24"}>{children}</div>
+      </PageTransition>
+    </SmoothScrollProvider>
   )
 }

@@ -3,6 +3,7 @@
 import React, { useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Loader2, Mail } from "lucide-react"
+import { StaggerGroup } from "@/components/motion"
 
 // Official brand SVG paths (Simple Icons, 24x24 viewBox)
 const SOCIAL_ICONS = {
@@ -56,7 +57,11 @@ export default function Footer() {
     <footer className="w-full bg-[#020617] text-[#F1F5F9] border-t border-[#1E293B] pt-12 sm:pt-14 pb-5 sm:pb-6 font-sans">
       <div className="site-container space-y-8 sm:space-y-10">
         {/* Top Section: Headline & Newsletter Form (Left) + Nav Links (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <StaggerGroup
+          stagger={0.1}
+          y={18}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start"
+        >
           {/* Left Column (Col 1-7) */}
           <div className="lg:col-span-7 space-y-5">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#F1F5F9] tracking-tight leading-tight max-w-xl font-heading">
@@ -258,7 +263,7 @@ export default function Footer() {
               </ul>
             </div>
           </div>
-        </div>
+        </StaggerGroup>
 
         {/* Bottom Bar: Balanced & Snug Copyright, Equal Spacing Above & Below */}
         <div className="pt-5 sm:pt-6 border-t border-[#1E293B] flex items-center justify-center text-center">

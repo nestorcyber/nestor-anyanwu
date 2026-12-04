@@ -1,5 +1,6 @@
 import React from "react"
 import Image from "next/image"
+import { StaggerGroup } from "@/components/motion"
 
 interface QuoteSectionProps {
   quote?: string
@@ -21,7 +22,10 @@ export default function QuoteSection({
       {/* Subtle Background Glow Accent */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] bg-[#0056D2]/5 dark:bg-[#0056D2]/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="site-container relative z-10 max-w-5xl mx-auto text-center space-y-7 sm:space-y-9">
+      <StaggerGroup
+        stagger={0.12}
+        className="site-container relative z-10 max-w-5xl mx-auto text-center space-y-7 sm:space-y-9"
+      >
         
         {/* Large Centered Quotation Mark Icon */}
         <div className="flex justify-center">
@@ -72,7 +76,7 @@ export default function QuoteSection({
           </div>
         </div>
 
-      </div>
+      </StaggerGroup>
     </section>
   )
 }

@@ -3,6 +3,7 @@ import Footer from "@/components/footer"
 import Image from "next/image"
 import PortfolioCTA from "@/components/portfolio/portfolio-cta"
 import { Award, Cpu, Users, Briefcase, HeartHandshake } from "lucide-react"
+import { ScrollReveal, ImageReveal } from "@/components/motion"
 
 export const metadata: Metadata = {
   title: "About Nestor Anyanwu | Profile, Leadership & Impact",
@@ -128,7 +129,7 @@ export default function AboutPage() {
 
         {/* 2. Core Philosophy Quote */}
         <section className="py-16 site-container">
-          <div className="bg-card border border-border p-8 md:p-12 rounded-2xl shadow-sm dark:shadow-lg relative overflow-hidden">
+          <ScrollReveal className="bg-card border border-border p-8 md:p-12 rounded-2xl shadow-sm dark:shadow-lg relative overflow-hidden">
             <div className="max-w-4xl space-y-6">
               <span className="text-accent text-4xl font-sans font-bold">“</span>
               <blockquote className="text-lg md:text-2xl font-semibold text-foreground/90 italic leading-relaxed font-heading">
@@ -141,13 +142,13 @@ export default function AboutPage() {
                 </span>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* 3. Five Pillars Detailed Grid */}
         <section className="py-20 bg-background border-y border-border">
           <div className="site-container">
-            <div className="text-center max-w-3xl mx-auto mb-20 space-y-3">
+            <ScrollReveal className="text-center max-w-3xl mx-auto mb-20 space-y-3">
               <p className="text-accent text-xs font-bold tracking-widest uppercase font-mono">
                 AREAS OF IMPACT
               </p>
@@ -157,15 +158,16 @@ export default function AboutPage() {
               <p className="text-sm md:text-base text-muted-foreground font-light">
                 A narrative walkthrough of Nestor&apos;s core disciplines, community footprint, and dedication to impact.
               </p>
-            </div>
+            </ScrollReveal>
 
             {/* Alternating layout list */}
             <div className="space-y-24">
               {pillars.map((p, index) => {
                 const isEven = index % 2 === 0
                 return (
-                  <div
+                  <ScrollReveal
                     key={p.id}
+                    variant="fade-up"
                     className={`grid grid-cols-1 lg:grid-cols-12 gap-12 items-center ${
                       isEven ? "" : "lg:flex-row-reverse"
                     }`}
@@ -220,7 +222,7 @@ export default function AboutPage() {
                         </ul>
                       </div>
                     </div>
-                  </div>
+                  </ScrollReveal>
                 )
               })}
             </div>
@@ -230,7 +232,7 @@ export default function AboutPage() {
         {/* 4. Service & Future Commitment */}
         <section className="py-20 site-container space-y-12">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-            <div className="space-y-6">
+            <ScrollReveal className="space-y-6">
               <h3 className="text-2xl md:text-4xl font-extrabold text-foreground tracking-tight font-heading">
                 A Commitment to Voluntary Service & Inclusive Impact
               </h3>
@@ -240,15 +242,15 @@ export default function AboutPage() {
               <p className="text-sm md:text-base text-foreground/80 leading-relaxed font-medium">
                 By maintaining an active presence in student-led organizations, developer chapters, and professional networks like GOTNI (Guardians of the Nation International), IEEE, and NACOS, he helps secure growth pathways for computing talents.
               </p>
-            </div>
-            <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg border border-border">
+            </ScrollReveal>
+            <ImageReveal className="relative aspect-video rounded-2xl overflow-hidden shadow-lg border border-border">
               <Image
                 src="https://res.cloudinary.com/z3wgqisj/image/upload/v1787837125/nestor/gallery/futo-1.jpg"
                 alt="Nestor Anyanwu volunteering"
                 fill
                 className="object-cover"
               />
-            </div>
+            </ImageReveal>
           </div>
         </section>
 

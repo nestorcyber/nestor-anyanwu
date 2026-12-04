@@ -13,6 +13,7 @@ import TrustedBrands from "@/components/home/trusted-brands"
 import HomeCTA from "@/components/home/home-cta"
 import Footer from "@/components/footer"
 import { getBrandPartners } from "@/lib/content"
+import { ScrollReveal } from "@/components/motion"
 
 export const revalidate = 3600
 
@@ -137,7 +138,7 @@ export default async function Home() {
 
       {/* 11. Featured Highlights Carousel (Moved down immediately before HomeCTA) */}
       <section className="w-full border-b border-border/60 bg-background py-8 md:py-10">
-        <div className="site-container text-center mb-8 space-y-3">
+        <ScrollReveal className="site-container text-center mb-8 space-y-3">
           <h2 className="text-3xl md:text-5xl font-extrabold text-foreground tracking-tight">
             Featured Highlights
           </h2>
@@ -145,7 +146,7 @@ export default async function Home() {
             Featured software and visual designs.
           </p>
           <div className="h-1 w-16 bg-accent mx-auto mt-3" />
-        </div>
+        </ScrollReveal>
         <DribbbleCarousel items={carouselItems} />
       </section>
 

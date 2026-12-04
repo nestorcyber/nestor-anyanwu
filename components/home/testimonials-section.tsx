@@ -2,6 +2,7 @@ import React from "react"
 import SectionContainer from "@/components/shared/section-container"
 import SectionHeader from "@/components/shared/section-header"
 import TestimonialCard, { TestimonialCardProps } from "@/components/shared/testimonial-card"
+import { StaggerGroup } from "@/components/motion"
 
 export default function TestimonialsSection() {
   const testimonials: TestimonialCardProps[] = [
@@ -36,7 +37,7 @@ export default function TestimonialsSection() {
         subtitle="Feedback from leaders and clients."
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <StaggerGroup stagger={0.09} className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {testimonials.map((item, idx) => (
           <TestimonialCard
             key={idx}
@@ -47,7 +48,7 @@ export default function TestimonialsSection() {
             type={item.type}
           />
         ))}
-      </div>
+      </StaggerGroup>
     </SectionContainer>
   )
 }

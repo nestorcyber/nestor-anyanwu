@@ -2,7 +2,7 @@ import React from "react"
 import Image from "next/image"
 import type { JourneyItem } from "@/lib/content"
 import { ExternalLink } from "lucide-react"
-import { FOLDER_THEMES } from "@/components/shared/project-card"
+import { FOLDER_THEMES } from "@/components/shared/folder-theme"
 
 // Reuse the Featured Projects palette with vibrant accents tailored for dark experience cards
 export const EXPERIENCE_ACCENTS = [

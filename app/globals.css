@@ -17,6 +17,24 @@ body {
   font-family: var(--font-global);
 }
 
+/* ─── Lenis Smooth Scroll Integration ─── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
 /* ─── Standard Web Development Responsive Layout Container ─── */
 .site-container,
 .container-site,

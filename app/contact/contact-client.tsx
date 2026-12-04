@@ -15,6 +15,7 @@ import {
 } from "lucide-react"
 import type { BrandPartner } from "@/lib/content"
 import { trackContact } from "@/lib/analytics"
+import { ScrollReveal, StaggerGroup } from "@/components/motion"
 
 const defaultBrandLogos: BrandPartner[] = [
   {
@@ -135,7 +136,7 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             
               {/* ─── 1. HEADLINE & INTRO DESCRIPTION ─── */}
-              <div className="order-1 lg:order-1 lg:col-span-5 space-y-8 pt-2">
+              <ScrollReveal className="order-1 lg:order-1 lg:col-span-5 space-y-8 pt-2">
                 <div className="space-y-4">
                   <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-foreground tracking-tight font-heading leading-[1.12]">
                     Let&apos;s build something great and create real impact together.
@@ -145,10 +146,10 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
                   </p>
                 </div>
 
-              </div>
+              </ScrollReveal>
 
               {/* ─── 2. CONTACT FORM ─── */}
-              <div className="order-2 lg:order-2 lg:col-span-7">
+              <ScrollReveal delay={0.1} className="order-2 lg:order-2 lg:col-span-7">
                 <div className="bg-card border border-border/80 rounded-2xl p-6 sm:p-8 md:p-10 shadow-lg space-y-6">
                   
                   <div className="space-y-1 pb-2">
@@ -374,7 +375,7 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
                   </form>
 
                 </div>
-              </div>
+              </ScrollReveal>
 
             </div>
 
@@ -391,7 +392,7 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
             <div className="site-container">
               
               {/* Section Header */}
-              <div className="text-center flex flex-col items-center justify-center space-y-3 mx-auto max-w-3xl mb-14">
+              <ScrollReveal className="text-center flex flex-col items-center justify-center space-y-3 mx-auto max-w-3xl mb-14">
                 <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-foreground tracking-tight font-heading">
                   What I Bring to Every Project &amp; Initiative
                 </h2>
@@ -399,10 +400,10 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
                   A hands-on, multi-disciplinary skillset combining modern software engineering, clean design, practical tech strategy, and passionate community leadership.
                 </p>
                 <div className="w-14 h-1 bg-[#0056D2] rounded-2xl mt-1" />
-              </div>
+              </ScrollReveal>
 
               {/* 6-Item Feature Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 lg:gap-x-16 gap-y-12 lg:gap-y-16">
+              <StaggerGroup stagger={0.07} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 lg:gap-x-16 gap-y-12 lg:gap-y-16">
                 
                 {/* Feature 1: Software & Web Development */}
                 <div className="space-y-4">
@@ -494,7 +495,7 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
                   </p>
                 </div>
 
-              </div>
+              </StaggerGroup>
 
             </div>
           </section>

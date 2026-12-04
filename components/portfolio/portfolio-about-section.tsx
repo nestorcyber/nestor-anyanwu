@@ -1,6 +1,7 @@
 import React from "react"
 import { Code2, Users, Cpu } from "lucide-react"
 import type { SiteSettings } from "@/lib/content"
+import { ScrollReveal, StaggerGroup } from "@/components/motion"
 
 export default function PortfolioAboutSection(_props?: { settings?: SiteSettings }) {
   const pillars = [
@@ -38,7 +39,7 @@ export default function PortfolioAboutSection(_props?: { settings?: SiteSettings
           {/* ========================================================================= */}
           {/* LEFT COLUMN: Large Heading & Subtitle                                     */}
           {/* ========================================================================= */}
-          <div className="lg:col-span-5 flex flex-col justify-center space-y-6 text-left">
+          <ScrollReveal className="lg:col-span-5 flex flex-col justify-center space-y-6 text-left">
             <div className="space-y-4">
               <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-foreground tracking-tight font-heading leading-[1.08]">
                 Bridging Technical{" "}
@@ -52,12 +53,12 @@ export default function PortfolioAboutSection(_props?: { settings?: SiteSettings
                 Operating at the nexus of full-stack software development, AI automation, developer relations, and strategic IT consulting to build solutions that scale.
               </p>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* ========================================================================= */}
           {/* RIGHT COLUMN: 3 Value Proposition / Core Pillars                           */}
           {/* ========================================================================= */}
-          <div className="lg:col-span-7 flex flex-col space-y-8 sm:space-y-10">
+          <StaggerGroup stagger={0.1} className="lg:col-span-7 flex flex-col space-y-8 sm:space-y-10">
             {pillars.map((pillar, idx) => {
               const Icon = pillar.icon
               return (
@@ -79,7 +80,7 @@ export default function PortfolioAboutSection(_props?: { settings?: SiteSettings
                 </div>
               )
             })}
-          </div>
+          </StaggerGroup>
 
         </div>
       </div>

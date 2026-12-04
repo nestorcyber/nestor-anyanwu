@@ -1,6 +1,7 @@
 import React from "react"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
+import { ScrollReveal } from "@/components/motion"
 
 export default function HomeCTA() {
   return (
@@ -11,7 +12,7 @@ export default function HomeCTA() {
       {/* Ambient Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#0056D2]/15 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 md:px-12 lg:px-16 relative z-10 text-center space-y-6">
+      <ScrollReveal className="max-w-7xl mx-auto px-6 sm:px-8 md:px-12 lg:px-16 relative z-10 text-center space-y-6">
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#F1F5F9] tracking-tight leading-tight max-w-3xl mx-auto font-heading">
           Let&apos;s Build an Inclusive Tech Ecosystem Together
         </h2>
@@ -31,7 +32,7 @@ export default function HomeCTA() {
             </span>
           </Link>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   )
 }

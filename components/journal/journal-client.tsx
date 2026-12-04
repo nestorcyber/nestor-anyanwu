@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Search, ArrowRight } from "lucide-react"
+import { Search } from "lucide-react"
 import ArticleCard from "@/components/shared/article-card"
 
 export interface JournalArticleItem {
@@ -133,65 +133,39 @@ export default function JournalClient({ articles }: JournalClientProps) {
           {/* Featured Spotlight Cards */}
           {featuredArticles.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 max-w-6xl mx-auto">
-              {featuredArticles.map((article, idx) => {
-                const badgeLabel = idx === 0 ? "FEATURED" : idx === 1 ? "NEW" : "2.0"
-                return (
-                  <Link
-                    key={article.slug || idx}
-                    href={`/journal/${article.slug}`}
-                    className="bg-white/90 dark:bg-card/90 hover:bg-white dark:hover:bg-secondary/90 backdrop-blur-xl border border-slate-200/80 dark:border-border hover:border-[#0056D2]/80 dark:hover:border-[#0056D2] rounded-2xl p-4 sm:p-5 transition-all duration-300 flex flex-row items-center justify-between gap-3 sm:gap-4 group shadow-sm hover:shadow-xl dark:shadow-lg dark:hover:shadow-[0_10px_30px_rgba(0,86,210,0.2)] hover:-translate-y-1 cursor-pointer overflow-hidden min-h-[120px] sm:min-h-[135px]"
-                  >
-                    {/* Left Text Info */}
-                    <div className="space-y-1.5 flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-sm sm:text-base md:text-lg font-extrabold text-foreground group-hover:text-[#0056D2] transition-colors truncate font-heading">
-                          {article.title}
-                        </h3>
-                        {badgeLabel && (
-                          <span className="text-[9px] font-mono font-extrabold uppercase px-2 py-0.5 rounded-2xl bg-[#0056D2]/10 text-[#0056D2] border border-[#0056D2]/30 dark:bg-[#0056D2] dark:text-white dark:border-[#0056D2] shrink-0">
-                            {badgeLabel}
-                          </span>
-                        )}
-                      </div>
+              {featuredArticles.map((article, idx) => (
+                <Link
+                  key={article.slug || idx}
+                  href={`/journal/${article.slug}`}
+                  className="bg-white/90 dark:bg-card/90 hover:bg-white dark:hover:bg-secondary/90 backdrop-blur-xl border border-slate-200/80 dark:border-border hover:border-[#0056D2]/80 dark:hover:border-[#0056D2] rounded-2xl p-4 sm:p-5 transition-all duration-300 flex flex-row items-center justify-between gap-3 sm:gap-4 group shadow-sm hover:shadow-xl dark:shadow-lg dark:hover:shadow-[0_10px_30px_rgba(0,86,210,0.2)] hover:-translate-y-1 cursor-pointer overflow-hidden min-h-[120px] sm:min-h-[135px]"
+                >
+                  {/* Left Text Info */}
+                  <div className="space-y-1.5 flex-1 min-w-0">
+                    <h3 className="text-sm sm:text-base md:text-lg font-extrabold text-foreground group-hover:text-[#0056D2] transition-colors truncate font-heading">
+                      {article.title}
+                    </h3>
 
-                      <p className="text-xs text-muted-foreground font-normal line-clamp-2 leading-relaxed">
-                        {article.excerpt}
-                      </p>
+                    <p className="text-xs text-muted-foreground font-normal line-clamp-2 leading-relaxed">
+                      {article.excerpt}
+                    </p>
+                  </div>
+
+                  {/* Right Side Preview Image Thumbnail */}
+                  {article.coverImage && (
+                    <div className="relative w-20 h-14 sm:w-24 sm:h-16 md:w-28 md:h-20 rounded-2xl overflow-hidden border border-border shrink-0 bg-secondary dark:bg-background shadow-xs">
+                      <Image
+                        src={article.coverImage}
+                        alt={article.title}
+                        fill
+                        sizes="112px"
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
                     </div>
-
-                    {/* Right Side Preview Image Thumbnail */}
-                    {article.coverImage && (
-                      <div className="relative w-20 h-14 sm:w-24 sm:h-16 md:w-28 md:h-20 rounded-2xl overflow-hidden border border-border shrink-0 bg-secondary dark:bg-background shadow-xs">
-                        <Image
-                          src={article.coverImage}
-                          alt={article.title}
-                          fill
-                          sizes="112px"
-                          className="object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                    )}
-                  </Link>
-                )
-              })}
+                  )}
+                </Link>
+              ))}
             </div>
           )}
-
-          {/* Sub-text Link */}
-          <div className="text-center pt-1 sm:pt-2">
-            <p className="text-xs sm:text-sm text-muted-foreground font-medium">
-              <span>Looking for specific technical articles? </span>
-              {pinnedArticle && (
-                <Link
-                  href={`/journal/${pinnedArticle.slug}`}
-                  className="font-bold text-foreground hover:text-[#0056D2] underline underline-offset-4 inline-flex items-center gap-1 transition-colors"
-                >
-                  <span>Read latest post</span>
-                  <ArrowRight className="w-3.5 h-3.5 inline" />
-                </Link>
-              )}
-            </p>
-          </div>
 
         </div>
       </section>

@@ -1,5 +1,13 @@
-import React from "react"
+"use client"
+
+import React, { useEffect, useRef } from "react"
 import Image from "next/image"
+import {
+  gsap,
+  registerGsapPlugins,
+  prefersReducedMotion,
+  MOTION_EASE,
+} from "@/lib/motion/gsap"
 
 interface CommunityHeroProps {
   photos?: { imageUrl: string; title?: string }[]
@@ -40,6 +48,43 @@ const CARD_CONFIGS = [
 ]
 
 export default function CommunityHero({ photos = [], entries = [] }: CommunityHeroProps) {
+  const sectionRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section || prefersReducedMotion()) return
+
+    registerGsapPlugins()
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: MOTION_EASE.reveal } })
+
+      tl.from(
+        "[data-community-hero-text]",
+        {
+          y: 26,
+          opacity: 0,
+          duration: 0.8,
+          stagger: 0.12,
+          clearProps: "transform,opacity",
+        },
+        0.1
+      ).from(
+        "[data-community-polaroid]",
+        {
+          y: 42,
+          opacity: 0,
+          duration: 0.75,
+          stagger: { each: 0.07, from: "center" },
+          clearProps: "transform,opacity",
+        },
+        0.24
+      )
+    }, section)
+
+    return () => ctx.revert()
+  }, [])
+
   // Collect unique valid images from dashboard volunteering photos and community entries
   const dynamicItems: { src: string; alt: string }[] = []
 
@@ -77,8 +122,10 @@ export default function CommunityHero({ photos = [], entries = [] }: CommunityHe
   const heroBgImage = pool[0]?.src || "https://res.cloudinary.com/z3wgqisj/image/upload/v1787285712/nestor/gallery/IMG_0452_a2kkcl.jpg"
 
   return (
-    <section className="relative w-full h-screen min-h-screen h-[100dvh] min-h-[100dvh] flex flex-col justify-between overflow-hidden bg-slate-950 text-white pt-24 sm:pt-28 md:pt-32 pb-0 border-b border-border/40">
-      
+    <section
+      ref={sectionRef}
+      className="relative w-full h-screen min-h-screen h-[100dvh] min-h-[100dvh] flex flex-col justify-between overflow-hidden bg-slate-950 text-white pt-24 sm:pt-28 md:pt-32 pb-0 border-b border-border/40"
+    >
       {/* 1. Full Hero Background Image (Edge-to-Edge) */}
       <Image
         src={heroBgImage}
@@ -98,7 +145,10 @@ export default function CommunityHero({ photos = [], entries = [] }: CommunityHe
       {/* 2. Top / Center Hero Headline & Content */}
       <div className="site-container relative z-20 text-center space-y-3 sm:space-y-5 max-w-4xl mx-auto pt-2 sm:pt-4">
         {/* Main Headline */}
-        <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-heading tracking-tight leading-[1.12] text-white">
+        <h1
+          data-community-hero-text
+          className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-heading tracking-tight leading-[1.12] text-white"
+        >
           <span className="[text-shadow:_0_4px_24px_rgba(0,0,0,0.9)]">
             Building Impact
           </span>{" "}
@@ -109,20 +159,22 @@ export default function CommunityHero({ photos = [], entries = [] }: CommunityHe
         </h1>
 
         {/* Subtitle */}
-        <p className="text-sm sm:text-base md:text-lg text-slate-200 font-light leading-relaxed max-w-2xl mx-auto [text-shadow:_0_2px_10px_rgba(0,0,0,0.8)]">
+        <p
+          data-community-hero-text
+          className="text-sm sm:text-base md:text-lg text-slate-200 font-light leading-relaxed max-w-2xl mx-auto [text-shadow:_0_2px_10px_rgba(0,0,0,0.8)]"
+        >
           Empowering builder ecosystems, facilitating developer summits, and championing grassroots technology education across Nigeria.
         </p>
-
       </div>
 
       {/* 3. Bottom Polaroid Fanned Image Array (Nested directly into the bottom so the lower half is submerged) */}
       <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 z-20 mt-auto translate-y-5 sm:translate-y-7 md:translate-y-9">
-        
         {/* Fanned Card Row */}
         <div className="flex items-end justify-center -space-x-4 sm:-space-x-8 md:-space-x-12 lg:-space-x-14">
           {showcaseCards.map((card, idx) => (
             <div
               key={idx}
+              data-community-polaroid
               className={`relative ${card.zIndex} ${card.rotation} ${card.marginTop} ${card.hideOnMobile} transition-all duration-500 ease-out hover:z-40 hover:scale-105 hover:-translate-y-4 cursor-pointer group`}
             >
               {/* Taller Portrait Card with Sharp Edges and Thin Crisp Stroke */}
@@ -145,9 +197,7 @@ export default function CommunityHero({ photos = [], entries = [] }: CommunityHe
 
         {/* Bottom Seamless Gradient Fade */}
         <div className="absolute bottom-0 left-0 right-0 h-16 sm:h-24 md:h-32 bg-gradient-to-t from-background via-background/80 to-transparent pointer-events-none z-30" />
-
       </div>
-
     </section>
   )
 }

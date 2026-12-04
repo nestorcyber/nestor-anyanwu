@@ -1,6 +1,7 @@
 import React from "react"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
+import { ScrollReveal } from "@/components/motion"
 
 interface SectionHeaderProps {
   badge?: string
@@ -19,7 +20,9 @@ export default function SectionHeader({
   align = "center",
 }: SectionHeaderProps) {
   return (
-    <div
+    <ScrollReveal
+      variant="fade-up"
+      distance={20}
       className={`mb-12 border-b border-border/40 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-6 ${
         align === "center" ? "text-center md:text-center items-center mx-auto" : ""
       }`}
@@ -45,6 +48,6 @@ export default function SectionHeader({
           <ArrowUpRight className="w-3.5 h-3.5" />
         </Link>
       )}
-    </div>
+    </ScrollReveal>
   )
 }

@@ -3,6 +3,7 @@ import Link from "next/link"
 import ArticleCard from "@/components/shared/article-card"
 import { getJournalArticles } from "@/lib/content"
 import { ArrowRight } from "lucide-react"
+import { ScrollReveal, StaggerGroup } from "@/components/motion"
 
 export default async function LatestJournal() {
   const articles = await getJournalArticles()
@@ -23,7 +24,7 @@ export default async function LatestJournal() {
       <div className="site-container relative z-10 space-y-10">
         
         {/* Section Header: Left Heading + Top Right "View All" Button */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+        <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div className="text-left space-y-2 max-w-2xl">
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-foreground tracking-tight font-heading leading-tight">
               Articles &amp; News
@@ -42,11 +43,11 @@ export default async function LatestJournal() {
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* 3-Column Article Card Grid */}
         {displayArticles.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-stretch">
+          <StaggerGroup stagger={0.09} className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-stretch">
             {displayArticles.map((article) => (
               <ArticleCard
                 key={article.slug}
@@ -59,7 +60,7 @@ export default async function LatestJournal() {
                 slug={`/journal/${article.slug}`}
               />
             ))}
-          </div>
+          </StaggerGroup>
         ) : (
           <div className="text-center py-8 text-sm text-muted-foreground">
             No published journal entries to display.

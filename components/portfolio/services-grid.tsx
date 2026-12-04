@@ -1,6 +1,7 @@
 import React from "react"
 import type { ServiceItem } from "@/lib/content"
 import { Code, Globe, Layout, Palette, Briefcase, Zap, Shield, Users, Sparkles } from "lucide-react"
+import { ScrollReveal, StaggerGroup } from "@/components/motion"
 
 export default function ServicesGrid(_props?: { services?: ServiceItem[] }) {
   const getIcon = (iconName?: string) => {
@@ -109,7 +110,7 @@ export default function ServicesGrid(_props?: { services?: ServiceItem[] }) {
       <div className="container-webflow space-y-10">
         
         {/* Centered Section Header */}
-        <div className="text-center flex flex-col items-center justify-center space-y-3 mx-auto max-w-3xl pb-2">
+        <ScrollReveal className="text-center flex flex-col items-center justify-center space-y-3 mx-auto max-w-3xl pb-2">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-foreground tracking-tight font-heading">
             Services &amp; <span className="text-[#0056D2]">Expertise</span>
           </h2>
@@ -117,10 +118,10 @@ export default function ServicesGrid(_props?: { services?: ServiceItem[] }) {
             Comprehensive full-stack engineering, AI automation, visual design systems, IT consulting, and developer ecosystem leadership engineered for measurable impact.
           </p>
           <div className="w-14 h-1 bg-[#0056D2] rounded-2xl mt-1" />
-        </div>
+        </ScrollReveal>
 
         {/* 6 Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <StaggerGroup stagger={0.07} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {CORE_SERVICES.map((service) => {
             const sublabel = getSublabel(service.id || "")
             return (
@@ -152,7 +153,7 @@ export default function ServicesGrid(_props?: { services?: ServiceItem[] }) {
               </div>
             )
           })}
-        </div>
+        </StaggerGroup>
 
       </div>
     </section>

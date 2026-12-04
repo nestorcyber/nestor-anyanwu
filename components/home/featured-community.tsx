@@ -4,6 +4,7 @@ import React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowUpRight, CheckCircle2 } from "lucide-react"
+import { ImageReveal, StaggerGroup } from "@/components/motion"
 
 export default function FeaturedCommunity() {
   const highlights = [
@@ -27,7 +28,7 @@ export default function FeaturedCommunity() {
           <div className="lg:col-span-6 relative pb-10 sm:pb-14 pr-4 sm:pr-8">
             
             {/* Main Primary Image Card */}
-            <div className="relative w-full aspect-[4/3.8] sm:aspect-[4/3.5] rounded-2xl overflow-hidden bg-card border border-border shadow-xl group">
+            <ImageReveal className="relative w-full aspect-[4/3.8] sm:aspect-[4/3.5] rounded-2xl overflow-hidden bg-card border border-border shadow-xl group">
               <Image
                 src="https://res.cloudinary.com/z3wgqisj/image/upload/v1787837146/nestor/gallery/gida-team-moment.jpg"
                 alt="Community Leadership Team"
@@ -36,10 +37,13 @@ export default function FeaturedCommunity() {
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#020617]/50 via-transparent to-transparent opacity-60" />
-            </div>
+            </ImageReveal>
 
             {/* Overlapping Secondary Accent Image Card */}
-            <div className="absolute -bottom-2 sm:-bottom-4 right-0 sm:right-2 w-[60%] sm:w-[54%] aspect-[4/3] rounded-2xl overflow-hidden bg-card p-1 border border-border shadow-2xl z-20 group">
+            <ImageReveal
+              delay={0.16}
+              className="absolute -bottom-2 sm:-bottom-4 right-0 sm:right-2 w-[60%] sm:w-[54%] aspect-[4/3] rounded-2xl overflow-hidden bg-card p-1 border border-border shadow-2xl z-20 group"
+            >
               <div className="relative w-full h-full rounded-2xl overflow-hidden bg-[#0F172A]">
                 <Image
                   src="https://res.cloudinary.com/z3wgqisj/image/upload/v1787837078/nestor/gallery/aws-team.jpg"
@@ -50,12 +54,12 @@ export default function FeaturedCommunity() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#020617]/40 via-transparent to-transparent opacity-50" />
               </div>
-            </div>
+            </ImageReveal>
 
           </div>
 
           {/* Right Column: Left-Aligned Text, Highlights & Button */}
-          <div className="lg:col-span-6 space-y-6 sm:space-y-7 text-left">
+          <StaggerGroup stagger={0.09} className="lg:col-span-6 space-y-6 sm:space-y-7 text-left">
             
             {/* Standard Heading Size */}
             <h2 className="text-3xl md:text-5xl font-extrabold text-foreground tracking-tight leading-tight font-heading">
@@ -95,7 +99,7 @@ export default function FeaturedCommunity() {
               </Link>
             </div>
 
-          </div>
+          </StaggerGroup>
 
         </div>
 

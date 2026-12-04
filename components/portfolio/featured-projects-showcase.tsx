@@ -10,6 +10,7 @@ import {
   FolderTabSlope,
   formatCategoryLabel,
 } from "@/components/shared/project-card"
+import { ScrollReveal } from "@/components/motion"
 
 function getProjectHref(project: ProjectItem): string {
   if (project.slug) return `/portfolio/${project.slug}`
@@ -55,7 +56,7 @@ export default function FeaturedProjectsShowcase({ projects }: { projects: Proje
     >
       <div className="container-webflow space-y-12 md:space-y-14">
         {/* Section Header */}
-        <div className="text-center flex flex-col items-center justify-center space-y-3 mx-auto max-w-3xl pb-2">
+        <ScrollReveal className="text-center flex flex-col items-center justify-center space-y-3 mx-auto max-w-3xl pb-2">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-foreground tracking-tight font-heading">
             Featured Projects
           </h2>
@@ -63,7 +64,7 @@ export default function FeaturedProjectsShowcase({ projects }: { projects: Proje
             Highlighted software and design builds—scroll through the lapped project folders or click any folder to inspect the full build.
           </p>
           <div className="w-14 h-1 bg-[#0056D2] rounded-2xl mt-2" />
-        </div>
+        </ScrollReveal>
 
         {/* Lapped Multi-Tab Office Folder Stack */}
         {displayProjects.length > 0 && (
@@ -173,7 +174,7 @@ export default function FeaturedProjectsShowcase({ projects }: { projects: Proje
         )}
 
         {/* View All Projects Button */}
-        <div className="flex items-center justify-center pt-2">
+        <ScrollReveal className="flex items-center justify-center pt-2">
           <Link
             href="/projects"
             className="h-11 sm:h-12 px-6 bg-[#0056D2] hover:bg-[#0044a8] text-white font-extrabold text-xs sm:text-sm tracking-wider rounded-2xl shadow-xs hover:shadow-md transition-all inline-flex items-center justify-center gap-2 cursor-pointer text-center"
@@ -181,7 +182,7 @@ export default function FeaturedProjectsShowcase({ projects }: { projects: Proje
             <span>Explore All Projects &amp; Deliverables</span>
             <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
           </Link>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   )

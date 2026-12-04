@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
+import { ScrollReveal, StaggerGroup } from "@/components/motion"
 
 export interface EndeavorItem {
   id: string
@@ -83,7 +84,7 @@ export default function ExpandingEndeavors() {
     <section className="w-full py-8 md:py-10 border-b border-border/60 bg-background overflow-hidden">
 
       {/* Centered Section Header */}
-      <div className="site-container mb-8 text-center space-y-3">
+      <ScrollReveal className="site-container mb-8 text-center space-y-3">
         <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-foreground tracking-tight font-heading">
           Core Disciplines & Focus
         </h2>
@@ -91,10 +92,10 @@ export default function ExpandingEndeavors() {
           Bridging software engineering, AI innovation, product strategy, and community leadership to build an inclusive, collaborative ecosystem where every builder can thrive.
         </p>
         <div className="h-1 w-16 bg-accent mx-auto mt-3" />
-      </div>
+      </ScrollReveal>
 
       {/* MOBILE LAYOUT: Full-width edge-to-edge stacked cards with overlay buttons */}
-      <div className="md:hidden w-full flex flex-col gap-0 border-y border-border/60 bg-slate-950">
+      <StaggerGroup stagger={0.07} className="md:hidden w-full flex flex-col gap-0 border-y border-border/60 bg-slate-950">
         {endeavors.map((item) => (
           <Link
             key={`mobile-${item.id}`}
@@ -137,10 +138,10 @@ export default function ExpandingEndeavors() {
             </div>
           </Link>
         ))}
-      </div>
+      </StaggerGroup>
 
       {/* DESKTOP LAYOUT: 5 Equal Width Columns */}
-      <div className="hidden md:flex w-full h-[500px] border-y border-border/60 bg-[#020617] overflow-hidden">
+      <StaggerGroup stagger={0.08} className="hidden md:flex w-full h-[500px] border-y border-border/60 bg-[#020617] overflow-hidden">
         {endeavors.map((item) => {
           const isHovered = hoveredId === item.id
 
@@ -216,7 +217,7 @@ export default function ExpandingEndeavors() {
             </Link>
           )
         })}
-      </div>
+      </StaggerGroup>
 
     </section>
   )

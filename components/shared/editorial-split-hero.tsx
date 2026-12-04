@@ -1,4 +1,5 @@
 import EditorialShareBar from '@/components/shared/editorial-share-bar'
+import { ImageReveal, ScrollReveal } from '@/components/motion'
 
 export interface EditorialSplitHeroProps {
   title: string
@@ -52,7 +53,7 @@ export default function EditorialSplitHero({
         >
           {/* Left Side: Large Framed Cover Image (Clear of navbar, overlapping split edge) */}
           {hasImage && (
-            <div className="lg:col-span-7 w-full">
+            <ImageReveal className="lg:col-span-7 w-full" delay={0.05}>
               <div className="relative w-full aspect-[16/10] sm:aspect-[4/3] lg:aspect-auto lg:h-[74vh] lg:min-h-[520px] lg:max-h-[680px] rounded-2xl overflow-hidden border border-border/70 bg-slate-200 dark:bg-slate-900 shadow-xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -61,11 +62,13 @@ export default function EditorialSplitHero({
                   className="w-full h-full object-cover object-center block"
                 />
               </div>
-            </div>
+            </ImageReveal>
           )}
 
           {/* Right Side: Editorial Headline, Bold Byline & Share Bar */}
-          <div
+          <ScrollReveal
+            variant="fade-up"
+            delay={0.12}
             className={`${
               hasImage ? 'lg:col-span-5 lg:pl-4' : 'max-w-3xl'
             } flex flex-col justify-center text-foreground`}
@@ -122,7 +125,7 @@ export default function EditorialSplitHero({
               {/* Interactive Share Buttons Row */}
               <EditorialShareBar title={title} url={shareUrl} variant="surface" />
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

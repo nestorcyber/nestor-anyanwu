@@ -3,6 +3,7 @@
 import React, { useState } from "react"
 import SectionContainer from "@/components/shared/section-container"
 import SectionHeader from "@/components/shared/section-header"
+import { StaggerGroup } from "@/components/motion"
 import { Code, Users, Shield, BookOpen, Globe, Palette } from "lucide-react"
 
 export default function PersonalPhilosophy() {
@@ -61,7 +62,10 @@ export default function PersonalPhilosophy() {
         subtitle="Building technology, AI, and leadership to foster an inclusive and collaborative tech ecosystem where everyone and anyone can thrive."
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border border-border/60 divide-y md:divide-y lg:divide-y-0 divide-border/60">
+      <StaggerGroup
+        stagger={0.07}
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border border-border/60 divide-y md:divide-y lg:divide-y-0 divide-border/60"
+      >
         {values.map((v, idx) => {
           const Icon = v.icon
           const isHovered = hoveredIdx === idx
@@ -151,7 +155,7 @@ export default function PersonalPhilosophy() {
             </div>
           )
         })}
-      </div>
+      </StaggerGroup>
     </SectionContainer>
   )
 }

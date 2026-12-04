@@ -5,6 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowUpRight, ArrowRight } from "lucide-react"
 import type { PortfolioProject } from "@/lib/content"
+import { StaggerGroup, ImageReveal } from "@/components/motion"
 
 interface FeaturedPortfolioShowcaseProps {
   projects: PortfolioProject[]
@@ -63,7 +64,7 @@ export default function FeaturedPortfolioShowcase({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 items-center">
           
           {/* ══════════ LEFT COLUMN: Perfectly Balanced Display Typography & Social Proof ══════════ */}
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-7 sm:space-y-9">
+          <StaggerGroup stagger={0.1} className="lg:col-span-6 flex flex-col justify-center space-y-7 sm:space-y-9">
             
             {/* Giant Display Headline */}
             <div className="space-y-2.5 sm:space-y-3.5">
@@ -148,12 +149,12 @@ export default function FeaturedPortfolioShowcase({
               </Link>
             </div>
 
-          </div>
+          </StaggerGroup>
 
           {/* ══════════ RIGHT COLUMN: Clipped Image Card & Action Button ══════════ */}
           <div className="lg:col-span-6 relative flex items-center justify-center">
             
-            <div className="relative w-full max-w-[460px] sm:max-w-[500px] aspect-square">
+            <ImageReveal className="relative w-full max-w-[460px] sm:max-w-[500px] aspect-square" delay={0.1}>
               
               {/* ── Main Clipped Image Shell ── */}
               <Link
@@ -185,7 +186,7 @@ export default function FeaturedPortfolioShowcase({
                 <ArrowUpRight className="w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 stroke-[2.5]" />
               </Link>
 
-            </div>
+            </ImageReveal>
 
           </div>
 

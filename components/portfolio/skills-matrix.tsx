@@ -3,6 +3,7 @@
 import React, { useMemo } from "react"
 import type { SkillGroup } from "@/lib/content"
 import { SkillIcon } from "@/components/admin/icon-picker"
+import { ScrollReveal } from "@/components/motion"
 
 type SkillItem = SkillGroup["skills"][number]
 
@@ -127,7 +128,7 @@ export default function SkillsMatrix({
         
         {/* DESKTOP Left Column: Heading & Pitch */}
         <div className="hidden lg:grid grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-6 text-left py-4 max-w-xl">
+          <ScrollReveal className="lg:col-span-6 flex flex-col justify-center space-y-6 text-left py-4 max-w-xl">
             <div className="space-y-4">
               <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-foreground tracking-tight font-heading leading-[1.06]">
                 Technologies &amp;{" "}
@@ -141,7 +142,7 @@ export default function SkillsMatrix({
                 Explore the modern frameworks, developer tools, programming languages, and creative suites powering production software and scalable digital systems.
               </p>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
 
         {/* ========================================================================= */}
