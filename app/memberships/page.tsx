@@ -3,28 +3,17 @@ import Footer from "@/components/footer"
 import PortfolioCTA from "@/components/portfolio/portfolio-cta"
 import MembershipCard, { mapJourneyToMembership, type MembershipCardItem } from "@/components/shared/membership-card"
 import { getMemberships } from "@/lib/content"
+import JsonLd from "@/components/seo/json-ld"
+import { SITE_IDENTITY, buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo"
 
 export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: "Professional Memberships & Affiliations | Nestor Anyanwu (Nestor Cyber)",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Professional Memberships & Affiliations",
   description:
-    "Explore accredited memberships, industry councils, and professional associations contributing to national technology policy, AI research, and digital governance.",
-  alternates: {
-    canonical: "/memberships",
-  },
-  openGraph: {
-    title: "Professional Memberships & Affiliations | Nestor Anyanwu (Nestor Cyber)",
-    description:
-      "Explore accredited memberships, industry councils, and professional associations contributing to national technology policy, AI research, and digital governance.",
-    url: "/memberships",
-  },
-  twitter: {
-    title: "Professional Memberships & Affiliations | Nestor Anyanwu (Nestor Cyber)",
-    description:
-      "Explore accredited memberships, industry councils, and professional associations contributing to national technology policy, AI research, and digital governance.",
-  },
-}
+    "Explore accredited memberships, industry councils, and professional associations where Nestor Anyanwu contributes to technology policy, AI research, and digital governance.",
+  path: "/memberships",
+})
 
 export default async function MembershipsPage() {
   const dbMemberships = await getMemberships()
@@ -32,6 +21,13 @@ export default async function MembershipsPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col w-full">
+      <JsonLd
+        id="schema-org-breadcrumb"
+        data={buildBreadcrumbJsonLd([
+          { name: SITE_IDENTITY.name, path: "/" },
+          { name: "Memberships", path: "/memberships" },
+        ])}
+      />
       {/* Main Full-Width Content Column */}
       <main className="flex-1 w-full min-w-0 flex flex-col justify-between overflow-x-hidden">
         <div>

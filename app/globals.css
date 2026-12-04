@@ -35,6 +35,19 @@ html.lenis body {
   overflow: clip;
 }
 
+/* ─── Full-Screen Floating Overlay Scrollbar (Public Routes Only) ─── */
+html.overlay-scrollbar-active {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.overlay-scrollbar-active::-webkit-scrollbar,
+html.overlay-scrollbar-active body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* ─── Standard Web Development Responsive Layout Container ─── */
 .site-container,
 .container-site,

@@ -4,20 +4,17 @@ import Footer from "@/components/footer"
 import SectionContainer from "@/components/shared/section-container"
 import { ArrowUpRight, Search, FileText, Briefcase, Zap, Star, BookOpen, Users, History, Award } from "lucide-react"
 import { buildSearchIndex, searchInIndex } from "@/lib/search-index"
+import { buildPageMetadata } from "@/lib/seo"
 
 export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: "Search Results | Nestor Anyanwu (Nestor Cyber)",
-  description: "Live search results for articles, projects, skills, services, and community work by Nestor Anyanwu.",
-  robots: {
-    index: false,
-    follow: true,
-  },
-  alternates: {
-    canonical: "/search",
-  },
-}
+export const metadata: Metadata = buildPageMetadata({
+  title: "Search",
+  description:
+    "Search articles, software projects, skills, services, and community leadership work across Nestor Anyanwu's website.",
+  path: "/search",
+  noIndex: true,
+})
 
 const categoryIcons: Record<string, React.ReactNode> = {
   Page: <FileText className="w-4 h-4" />,

@@ -2,9 +2,9 @@ import Link from "next/link"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Page Not Found | Nestor Cyber",
-  description: "The page you are looking for does not exist. Return to the Nestor Anyanwu portfolio.",
-  robots: { index: false },
+  title: "Page Not Found",
+  description: "The page you are looking for does not exist. Return to Nestor Anyanwu's official website.",
+  robots: { index: false, follow: true },
 }
 
 export default function NotFound() {

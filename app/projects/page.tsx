@@ -3,31 +3,31 @@ import ProjectLibrary from "@/components/portfolio/project-library"
 import Footer from "@/components/footer"
 import PortfolioCTA from "@/components/portfolio/portfolio-cta"
 import { getProjectItems } from "@/lib/content"
+import JsonLd from "@/components/seo/json-ld"
+import { SITE_IDENTITY, buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo"
 
 export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: "Projects & Deliverables | Nestor Anyanwu (Nestor Cyber)",
-  description: "Explore all production software projects, web applications, engineering deliverables, and design systems built by Nestor Anyanwu.",
-  alternates: {
-    canonical: "/projects",
-  },
-  openGraph: {
-    title: "Projects & Deliverables | Nestor Anyanwu (Nestor Cyber)",
-    description: "Explore all production software projects, web applications, engineering deliverables, and design systems built by Nestor Anyanwu.",
-    url: "/projects",
-  },
-  twitter: {
-    title: "Projects & Deliverables | Nestor Anyanwu (Nestor Cyber)",
-    description: "Explore all production software projects, web applications, engineering deliverables, and design systems built by Nestor Anyanwu.",
-  },
-}
+export const metadata: Metadata = buildPageMetadata({
+  title: "Projects & Deliverables",
+  description:
+    "Explore all production software projects, web applications, engineering deliverables, and design systems built by Nestor Anyanwu.",
+  path: "/projects",
+})
 
 export default async function ProjectsPage() {
   const projects = await getProjectItems()
 
   return (
     <div className="min-h-screen bg-background flex flex-col w-full">
+      <JsonLd
+        id="schema-org-breadcrumb"
+        data={buildBreadcrumbJsonLd([
+          { name: SITE_IDENTITY.name, path: "/" },
+          { name: "Portfolio", path: "/portfolio" },
+          { name: "Projects", path: "/projects" },
+        ])}
+      />
       {/* Main Full-Width Content Column */}
       <main className="flex-1 w-full min-w-0 flex flex-col justify-between overflow-x-hidden">
         <div>

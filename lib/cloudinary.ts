@@ -95,10 +95,10 @@ export function getOptimizedImageUrl(
  */
 export function getSocialShareImageUrl(
   url: string | null | undefined,
-  siteUrl = 'https://nestor.name.ng'
+  siteUrl = 'https://www.nestor.name.ng',
+  fallbackUrl = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/OG%20quote-BHHcl2O0kvGuuo2DaGtrRhPArOE0Ph.jpg'
 ): string {
-  const fallback = `${siteUrl}/og-image.png`
-  if (!url || !url.trim()) return fallback
+  if (!url || !url.trim()) return fallbackUrl
 
   const trimmed = url.trim()
   if (trimmed.includes('res.cloudinary.com')) {

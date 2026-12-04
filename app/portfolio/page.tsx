@@ -19,25 +19,17 @@ import {
   getSkillGroups,
   getSiteSettings,
 } from "@/lib/content"
+import JsonLd from "@/components/seo/json-ld"
+import { SITE_IDENTITY, buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo"
 
 export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: "Portfolio & Engineering Evidence | Nestor Anyanwu (Nestor Cyber)",
-  description: "Explore the portfolio, production software deliverables, brand systems, and engineering capabilities of Nestor Anyanwu.",
-  alternates: {
-    canonical: "/portfolio",
-  },
-  openGraph: {
-    title: "Portfolio & Engineering Evidence | Nestor Anyanwu (Nestor Cyber)",
-    description: "Explore the portfolio, production software deliverables, brand systems, and engineering capabilities of Nestor Anyanwu.",
-    url: "/portfolio",
-  },
-  twitter: {
-    title: "Portfolio & Engineering Evidence | Nestor Anyanwu (Nestor Cyber)",
-    description: "Explore the portfolio, production software deliverables, brand systems, and engineering capabilities of Nestor Anyanwu.",
-  },
-}
+export const metadata: Metadata = buildPageMetadata({
+  title: "Portfolio & Engineering Work",
+  description:
+    "Explore the software engineering portfolio, AI workflows, production web applications, brand systems, and technical leadership deliverables of Nestor Anyanwu.",
+  path: "/portfolio",
+})
 
 export default async function PortfolioPage() {
   const [stats, services, projects, skillGroups, journeyTimeline, certificationsList, siteSettings] =
@@ -55,6 +47,13 @@ export default async function PortfolioPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col w-full">
+      <JsonLd
+        id="schema-org-breadcrumb"
+        data={buildBreadcrumbJsonLd([
+          { name: SITE_IDENTITY.name, path: "/" },
+          { name: "Portfolio", path: "/portfolio" },
+        ])}
+      />
       {/* Main Full-Width Content Column */}
       <main className="flex-1 w-full min-w-0 flex flex-col justify-between overflow-x-clip">
         <div className="w-full">

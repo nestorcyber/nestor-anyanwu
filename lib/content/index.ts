@@ -186,7 +186,7 @@ export type SiteSettings = {
 }
 
 const defaultSettings: SiteSettings = {
-  siteName: 'Nestor Cyber',
+  siteName: 'Nestor Anyanwu',
   authorName: 'Nestor Anyanwu',
   tagline: 'Tech Advocate, Designer & Community Leader',
   heroTitle: 'Building Digital Future With Purpose',

@@ -4,26 +4,21 @@ import Image from "next/image"
 import PortfolioCTA from "@/components/portfolio/portfolio-cta"
 import { Award, Cpu, Users, Briefcase, HeartHandshake } from "lucide-react"
 import { ScrollReveal, ImageReveal } from "@/components/motion"
+import JsonLd from "@/components/seo/json-ld"
+import {
+  SITE_IDENTITY,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildProfilePageJsonLd,
+} from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "About Nestor Anyanwu | Profile, Leadership & Impact",
+export const metadata: Metadata = buildPageMetadata({
+  title: "About — Profile, Leadership & Impact",
   description:
-    "Biography of Nestor Anyanwu (Nestor Cyber). Software Engineer, AI Enthusiast, Tech Leader, and Community Advocate dedicated to creating an inclusive and collaborative tech ecosystem where everyone can thrive.",
-  alternates: {
-    canonical: "/about",
-  },
-  openGraph: {
-    title: "About Nestor Anyanwu | Profile, Leadership & Impact",
-    description:
-      "Biography of Nestor Anyanwu (Nestor Cyber). Software Engineer, AI Enthusiast, Tech Leader, and Community Advocate dedicated to creating an inclusive and collaborative tech ecosystem where everyone can thrive.",
-    url: "/about",
-  },
-  twitter: {
-    title: "About Nestor Anyanwu | Profile, Leadership & Impact",
-    description:
-      "Biography of Nestor Anyanwu (Nestor Cyber). Software Engineer, AI Enthusiast, Tech Leader, and Community Advocate dedicated to creating an inclusive and collaborative tech ecosystem where everyone can thrive.",
-  },
-}
+    "Biography of Nestor Anyanwu (Nestor Cyber) — Software Engineer, AI Enthusiast, and Tech Leader dedicated to building impactful software and an inclusive, collaborative tech ecosystem.",
+  path: "/about",
+  type: "profile",
+})
 
 export default function AboutPage() {
   const pillars = [
@@ -101,6 +96,14 @@ export default function AboutPage() {
 
   return (
     <>
+      <JsonLd id="schema-org-profile" data={buildProfilePageJsonLd()} />
+      <JsonLd
+        id="schema-org-breadcrumb"
+        data={buildBreadcrumbJsonLd([
+          { name: SITE_IDENTITY.name, path: "/" },
+          { name: "About", path: "/about" },
+        ])}
+      />
       <main className="min-h-screen bg-background pt-0 overflow-x-hidden">
         
         {/* 1. About Hero Section */}

@@ -4,31 +4,30 @@ import PortfolioCTA from "@/components/portfolio/portfolio-cta"
 import ExperienceClient from "@/components/experience/experience-client"
 import { getJourneyItems } from "@/lib/content"
 import { Briefcase } from "lucide-react"
+import JsonLd from "@/components/seo/json-ld"
+import { SITE_IDENTITY, buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo"
 
 export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: "Experience & Career Journey | Nestor Anyanwu (Nestor Cyber)",
-  description: "Comprehensive timeline of software engineering roles, technical advisory positions, developer relations initiatives, and community leadership milestones.",
-  alternates: {
-    canonical: "/experience",
-  },
-  openGraph: {
-    title: "Experience & Career Journey | Nestor Anyanwu (Nestor Cyber)",
-    description: "Comprehensive timeline of software engineering roles, technical advisory positions, developer relations initiatives, and community leadership milestones.",
-    url: "/experience",
-  },
-  twitter: {
-    title: "Experience & Career Journey | Nestor Anyanwu (Nestor Cyber)",
-    description: "Comprehensive timeline of software engineering roles, technical advisory positions, developer relations initiatives, and community leadership milestones.",
-  },
-}
+export const metadata: Metadata = buildPageMetadata({
+  title: "Experience & Career Journey",
+  description:
+    "Comprehensive timeline of software engineering roles, IT advisory positions, developer relations initiatives, and technology leadership milestones by Nestor Anyanwu.",
+  path: "/experience",
+})
 
 export default async function ExperiencePage() {
   const journeyTimeline = await getJourneyItems()
 
   return (
     <div className="min-h-screen bg-background flex flex-col w-full">
+      <JsonLd
+        id="schema-org-breadcrumb"
+        data={buildBreadcrumbJsonLd([
+          { name: SITE_IDENTITY.name, path: "/" },
+          { name: "Experience", path: "/experience" },
+        ])}
+      />
       {/* Main Full-Width Content Column */}
       <main className="flex-1 w-full min-w-0 flex flex-col justify-between overflow-x-hidden">
         <div>

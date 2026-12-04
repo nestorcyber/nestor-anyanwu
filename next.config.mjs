@@ -70,6 +70,47 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "nestor.name.ng",
+          },
+        ],
+        destination: "https://www.nestor.name.ng/:path*",
+        permanent: true,
+      },
+      {
+        source: "/home",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/work",
+        destination: "/portfolio",
+        permanent: true,
+      },
+      {
+        source: "/volunteer",
+        destination: "/community",
+        permanent: true,
+      },
+      {
+        source: "/volunteering",
+        destination: "/community",
+        permanent: true,
+      },
+      {
+        source: "/blog",
+        destination: "/journal",
+        permanent: true,
+      },
+      {
+        source: "/articles",
+        destination: "/journal",
+        permanent: true,
+      },
+      {
         source: "/portfolio/projects",
         destination: "/projects",
         permanent: true,

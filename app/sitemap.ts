@@ -1,46 +1,57 @@
 import type { MetadataRoute } from "next"
 import { getJournalArticles, getPortfolioProjects, getCommunityEntries } from "@/lib/content"
+import { getCanonicalUrl } from "@/lib/seo"
 
 export const revalidate = 300
 
+function safeDate(value?: string | null): Date {
+  if (!value) return new Date()
+  const parsed = new Date(value)
+  return Number.isNaN(parsed.getTime()) ? new Date() : parsed
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://nestor.name.ng"
+  const now = new Date()
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: baseUrl, lastModified: new Date(), changeFrequency: "monthly", priority: 1.0 },
-    { url: `${baseUrl}/about`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${baseUrl}/portfolio`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/projects`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/certifications`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${baseUrl}/experience`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${baseUrl}/community`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/journal`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/gallery`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
-    { url: `${baseUrl}/contact`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
+    { url: getCanonicalUrl("/"), lastModified: now, changeFrequency: "weekly", priority: 1.0 },
+    { url: getCanonicalUrl("/about"), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
+    { url: getCanonicalUrl("/portfolio"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: getCanonicalUrl("/projects"), lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: getCanonicalUrl("/experience"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: getCanonicalUrl("/certifications"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: getCanonicalUrl("/memberships"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: getCanonicalUrl("/community"), lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: getCanonicalUrl("/community/roadmap"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: getCanonicalUrl("/community/gallery"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: getCanonicalUrl("/journal"), lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: getCanonicalUrl("/gallery"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: getCanonicalUrl("/contact"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
   ]
 
-  // Dynamic CMS Routes
-  const articles = await getJournalArticles()
-  const projects = await getPortfolioProjects()
-  const communities = await getCommunityEntries()
+  const [articles, projects, communities] = await Promise.all([
+    getJournalArticles(),
+    getPortfolioProjects(),
+    getCommunityEntries(),
+  ])
 
   const journalRoutes: MetadataRoute.Sitemap = articles.map((article) => ({
-    url: `${baseUrl}/journal/${article.slug}`,
-    lastModified: new Date(article.publishedDate || Date.now()),
+    url: getCanonicalUrl(`/journal/${article.slug}`),
+    lastModified: safeDate(article.publishedDate),
     changeFrequency: "monthly",
     priority: 0.7,
   }))
 
   const portfolioRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
-    url: `${baseUrl}/portfolio/${project.slug}`,
-    lastModified: new Date(),
+    url: getCanonicalUrl(`/portfolio/${project.slug}`),
+    lastModified: safeDate(project.completionDate),
     changeFrequency: "monthly",
     priority: 0.8,
   }))
 
   const communityRoutes: MetadataRoute.Sitemap = communities.map((entry) => ({
-    url: `${baseUrl}/community/${entry.slug}`,
-    lastModified: new Date(),
+    url: getCanonicalUrl(`/community/${entry.slug}`),
+    lastModified: now,
     changeFrequency: "monthly",
     priority: 0.7,
   }))

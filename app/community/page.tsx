@@ -11,28 +11,17 @@ import {
   getVolunteeringImages,
   getPortfolioStats,
 } from "@/lib/content"
+import JsonLd from "@/components/seo/json-ld"
+import { SITE_IDENTITY, buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo"
 
 export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: "Volunteering & Community Impact Portfolio | Nestor Anyanwu (Nestor Cyber)",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Community & Volunteering Impact",
   description:
-    "Explore Nestor Anyanwu's (Nestor Cyber) volunteering journey, grassroots leadership, developer relations, event operations, and community impact.",
-  alternates: {
-    canonical: "/community",
-  },
-  openGraph: {
-    title: "Volunteering & Community Impact Portfolio | Nestor Anyanwu (Nestor Cyber)",
-    description:
-      "Explore Nestor Anyanwu's (Nestor Cyber) volunteering journey, grassroots leadership, developer relations, event operations, and community impact.",
-    url: "/community",
-  },
-  twitter: {
-    title: "Volunteering & Community Impact Portfolio | Nestor Anyanwu (Nestor Cyber)",
-    description:
-      "Explore Nestor Anyanwu's (Nestor Cyber) volunteering journey, grassroots leadership, developer relations, event operations, and community impact.",
-  },
-}
+    "Explore Nestor Anyanwu's volunteering journey, grassroots tech leadership, developer relations, event operations, and community impact across Nigeria.",
+  path: "/community",
+})
 
 export default async function CommunityPage() {
   const [entries, volunteerPhotos, stats] = await Promise.all([
@@ -73,6 +62,13 @@ export default async function CommunityPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col w-full">
+      <JsonLd
+        id="schema-org-breadcrumb"
+        data={buildBreadcrumbJsonLd([
+          { name: SITE_IDENTITY.name, path: "/" },
+          { name: "Community", path: "/community" },
+        ])}
+      />
       {/* Main Full-Width Content Column */}
       <main className="flex-1 w-full min-w-0 flex flex-col justify-between overflow-x-hidden">
         <div className="w-full">

@@ -1,32 +1,33 @@
 import type { Metadata } from "next"
 import { getCommunityEntries } from "@/lib/content"
 import RoadmapClient from "./roadmap-client"
+import JsonLd from "@/components/seo/json-ld"
+import { SITE_IDENTITY, buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo"
 
 export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: "Community & Volunteering Roadmap | Nestor Anyanwu (Nestor Cyber)",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Community & Volunteering Roadmap",
   description:
-    "A comprehensive chronological roadmap documenting Nestor Anyanwu's grassroots tech leadership, student engineering chapters, developer conferences, and community advocacy initiatives.",
-  alternates: {
-    canonical: "/community/roadmap",
-  },
-  openGraph: {
-    title: "Community & Volunteering Roadmap | Nestor Anyanwu (Nestor Cyber)",
-    description:
-      "A comprehensive chronological roadmap documenting Nestor Anyanwu's grassroots tech leadership, student engineering chapters, developer conferences, and community advocacy initiatives.",
-    url: "/community/roadmap",
-  },
-  twitter: {
-    title: "Community & Volunteering Roadmap | Nestor Anyanwu (Nestor Cyber)",
-    description:
-      "A comprehensive chronological roadmap documenting Nestor Anyanwu's grassroots tech leadership, student engineering chapters, developer conferences, and community advocacy initiatives.",
-  },
-}
+    "A chronological roadmap documenting Nestor Anyanwu's grassroots tech leadership, student engineering chapters, developer conferences, and community advocacy.",
+  path: "/community/roadmap",
+})
 
 export default async function CommunityRoadmapPage() {
   // Source directly from the Community & Advocacy Initiatives database / CMS section
   const communityEntries = await getCommunityEntries()
 
-  return <RoadmapClient entries={communityEntries} />
+  return (
+    <>
+      <JsonLd
+        id="schema-org-breadcrumb"
+        data={buildBreadcrumbJsonLd([
+          { name: SITE_IDENTITY.name, path: "/" },
+          { name: "Community", path: "/community" },
+          { name: "Roadmap", path: "/community/roadmap" },
+        ])}
+      />
+      <RoadmapClient entries={communityEntries} />
+    </>
+  )
 }

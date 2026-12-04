@@ -3,31 +3,30 @@ import Footer from "@/components/footer"
 import PortfolioCTA from "@/components/portfolio/portfolio-cta"
 import CertificationCard from "@/components/shared/certification-card"
 import { getCertifications } from "@/lib/content"
+import JsonLd from "@/components/seo/json-ld"
+import { SITE_IDENTITY, buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo"
 
 export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: "Licenses & Certifications | Nestor Anyanwu (Nestor Cyber)",
-  description: "Explore verified licenses, engineering accreditations, technical credentials, and professional leadership certifications earned by Nestor Anyanwu.",
-  alternates: {
-    canonical: "/certifications",
-  },
-  openGraph: {
-    title: "Licenses & Certifications | Nestor Anyanwu (Nestor Cyber)",
-    description: "Explore verified licenses, engineering accreditations, technical credentials, and professional leadership certifications earned by Nestor Anyanwu.",
-    url: "/certifications",
-  },
-  twitter: {
-    title: "Licenses & Certifications | Nestor Anyanwu (Nestor Cyber)",
-    description: "Explore verified licenses, engineering accreditations, technical credentials, and professional leadership certifications earned by Nestor Anyanwu.",
-  },
-}
+export const metadata: Metadata = buildPageMetadata({
+  title: "Licenses & Certifications",
+  description:
+    "Explore verified licenses, engineering accreditations, technical credentials, and professional leadership certifications earned by Nestor Anyanwu.",
+  path: "/certifications",
+})
 
 export default async function CertificationsPage() {
   const certificationsList = await getCertifications()
 
   return (
     <div className="min-h-screen bg-background flex flex-col w-full">
+      <JsonLd
+        id="schema-org-breadcrumb"
+        data={buildBreadcrumbJsonLd([
+          { name: SITE_IDENTITY.name, path: "/" },
+          { name: "Certifications", path: "/certifications" },
+        ])}
+      />
       {/* Main Full-Width Content Column */}
       <main className="flex-1 w-full min-w-0 flex flex-col justify-between overflow-x-hidden">
         <div>

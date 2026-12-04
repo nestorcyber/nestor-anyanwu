@@ -6,6 +6,13 @@ import Footer from '@/components/footer'
 import SectionContainer from '@/components/shared/section-container'
 import { ExternalLink, Github, Calendar } from 'lucide-react'
 import type { Metadata } from 'next'
+import JsonLd from '@/components/seo/json-ld'
+import {
+  SITE_IDENTITY,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildProjectJsonLd,
+} from '@/lib/seo'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -23,29 +30,19 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const project = await getPortfolioProjectBySlug(slug)
-  if (!project) return { title: 'Project Not Found' }
+  if (!project) return { title: 'Project Not Found', robots: { index: false, follow: true } }
 
-  const url = `/portfolio/${project.slug}`
-
-  return {
-    title: `${project.title} | Nestor Cyber Portfolio`,
-    description: project.shortDescription,
-    alternates: {
-      canonical: url,
-    },
-    openGraph: {
-      title: project.title,
-      description: project.shortDescription,
-      url,
-      images: [project.coverImage],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: project.title,
-      description: project.shortDescription,
-      images: [project.coverImage],
-    },
-  }
+  return buildPageMetadata({
+    title: project.title,
+    description:
+      project.shortDescription ||
+      `Explore ${project.title}, a ${project.category || 'software engineering'} project by Nestor Anyanwu.`,
+    path: `/portfolio/${project.slug}`,
+    image: project.coverImage,
+    imageAlt: project.title,
+    type: 'article',
+    keywords: project.technologies,
+  })
 }
 
 export default async function PortfolioDetailPage({ params }: Props) {
@@ -56,8 +53,30 @@ export default async function PortfolioDetailPage({ params }: Props) {
     notFound()
   }
 
+  const projectPath = `/portfolio/${project.slug}`
+
   return (
     <>
+      <JsonLd
+        id="schema-org-project"
+        data={buildProjectJsonLd({
+          title: project.title,
+          description: project.shortDescription || project.title,
+          path: projectPath,
+          image: project.coverImage,
+          dateCreated: project.completionDate,
+          category: project.category,
+          technologies: project.technologies,
+        })}
+      />
+      <JsonLd
+        id="schema-org-breadcrumb"
+        data={buildBreadcrumbJsonLd([
+          { name: SITE_IDENTITY.name, path: '/' },
+          { name: 'Portfolio', path: '/portfolio' },
+          { name: project.title, path: projectPath },
+        ])}
+      />
       <main className="min-h-screen bg-background text-foreground pt-0 pb-16">
       <SectionContainer className="py-4 sm:py-6 md:py-8">
         {/* Header */}

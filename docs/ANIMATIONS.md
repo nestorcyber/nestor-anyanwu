@@ -65,6 +65,8 @@ Imported from `@/components/motion`:
    - Subtle `opacity` settle (`0.94 -> 1`, `0.24s`) on route change without blocking navigation or breaking `position: sticky`.
 5. **`SmoothScrollProvider` & `useSmoothScroll`**:
    - Global Lenis + `<MotionConfig reducedMotion="user">` provider and hook.
+6. **`OverlayScrollbar`**:
+   - Full-screen floating overlay scrollbar on desktop public routes (hides native browser scrollbar gutter via `html.overlay-scrollbar-active`, auto-reveals on scroll or right-edge hover, fades out when idle, and supports smooth thumb dragging and track clicking integrated with Lenis).
 
 ---
 

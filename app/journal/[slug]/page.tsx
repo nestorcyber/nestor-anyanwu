@@ -2,12 +2,18 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getJournalArticleBySlug, getJournalArticles } from '@/lib/content'
-import { getSocialShareImageUrl } from '@/lib/cloudinary'
 import ArticlePresentation from '@/components/journal/article-presentation'
-import { safeJsonLd } from '@/lib/security'
 import Footer from '@/components/footer'
 import { ArrowUpRight } from 'lucide-react'
 import type { Metadata } from 'next'
+import JsonLd from '@/components/seo/json-ld'
+import {
+  SITE_IDENTITY,
+  buildArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  getCanonicalUrl,
+} from '@/lib/seo'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -26,44 +32,22 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const article = await getJournalArticleBySlug(slug)
-  if (!article) return { title: 'Article Not Found' }
+  if (!article) return { title: 'Article Not Found', robots: { index: false, follow: true } }
 
-  const canonicalPath = `/journal/${article.slug}`
-  const absoluteUrl = `https://nestor.name.ng${canonicalPath}`
   const displayTitle = article.seoTitle || article.title
   const displayDescription = article.seoDescription || article.excerpt || article.title
-  const ogImage = getSocialShareImageUrl(article.coverImage)
 
-  return {
-    title: `${displayTitle} | Nestor Cyber Journal`,
+  return buildPageMetadata({
+    title: displayTitle,
     description: displayDescription,
-    alternates: {
-      canonical: canonicalPath,
-    },
-    openGraph: {
-      title: displayTitle,
-      description: displayDescription,
-      url: absoluteUrl,
-      siteName: 'Nestor Anyanwu',
-      type: 'article',
-      publishedTime: article.publishedDate,
-      authors: [article.author || 'Nestor Anyanwu'],
-      images: [
-        {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: displayTitle,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: displayTitle,
-      description: displayDescription,
-      images: [ogImage],
-    },
-  }
+    path: `/journal/${article.slug}`,
+    image: article.coverImage,
+    imageAlt: displayTitle,
+    type: 'article',
+    publishedTime: article.publishedDate,
+    authors: [article.author || SITE_IDENTITY.name],
+    keywords: article.tags,
+  })
 }
 
 export default async function JournalDetailPage({ params }: Props) {
@@ -80,37 +64,30 @@ export default async function JournalDetailPage({ params }: Props) {
     .filter((a) => a.slug !== slug && (a.category === article.category || a.tags.some((t) => article.tags.includes(t))))
     .slice(0, 3)
 
-  const articleUrl = `https://nestor.name.ng/journal/${article.slug}`
+  const articlePath = `/journal/${article.slug}`
+  const articleUrl = getCanonicalUrl(articlePath)
 
-  // JSON-LD Structured Data for Article
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: article.title,
-    description: article.excerpt,
-    image: article.coverImage || 'https://nestor.name.ng/og-image.png',
+  const articleJsonLd = buildArticleJsonLd({
+    title: article.title,
+    description: article.seoDescription || article.excerpt || article.title,
+    path: articlePath,
+    image: article.coverImage,
     datePublished: article.publishedDate,
-    author: {
-      '@type': 'Person',
-      name: article.author || 'Nestor Anyanwu',
-      url: 'https://nestor.name.ng',
-    },
-    publisher: {
-      '@type': 'Person',
-      name: 'Nestor Anyanwu',
-    },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': articleUrl,
-    },
-  }
+    authorName: article.author || SITE_IDENTITY.name,
+    section: article.category || 'Journal',
+    keywords: article.tags,
+  })
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: SITE_IDENTITY.name, path: '/' },
+    { name: 'Journal', path: '/journal' },
+    { name: article.title, path: articlePath },
+  ])
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
-      />
+      <JsonLd id="schema-org-article" data={articleJsonLd} />
+      <JsonLd id="schema-org-breadcrumb" data={breadcrumbJsonLd} />
       <main className="min-h-screen bg-background text-foreground pt-0 pb-16 md:pb-24">
         {/* Split Hero + Editorial Article Content */}
         <div className="mb-12 md:mb-20">

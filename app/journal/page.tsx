@@ -3,23 +3,17 @@ import Footer from "@/components/footer"
 import PortfolioCTA from "@/components/portfolio/portfolio-cta"
 import { getJournalArticles } from "@/lib/content"
 import JournalClient, { JournalArticleItem } from "@/components/journal/journal-client"
+import JsonLd from "@/components/seo/json-ld"
+import { SITE_IDENTITY, buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo"
 
 export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: "Journal & Writing | Nestor Anyanwu (Nestor Cyber)",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Journal & Articles",
   description:
-    "Read articles, thoughts, case studies, and technical notes by Nestor Anyanwu on software engineering, technology leadership, design systems, and community development.",
-  alternates: {
-    canonical: "/journal",
-  },
-  openGraph: {
-    title: "Journal & Writing | Nestor Anyanwu (Nestor Cyber)",
-    description:
-      "Read articles, thoughts, case studies, and technical notes by Nestor Anyanwu on software engineering, technology leadership, design systems, and community development.",
-    url: "/journal",
-  },
-}
+    "Read articles, technical notes, case studies, and essays by Nestor Anyanwu on software engineering, AI, technology leadership, design systems, and community building.",
+  path: "/journal",
+})
 
 export default async function JournalPage() {
   const articlesData = await getJournalArticles()
@@ -40,6 +34,13 @@ export default async function JournalPage() {
 
   return (
     <>
+      <JsonLd
+        id="schema-org-breadcrumb"
+        data={buildBreadcrumbJsonLd([
+          { name: SITE_IDENTITY.name, path: "/" },
+          { name: "Journal", path: "/journal" },
+        ])}
+      />
       <main className="min-h-screen bg-background bg-grid-pattern">
         <JournalClient articles={articles} />
       </main>

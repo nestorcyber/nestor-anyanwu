@@ -1,13 +1,20 @@
 import { notFound } from 'next/navigation'
 import { getCommunityEntryBySlug, getCommunityEntries } from '@/lib/content'
 import { calculateReadingTime } from '@/lib/content/reading-time'
-import { getSocialShareImageUrl } from '@/lib/cloudinary'
 import { Markdown } from '@/lib/content/markdown'
 import EditorialSplitHero from '@/components/shared/editorial-split-hero'
 import Footer from '@/components/footer'
 import SectionContainer from '@/components/shared/section-container'
 import { Users, Award, CheckCircle2 } from 'lucide-react'
 import type { Metadata } from 'next'
+import JsonLd from '@/components/seo/json-ld'
+import {
+  SITE_IDENTITY,
+  buildArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  getCanonicalUrl,
+} from '@/lib/seo'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -26,41 +33,22 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const entry = await getCommunityEntryBySlug(slug)
-  if (!entry) return { title: 'Community Entry Not Found' }
+  if (!entry) return { title: 'Community Story Not Found', robots: { index: false, follow: true } }
 
-  const canonicalPath = `/community/${entry.slug}`
-  const absoluteUrl = `https://nestor.name.ng${canonicalPath}`
-  const description = `${entry.role} | ${entry.duration}`
-  const ogImage = getSocialShareImageUrl(entry.coverImage)
+  const description = entry.achievements?.[0]
+    ? `${entry.role} (${entry.duration}) — ${entry.achievements[0]}`
+    : `${entry.role} at ${entry.organization} (${entry.duration}) — Community leadership and volunteering impact by Nestor Anyanwu.`
 
-  return {
-    title: `${entry.organization} | Nestor Cyber Community`,
+  return buildPageMetadata({
+    title: `${entry.organization} — ${entry.role}`,
     description,
-    alternates: {
-      canonical: canonicalPath,
-    },
-    openGraph: {
-      title: entry.organization,
-      description,
-      url: absoluteUrl,
-      siteName: 'Nestor Anyanwu',
-      type: 'article',
-      images: [
-        {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: entry.organization,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: entry.organization,
-      description,
-      images: [ogImage],
-    },
-  }
+    path: `/community/${entry.slug}`,
+    image: entry.coverImage,
+    imageAlt: `${entry.organization} — ${entry.role}`,
+    type: 'article',
+    authors: [SITE_IDENTITY.name],
+    keywords: entry.tags,
+  })
 }
 
 export default async function CommunityDetailPage({ params }: Props) {
@@ -71,12 +59,35 @@ export default async function CommunityDetailPage({ params }: Props) {
     notFound()
   }
 
-  const communityUrl = `https://nestor.name.ng/community/${entry.slug}`
+  const communityPath = `/community/${entry.slug}`
+  const communityUrl = getCanonicalUrl(communityPath)
   const reading = calculateReadingTime(entry.description || '')
   const readingTimeLabel = reading.minutes > 0 ? reading.label : null
 
   return (
     <>
+      <JsonLd
+        id="schema-org-community-article"
+        data={buildArticleJsonLd({
+          title: `${entry.organization} — ${entry.role}`,
+          description:
+            entry.achievements?.[0] ||
+            `${entry.role} at ${entry.organization} (${entry.duration}).`,
+          path: communityPath,
+          image: entry.coverImage,
+          authorName: SITE_IDENTITY.name,
+          section: 'Community Leadership',
+          keywords: entry.tags,
+        })}
+      />
+      <JsonLd
+        id="schema-org-breadcrumb"
+        data={buildBreadcrumbJsonLd([
+          { name: SITE_IDENTITY.name, path: '/' },
+          { name: 'Community', path: '/community' },
+          { name: entry.organization, path: communityPath },
+        ])}
+      />
       <main className="min-h-screen bg-background text-foreground pt-0 pb-20">
       {/* Full-Height Split Editorial Hero: Cover Image Left, Editorial Text & Share Bar Right */}
       <EditorialSplitHero

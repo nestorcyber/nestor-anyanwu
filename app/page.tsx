@@ -14,26 +14,17 @@ import HomeCTA from "@/components/home/home-cta"
 import Footer from "@/components/footer"
 import { getBrandPartners } from "@/lib/content"
 import { ScrollReveal } from "@/components/motion"
+import JsonLd from "@/components/seo/json-ld"
+import { SITE_IDENTITY, buildPageMetadata, buildWebSiteJsonLd } from "@/lib/seo"
 
 export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: "Nestor Anyanwu | Software Engineering, AI, DevRel, Leadership, Product & Design",
-  description: "Official portfolio of Nestor Anyanwu (Nestor Cyber). Software Engineer, AI Enthusiast, and Tech Leader with expertise spanning Developer Relations, Product Management, IT Consulting, and Design, dedicated to building impactful digital solutions and an inclusive, collaborative tech ecosystem where everyone can thrive.",
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title: "Nestor Anyanwu | Software Engineering, AI, DevRel, Leadership, Product & Design",
-    description: "Official portfolio of Nestor Anyanwu (Nestor Cyber). Software Engineer, AI Enthusiast, and Tech Leader with expertise spanning Developer Relations, Product Management, IT Consulting, and Design, dedicated to building impactful digital solutions and an inclusive, collaborative tech ecosystem where everyone can thrive.",
-    url: "/",
-    siteName: "Nestor Anyanwu",
-  },
-  twitter: {
-    title: "Nestor Anyanwu | Software Engineering, AI, DevRel, Leadership, Product & Design",
-    description: "Official portfolio of Nestor Anyanwu (Nestor Cyber). Software Engineer, AI Enthusiast, and Tech Leader with expertise spanning Developer Relations, Product Management, IT Consulting, and Design, dedicated to building impactful digital solutions and an inclusive, collaborative tech ecosystem where everyone can thrive.",
-  },
-}
+export const metadata: Metadata = buildPageMetadata({
+  title: SITE_IDENTITY.defaultTitle,
+  absoluteTitle: true,
+  description: SITE_IDENTITY.defaultDescription,
+  path: "/",
+})
 
 export default async function Home() {
   const brandPartners = await getBrandPartners()
@@ -88,6 +79,7 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen bg-background">
+      <JsonLd id="schema-org-website" data={buildWebSiteJsonLd()} />
       {/* 1. Hero */}
       <HomeHero />
 
