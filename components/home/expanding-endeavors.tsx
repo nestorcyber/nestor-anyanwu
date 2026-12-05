@@ -27,7 +27,7 @@ export default function ExpandingEndeavors() {
       id: "technology-leadership",
       title: "Technology & Leadership",
       subtitle: "Strategic Direction & Advocacy",
-      description: "Directing technology council strategy, student engineering initiatives, and digital transformation across the ecosystem.",
+      description: "Leading student tech councils, digital strategy, and programs that help young builders grow.",
       image: "https://res.cloudinary.com/z3wgqisj/image/upload/v1785966488/nestor/about/about_fm7rwu.jpg",
       link: "/about",
       buttonText: "Explore Leadership Profile",
@@ -37,7 +37,7 @@ export default function ExpandingEndeavors() {
       id: "ai-design-software",
       title: "AI & Design & Software Engineering",
       subtitle: "Intelligent Systems & Visual Craft",
-      description: "Building full-stack web applications, integrating AI workflows, and crafting human-centered visual design systems.",
+      description: "Building fast web apps, practical AI tools, and clean, user-friendly designs.",
       image: "https://res.cloudinary.com/z3wgqisj/image/upload/v1785966495/nestor/gallery/techadv1_dyclrm.jpg",
       link: "/portfolio",
       buttonText: "View Engineering & AI Work",
@@ -48,7 +48,7 @@ export default function ExpandingEndeavors() {
       id: "community-devrel",
       title: "Community & DevRel",
       subtitle: "Developer Relations & Ecosystems",
-      description: "Empowering developer networks, technical advocacy, bootcamps, and hackathons to nurture the next generation of builders.",
+      description: "Running developer events, bootcamps, and hackathons that connect and train the next generation of builders.",
       image: "https://res.cloudinary.com/z3wgqisj/image/upload/v1787285712/nestor/gallery/IMG_0452_a2kkcl.jpg",
       link: "/community",
       buttonText: "Explore Community Initiatives",
@@ -60,7 +60,7 @@ export default function ExpandingEndeavors() {
       id: "product-it-consulting",
       title: "Product & IT Consulting",
       subtitle: "Product Strategy & Architecture",
-      description: "Managing product roadmaps, technical advisory, system audits, and enterprise IT consulting to drive sustainable scale.",
+      description: "Helping teams plan products, review their tech systems, and make smart IT decisions to grow.",
       image: "https://res.cloudinary.com/z3wgqisj/image/upload/v1787285480/nestor/gallery/f3_0_2_tww32b.jpg",
       link: "/contact",
       buttonText: "Request Product Advisory",
@@ -72,7 +72,7 @@ export default function ExpandingEndeavors() {
       id: "volunteering-impact",
       title: "Volunteering & Impact",
       subtitle: "Inclusive Growth & Mentorship",
-      description: "Volunteering, mentorship, and grassroots initiatives dedicated to building an inclusive tech ecosystem where everyone can thrive.",
+      description: "Giving back through mentorship, outreach, and hands-on volunteering so anyone can thrive in tech.",
       image: "https://res.cloudinary.com/z3wgqisj/image/upload/v1787284547/nestor/gallery/IMG_7002_kin2gh.jpg",
       link: "/community",
       buttonText: "Discover Impact Story",
@@ -89,7 +89,7 @@ export default function ExpandingEndeavors() {
           Core Disciplines & Focus
         </h2>
         <p className="text-sm md:text-base text-muted-foreground font-normal leading-relaxed max-w-2xl mx-auto">
-          Bridging software engineering, AI innovation, product strategy, and community leadership to build an inclusive, collaborative ecosystem where every builder can thrive.
+          Combining software engineering, AI, product design, and community work to help builders and businesses succeed.
         </p>
         <div className="h-1 w-16 bg-accent mx-auto mt-3" />
       </ScrollReveal>

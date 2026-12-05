@@ -13,11 +13,21 @@ import {
 } from "@/lib/seo"
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "About — Profile, Leadership & Impact",
+  title: "About — Software Engineer, Designer & Tech Advocate",
   description:
-    "Biography of Nestor Anyanwu (Nestor Cyber) — Software Engineer, AI Enthusiast, and Tech Leader dedicated to building impactful software and an inclusive, collaborative tech ecosystem.",
+    "Biography and mission of Nestor Anyanwu (Nestor Cyber) — Software Engineer, AI Enthusiast, Ingenious Designer, and Tech Advocate driving innovation through product development, IT consulting, and collaborative tech ecosystems.",
   path: "/about",
   type: "profile",
+  keywords: [
+    "About Nestor Anyanwu",
+    "Software Engineer",
+    "AI Enthusiast",
+    "Ingenious Designer",
+    "Tech Advocate",
+    "Product Development",
+    "IT Consulting",
+    "Collaborative Tech Ecosystems",
+  ],
 })
 
 export default function AboutPage() {
@@ -27,13 +37,13 @@ export default function AboutPage() {
       num: "01",
       title: "Technology & Leadership",
       icon: <Award className="w-6 h-6 text-accent" />,
-      tagline: "STRATEGIC TECH DIRECTION, ADVOCACY & ECOSYSTEM GOVERNANCE",
+      tagline: "DIGITAL STRATEGY, ADVOCACY & STUDENT TECH",
       description:
-        "Serving as the Director of ICT for NACOS National and FUTO chapters, Nestor directs digital strategy, student computing infrastructure, and institutional technology transformation to empower thousands of aspiring engineers.",
+        "As Director of ICT for NACOS National and FUTO chapters, Nestor leads digital strategy, student tech programs, and initiatives that help thousands of aspiring engineers grow.",
       points: [
-        "Directing national ICT strategy, student computing ecosystems, and developer governance.",
-        "Advocating for digital literacy, youth technology careers, and data privacy awareness.",
-        "Facilitating executive tech summits, institutional partnerships, and digital transformation.",
+        "Leading national ICT strategy and student developer programs.",
+        "Promoting digital literacy, tech career paths, and online data privacy.",
+        "Organizing tech summits, partnerships, and campus digital upgrades.",
       ],
     },
     {
@@ -41,13 +51,13 @@ export default function AboutPage() {
       num: "02",
       title: "AI, Design & Software Engineering",
       icon: <Cpu className="w-6 h-6 text-accent" />,
-      tagline: "FULL-STACK ARCHITECTURE, GENERATIVE AI & VISUAL SYSTEMS",
+      tagline: "WEB APPS, PRACTICAL AI & CLEAN DESIGN",
       description:
-        "Uniting robust software engineering with machine learning workflows and human-centered design principles. Nestor builds high-performance web applications, integrates generative AI systems, and crafts brand identities that command credibility.",
+        "Combining solid software engineering with AI tools and thoughtful design. Nestor builds fast, reliable web apps, integrates AI features, and creates clean visual brands that people trust.",
       points: [
-        "Engineering scalable, production-grade web applications, robust APIs, and modern frontends.",
-        "Integrating generative AI models, machine learning APIs, and intelligent workflow automation.",
-        "Designing human-centered user experiences, event collateral, and corporate brand systems.",
+        "Building scalable, production-ready web apps, APIs, and modern interfaces.",
+        "Integrating AI models and smart automation into everyday workflows.",
+        "Designing user-friendly interfaces, event graphics, and brand identities.",
       ],
     },
     {
@@ -55,13 +65,13 @@ export default function AboutPage() {
       num: "03",
       title: "Community & Developer Relations",
       icon: <Users className="w-6 h-6 text-accent" />,
-      tagline: "TECHNICAL ADVOCACY, HACKATHONS & BUILDER NETWORKS",
+      tagline: "DEVREL, HACKATHONS & BUILDER COMMUNITIES",
       description:
-        "Actively cultivating developer ecosystems across GDG Owerri, IEEE, and NACOS. Nestor champions developer advocacy, organizes regional hackathons, and facilitates hands-on bootcamps to empower emerging builders.",
+        "Actively growing developer communities across GDG Owerri, IEEE, and NACOS. Nestor supports developers, organizes hackathons, and runs hands-on bootcamps to help new builders succeed.",
       points: [
-        "Fostering developer relations, open-source engagement, and technical advocacy.",
-        "Coordinating tech conferences, developer hackathons, and hands-on code bootcamps.",
-        "Authoring technical guides, essays, and resources to accelerate builder growth.",
+        "Supporting developer relations, open-source work, and tech advocacy.",
+        "Organizing tech conferences, hackathons, and hands-on coding bootcamps.",
+        "Writing clear guides and articles to help developers learn faster.",
       ],
     },
     {
@@ -69,13 +79,13 @@ export default function AboutPage() {
       num: "04",
       title: "Product & IT Consulting",
       icon: <Briefcase className="w-6 h-6 text-accent" />,
-      tagline: "PRODUCT ROADMAPS, SYSTEM AUDITS & ENTERPRISE ARCHITECTURE",
+      tagline: "PRODUCT PLANS, SYSTEM REVIEWS & TECH ADVICE",
       description:
-        "Translating complex business vision into executable technical roadmaps and scalable digital systems. Nestor consults for startups, student bodies, and growing enterprises on architecture audits and product strategy.",
+        "Turning business ideas into clear product plans and reliable software. Nestor advises startups, student groups, and growing businesses on how to build and scale their tech.",
       points: [
-        "Leading end-to-end product lifecycles from user research to production deployment.",
-        "Delivering enterprise IT consulting, tech audits, and scalable cloud architecture advisory.",
-        "Aligning commercial business objectives with sustainable technical execution.",
+        "Guiding products from early user research all the way to launch.",
+        "Providing practical IT advice, system reviews, and cloud setup guidance.",
+        "Making sure every tech decision directly supports business goals.",
       ],
     },
     {
@@ -83,13 +93,13 @@ export default function AboutPage() {
       num: "05",
       title: "Volunteering & Impact",
       icon: <HeartHandshake className="w-6 h-6 text-accent" />,
-      tagline: "INCLUSIVE PROGRESS, MENTORSHIP & ACCESSIBLE PATHWAYS",
+      tagline: "INCLUSIVE GROWTH, MENTORSHIP & GIVING BACK",
       description:
-        "At the core of every endeavor is a deep commitment to voluntary service and human impact. Nestor mentors aspiring developers and leads capacity-building initiatives to ensure everyone can thrive in the digital economy.",
+        "At the heart of everything is a commitment to volunteering and helping people. Nestor mentors new developers and runs outreach programs so more people can succeed in tech.",
       points: [
-        "Mentoring student builders and bridging educational gaps across South-East Nigeria.",
-        "Leading voluntary outreach, digital safety workshops, and community education programs.",
-        "Championing an inclusive and collaborative tech ecosystem where anyone can build and thrive.",
+        "Mentoring student developers and helping bridge learning gaps across South-East Nigeria.",
+        "Running volunteer outreach, digital safety workshops, and community training.",
+        "Helping build an open, supportive tech community where anyone can thrive.",
       ],
     },
   ]
@@ -110,7 +120,7 @@ export default function AboutPage() {
         <section className="relative w-full h-screen min-h-screen h-[100dvh] min-h-[100dvh] flex flex-col justify-end overflow-hidden bg-slate-950">
           <Image
             src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/about-ItCmRGacGKzMpQbnPfGLfUfLEwWn3i.jpg"
-            alt="Nestor Anyanwu speaking"
+            alt="Nestor Anyanwu, Software Engineer and Tech Advocate, speaking at a technology event"
             fill
             sizes="100vw"
             priority
@@ -136,7 +146,7 @@ export default function AboutPage() {
             <div className="max-w-4xl space-y-6">
               <span className="text-accent text-4xl font-sans font-bold">“</span>
               <blockquote className="text-lg md:text-2xl font-semibold text-foreground/90 italic leading-relaxed font-heading">
-                Technology, AI, design, and strategic leadership are catalysts for progress. My mission is to build software that creates real-world impact while cultivating an inclusive, collaborative ecosystem where builders everywhere can thrive.
+                Technology, AI, and good design should make life better for people. My goal is to build useful software while helping create an open, supportive tech community where anyone can learn and succeed.
               </blockquote>
               <div className="flex items-center gap-3">
                 <span className="h-0.5 w-8 bg-accent"></span>
@@ -240,10 +250,10 @@ export default function AboutPage() {
                 A Commitment to Voluntary Service & Inclusive Impact
               </h3>
               <p className="text-sm md:text-base text-foreground/80 leading-relaxed font-medium">
-                Nestor actively contributes to volunteer-driven initiatives promoting technical education, mentorship, and network development. He serves in key leadership programs, helping bridge educational resources with aspiring technology professionals in Nigeria.
+                Nestor actively volunteers in programs that promote tech education, mentorship, and community growth—helping connect learning resources with aspiring developers across Nigeria.
               </p>
               <p className="text-sm md:text-base text-foreground/80 leading-relaxed font-medium">
-                By maintaining an active presence in student-led organizations, developer chapters, and professional networks like GOTNI (Guardians of the Nation International), IEEE, and NACOS, he helps secure growth pathways for computing talents.
+                Through active involvement in student groups, developer chapters, and networks like GOTNI (Guardians of the Nation International), IEEE, and NACOS, he helps create clear paths for young tech talent to grow.
               </p>
             </ScrollReveal>
             <ImageReveal className="relative aspect-video rounded-2xl overflow-hidden shadow-lg border border-border">

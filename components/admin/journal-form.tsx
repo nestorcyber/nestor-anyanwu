@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Clock, Eye } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { slugify } from '@/lib/utils/slug'
+import { sanitizeSlugInput, slugify } from '@/lib/utils/slug'
 import { calculateReadingTime } from '@/lib/content/reading-time'
 import ImageUpload from '@/components/admin/image-upload'
 import MarkdownEditor from '@/components/admin/markdown-editor'
@@ -34,6 +34,7 @@ export default function JournalForm({ initial }: Props) {
   const router = useRouter()
   const [title, setTitle] = useState(initial?.title ?? '')
   const [slug, setSlug] = useState(initial?.slug ?? '')
+  const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug))
   const [excerpt, setExcerpt] = useState(initial?.excerpt ?? '')
   const [coverImage, setCoverImage] = useState(initial?.cover_image ?? '')
   const [category, setCategory] = useState(initial?.category ?? 'Technology')
@@ -100,7 +101,7 @@ export default function JournalForm({ initial }: Props) {
     setSaving(true)
     setError('')
     const supabase = createClient()
-    const targetSlug = slug || slugify(title)
+    const targetSlug = slugify(slug) || slugify(title)
     const payload = {
       title,
       slug: targetSlug,
@@ -150,7 +151,7 @@ export default function JournalForm({ initial }: Props) {
         return
       }
 
-      await revalidateJournal(targetSlug)
+      await revalidateJournal(targetSlug, initial?.slug)
       await logAdminActivity(initial ? 'Updated Post' : 'Created Post', 'journal_articles', initial?.id || targetSlug, `Title: ${title}`)
 
       router.push('/admin/journal')
@@ -238,14 +239,23 @@ export default function JournalForm({ initial }: Props) {
                 value={title}
                 onChange={(e) => {
                   setTitle(e.target.value)
-                  if (!initial) setSlug(slugify(e.target.value))
+                  if (!initial && !slugTouched) setSlug(slugify(e.target.value))
                 }}
                 placeholder="Enter post title…"
               />
             </Field>
 
             <Field label="Slug">
-              <TextInput required value={slug} onChange={(e) => setSlug(slugify(e.target.value))} />
+              <TextInput
+                required
+                value={slug}
+                onChange={(e) => {
+                  setSlugTouched(true)
+                  setSlug(sanitizeSlugInput(e.target.value))
+                }}
+                onBlur={() => setSlug((prev) => slugify(prev))}
+                placeholder="custom-url-slug"
+              />
             </Field>
 
             <Field label="Excerpt">

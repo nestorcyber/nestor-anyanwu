@@ -26,10 +26,13 @@ async function revalidateWithAdminAuth(
   }
 }
 
-export async function revalidateJournal(slug?: string) {
+export async function revalidateJournal(slug?: string, oldSlug?: string) {
   const paths = ['/', '/journal', '/admin/journal', '/feed.xml', '/sitemap.xml']
   if (slug) {
     paths.push(`/journal/${slug}`)
+  }
+  if (oldSlug && oldSlug !== slug) {
+    paths.push(`/journal/${oldSlug}`)
   }
   return revalidateWithAdminAuth(paths, ['search-index'])
 }
@@ -59,7 +62,7 @@ export async function revalidatePortfolio(slug?: string) {
   return revalidateWithAdminAuth(paths, ['search-index'])
 }
 
-export async function revalidateCommunity(slug?: string) {
+export async function revalidateCommunity(slug?: string, oldSlug?: string) {
   const paths = [
     '/',
     '/community',
@@ -71,6 +74,9 @@ export async function revalidateCommunity(slug?: string) {
   ]
   if (slug) {
     paths.push(`/community/${slug}`)
+  }
+  if (oldSlug && oldSlug !== slug) {
+    paths.push(`/community/${oldSlug}`)
   }
   return revalidateWithAdminAuth(paths, ['search-index'])
 }

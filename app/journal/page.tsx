@@ -9,17 +9,18 @@ import { SITE_IDENTITY, buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/s
 export const revalidate = 3600
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Journal & Articles",
+  title: "Journal, Articles & Technical Essays",
   description:
-    "Read articles, technical notes, case studies, and essays by Nestor Anyanwu (Nestor Cyber) on software engineering, AI, technology leadership, design systems, and community building.",
+    "Read articles, technical notes, and essays by Nestor Anyanwu (Nestor Cyber) on software engineering, artificial intelligence, product development, design, and tech advocacy.",
   path: "/journal",
   keywords: [
+    "Software Engineering",
+    "Artificial Intelligence",
+    "Product Development",
+    "Design",
+    "Tech Advocate",
+    "Developer Relations",
     "Technical Blog",
-    "Journal",
-    "Articles",
-    "Software Engineering Essays",
-    "AI Insights",
-    "Tech Leadership",
   ],
 })
 

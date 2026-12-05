@@ -11,7 +11,7 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Search",
   description:
-    "Search articles, software projects, skills, services, and community leadership work across Nestor Anyanwu's website.",
+    "Search articles, software projects, design work, services, and tech advocacy initiatives across Nestor Anyanwu's website.",
   path: "/search",
   noIndex: true,
 })

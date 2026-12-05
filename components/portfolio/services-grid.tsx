@@ -99,7 +99,7 @@ export default function ServicesGrid(_props?: { services?: ServiceItem[] }) {
       case "it-consulting":
         return "Strategic Tech Architecture"
       case "devrel-community":
-        return "Ecosystems & Tech Leadership"
+        return "Ecosystems & Tech Advocacy"
       default:
         return "Technology Solutions"
     }
@@ -115,7 +115,7 @@ export default function ServicesGrid(_props?: { services?: ServiceItem[] }) {
             Services &amp; <span className="text-[#0056D2]">Expertise</span>
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground font-normal leading-relaxed text-center max-w-2xl">
-            Comprehensive full-stack engineering, AI automation, visual design systems, IT consulting, and developer ecosystem leadership engineered for measurable impact.
+            Practical web development, AI automation, product design, IT advice, and community programs built to deliver real results.
           </p>
           <div className="w-14 h-1 bg-[#0056D2] rounded-2xl mt-1" />
         </ScrollReveal>

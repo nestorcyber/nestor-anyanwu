@@ -17,17 +17,18 @@ import { SITE_IDENTITY, buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/s
 export const revalidate = 3600
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Community & Volunteering Impact",
+  title: "Community Building, DevRel & Volunteering",
   description:
-    "Explore Nestor Anyanwu's (Nestor Cyber) volunteering journey, grassroots tech leadership, developer relations, event operations, and community impact across Nigeria.",
+    "Explore Nestor Anyanwu's (Nestor Cyber) technology volunteering, developer relations (DevRel), community building, and tech advocacy work fostering collaborative tech ecosystems.",
   path: "/community",
   keywords: [
-    "Community Leadership",
-    "Volunteering",
+    "Community Building",
+    "Technology Volunteering",
     "Developer Relations",
     "DevRel",
+    "Tech Advocate",
+    "Collaborative Tech Ecosystems",
     "Hackathons",
-    "Mentorship",
   ],
 })
 

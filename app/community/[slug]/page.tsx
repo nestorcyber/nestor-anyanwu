@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const description = entry.achievements?.[0]
     ? `${entry.role} (${entry.duration}) — ${entry.achievements[0]} | Nestor Anyanwu (Nestor Cyber).`
-    : `${entry.role} at ${entry.organization} (${entry.duration}) — Community leadership and volunteering impact by Nestor Anyanwu (Nestor Cyber).`
+    : `${entry.role} at ${entry.organization} (${entry.duration}) — Community building, developer relations, and technology volunteering by Nestor Anyanwu (Nestor Cyber).`
 
   return buildPageMetadata({
     title: `${entry.organization} — ${entry.role}`,
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     imageAlt: `${entry.organization} — ${entry.role} | Nestor Anyanwu`,
     type: 'article',
     authors: [SITE_IDENTITY.name],
-    keywords: [...(entry.tags || []), entry.organization, 'Community Leadership'],
+    keywords: [...(entry.tags || []), entry.organization, 'Community Building', 'Technology Volunteering'],
   })
 }
 

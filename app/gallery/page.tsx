@@ -7,11 +7,18 @@ import { SITE_IDENTITY, buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/s
 export const revalidate = 3600
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Visual Gallery",
+  title: "Visual Gallery — Conferences, DevRel & Volunteering",
   description:
-    "A visual archive documenting Nestor Anyanwu's (Nestor Cyber) speaking engagements, technical conferences, hackathons, engineering sessions, community gatherings, and workshops.",
+    "A visual archive documenting Nestor Anyanwu's (Nestor Cyber) speaking engagements, developer conferences, hackathons, engineering workshops, and tech advocacy milestones.",
   path: "/gallery",
-  keywords: ["Gallery", "Speaking Engagements", "Tech Conferences", "Hackathons"],
+  keywords: [
+    "Visual Gallery",
+    "Speaking Engagements",
+    "Developer Relations",
+    "Technology Volunteering",
+    "Tech Advocate",
+    "Hackathons",
+  ],
 })
 
 export default async function Page() {

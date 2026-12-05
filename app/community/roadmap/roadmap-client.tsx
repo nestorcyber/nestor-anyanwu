@@ -146,7 +146,7 @@ export default function RoadmapClient({ entries }: RoadmapClientProps) {
 
             {/* Subtitle / Description */}
             <p className="text-sm sm:text-base md:text-lg text-muted-foreground font-normal leading-relaxed max-w-3xl">
-              Explore a chronological roadmap documenting grassroots tech leadership, student engineering chapters, developer conferences, and community advocacy initiatives.
+              Explore a chronological roadmap documenting technology volunteering, student engineering chapters, developer conferences, and tech advocacy initiatives.
             </p>
           </div>
 

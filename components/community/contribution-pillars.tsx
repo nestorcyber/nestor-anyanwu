@@ -16,11 +16,11 @@ const VOLUNTEER_UNITS = [
     title: "Media & Documentation",
     subtitle: "Photography, Press & Video Coverage",
     description:
-      "Capturing high-impact event moments, executive panel discussions, keynote sessions, and managing digital distribution for attendee and press archives.",
+      "Capturing great event moments, panel talks, and keynotes, and organizing photos and videos for attendees and press.",
     points: [
-      "On-site event photography & video capture.",
-      "Keynote documentation & press distribution.",
-      "Digital visual asset post-production & archiving.",
+      "On-site event photography & video coverage.",
+      "Keynote recording & press sharing.",
+      "Editing & organizing event photo/video archives.",
     ],
   },
   {
@@ -29,11 +29,11 @@ const VOLUNTEER_UNITS = [
     title: "Technical & Systems Support",
     subtitle: "Web, Infrastructure & Live AV Systems",
     description:
-      "Architecting digital registration portals, automating check-in flows, maintaining technical infrastructure, and providing hands-on technical workshop setup.",
+      "Building event registration websites, setting up smooth check-in systems, and supporting live developer workshops.",
     points: [
-      "Custom web platforms & ticketing portals.",
-      "Live developer workshops & technical setup.",
-      "Technical audits & internet connectivity.",
+      "Custom event websites & ticketing portals.",
+      "Hands-on developer workshop & AV setup.",
+      "Tech checks & reliable event internet.",
     ],
   },
   {
@@ -42,10 +42,10 @@ const VOLUNTEER_UNITS = [
     title: "Design & Brand Staging",
     subtitle: "Visual Identity, Stage Decks & Collaterals",
     description:
-      "Crafting unified visual identities, stage graphics, keynote slides, digital passes, badges, and promotional assets that elevate community summits.",
+      "Creating cohesive event branding, stage graphics, keynote slides, passes, and social media visuals that make summits stand out.",
     points: [
-      "Conference branding & keynote visual decks.",
-      "LED stage backdrops, badges & delegate passes.",
+      "Event branding & keynote slide decks.",
+      "Stage backdrops, badges & attendee passes.",
       "Digital banners & social campaign graphics.",
     ],
   },
@@ -55,11 +55,11 @@ const VOLUNTEER_UNITS = [
     title: "Logistics & Front Desk Operations",
     subtitle: "Registration Desks, Flow & Delegate Hospitality",
     description:
-      "Managing attendee registration check-in, delegate kit distribution, VIP protocol hospitality, material transport, and rapid crisis troubleshooting during live conferences.",
+      "Running smooth attendee check-in, welcome kits, guest and speaker hospitality, and solving on-site issues quickly.",
     points: [
-      "Attendee check-in, credential verification & delegate kits.",
-      "VIP, speaker & executive delegate protocol hospitality.",
-      "Vendor logistics, material flow & real-time crisis resolution.",
+      "Attendee check-in, badge verification & welcome kits.",
+      "Speaker & guest hospitality.",
+      "Supply coordination & fast on-site problem-solving.",
     ],
   },
   {
@@ -68,11 +68,11 @@ const VOLUNTEER_UNITS = [
     title: "Event Setup & Staging",
     subtitle: "Venue Layout, Acoustics & Stage Cues",
     description:
-      "Overseeing hall arrangement, acoustic alignment, stage construction, directional signage, and backstage speaker cues for seamless session execution.",
+      "Planning room seating, sound and stage setup, directional signs, and backstage speaker timing so every session runs smoothly.",
     points: [
-      "Stage setup, lighting & acoustic flow.",
-      "Hall layout, seat planning & signage placement.",
-      "Backstage speaker readiness & cue management.",
+      "Stage setup, lighting & clear sound.",
+      "Room layout, seating & directional signs.",
+      "Backstage speaker prep & session timing.",
     ],
   },
   {
@@ -81,11 +81,11 @@ const VOLUNTEER_UNITS = [
     title: "Community Management & DevRel",
     subtitle: "Advocacy, Student Mentorship & Growth",
     description:
-      "Empowering emerging engineers through inclusive mentorship, community advocacy, ecosystem partnerships, and creating active spaces for collaboration.",
+      "Helping new developers grow through friendly mentorship, community outreach, partnerships, and active spaces to collaborate.",
     points: [
-      "Developer chapter advocacy & outreach.",
-      "Student tech mentorship & career guidance.",
-      "Cross-chapter partnerships & hackathon support.",
+      "Developer chapter outreach & support.",
+      "Student tech mentorship & career advice.",
+      "Cross-community partnerships & hackathon support.",
     ],
   },
 ]

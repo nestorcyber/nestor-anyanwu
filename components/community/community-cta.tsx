@@ -11,7 +11,7 @@ export interface CommunityCTAProps {
 
 export default function CommunityCTA({
   title = "Let's Build Something That Matters",
-  description = "Whether you are organizing a developer conference, spearheading a grassroots tech chapter, looking for a technical workshop speaker, or launching a community impact initiative, I am always open to meaningful collaborations.",
+  description = "Planning a tech event, running a developer group, looking for a workshop speaker, or starting a community project? I'd love to work with you.",
   buttonText = "Collaborate With Me",
   buttonHref = "/contact",
 }: CommunityCTAProps) {

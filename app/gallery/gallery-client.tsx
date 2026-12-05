@@ -22,7 +22,7 @@ import {
 export default function GalleryPageClient({
   initialImages = [],
   title = "Gallery",
-  description = "Moments, people, projects, and experiences from speaking engagements, conferences, and tech leadership milestones.",
+  description = "Moments, people, projects, and experiences from speaking engagements, conferences, community building, and tech advocacy milestones.",
   backLink,
   backLabel,
 }: {

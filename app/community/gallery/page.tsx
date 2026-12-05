@@ -9,9 +9,14 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Volunteering & Community Gallery",
   description:
-    "Explore community group moments, student leadership summits, technical workshops, and volunteering impact by Nestor Anyanwu (Nestor Cyber).",
+    "Explore technology volunteering moments, student leadership summits, technical workshops, and community building impact by Nestor Anyanwu (Nestor Cyber).",
   path: "/community/gallery",
-  keywords: ["Volunteering Gallery", "Community Events", "Tech Workshops"],
+  keywords: [
+    "Technology Volunteering",
+    "Community Building",
+    "Developer Workshops",
+    "Tech Advocate",
+  ],
 })
 
 export default async function VolunteeringGalleryPage() {

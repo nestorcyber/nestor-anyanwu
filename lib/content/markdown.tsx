@@ -1,66 +1,117 @@
-import DOMPurify from 'isomorphic-dompurify'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
-const SAFE_ARTICLE_HTML_CONFIG = {
-  ALLOWED_TAGS: [
-    'p',
-    'br',
-    'strong',
-    'b',
-    'em',
-    'i',
-    'u',
-    's',
-    'del',
-    'blockquote',
-    'code',
-    'pre',
-    'h1',
-    'h2',
-    'h3',
-    'h4',
-    'h5',
-    'h6',
-    'ul',
-    'ol',
-    'li',
-    'a',
-    'img',
-    'hr',
-    'span',
-    'div',
-    'figure',
-    'figcaption',
-    'table',
-    'thead',
-    'tbody',
-    'tr',
-    'th',
-    'td',
-  ],
-  ALLOWED_ATTR: [
-    'href',
-    'src',
-    'alt',
-    'title',
-    'class',
-    'style',
-    'target',
-    'rel',
-    'width',
-    'height',
-    'data-type',
-    'data-align',
-    'data-width',
-  ],
-  ALLOW_DATA_ATTR: false,
-  ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto):|\/|#)/i,
-}
+const ALLOWED_TAGS = new Set([
+  'p',
+  'br',
+  'strong',
+  'b',
+  'em',
+  'i',
+  'u',
+  's',
+  'del',
+  'blockquote',
+  'code',
+  'pre',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'ul',
+  'ol',
+  'li',
+  'a',
+  'img',
+  'hr',
+  'span',
+  'div',
+  'figure',
+  'figcaption',
+  'table',
+  'thead',
+  'tbody',
+  'tr',
+  'th',
+  'td',
+])
 
+const ALLOWED_ATTRS = new Set([
+  'href',
+  'src',
+  'alt',
+  'title',
+  'class',
+  'style',
+  'target',
+  'rel',
+  'width',
+  'height',
+])
+
+const SAFE_URI_RE = /^(?:(?:https?|mailto):|\/|#)/i
+
+/**
+ * Pure, zero-dependency server-safe HTML sanitizer (avoids jsdom/isomorphic-dompurify
+ * serverless runtime crashes while enforcing the exact tag/attribute allowlist).
+ */
 function sanitizeArticleHtml(html: string): string {
   if (!html) return ''
-  return DOMPurify.sanitize(html, SAFE_ARTICLE_HTML_CONFIG)
+
+  // Remove dangerous block elements and their inner contents completely
+  let cleaned = html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<\s*(script|style|iframe|object|embed|noscript|svg|math)\b[^>]*>[\s\S]*?<\/\s*\1\s*>/gi, '')
+    .replace(/<\s*(script|style|iframe|object|embed|noscript|svg|math|link|meta|base)\b[^>]*\/?>/gi, '')
+
+  // Filter remaining HTML tags against the allowlist
+  cleaned = cleaned.replace(/<\/?([a-zA-Z0-9-]+)([^>]*)>/g, (fullMatch, rawTag: string, rawAttrs: string) => {
+    const tag = rawTag.toLowerCase()
+    if (!ALLOWED_TAGS.has(tag)) {
+      return ''
+    }
+
+    const isClosing = fullMatch.startsWith('</')
+    if (isClosing) {
+      return `</${tag}>`
+    }
+
+    const selfClosing = rawAttrs.trimEnd().endsWith('/') || tag === 'br' || tag === 'hr' || tag === 'img'
+    const safeAttrs: string[] = []
+
+    const attrRe = /([a-zA-Z0-9:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g
+    let match: RegExpExecArray | null
+    while ((match = attrRe.exec(rawAttrs)) !== null) {
+      const attrName = match[1].toLowerCase()
+      if (!ALLOWED_ATTRS.has(attrName) || attrName.startsWith('on')) {
+        continue
+      }
+
+      const attrVal = match[2] ?? match[3] ?? match[4] ?? ''
+      if (attrName === 'href' || attrName === 'src') {
+        const trimmedVal = attrVal.trim()
+        if (trimmedVal && !SAFE_URI_RE.test(trimmedVal)) {
+          continue
+        }
+      }
+
+      if (attrName === 'style' && /expression\s*\(|javascript:|url\s*\(/i.test(attrVal)) {
+        continue
+      }
+
+      const escapedVal = attrVal.replace(/"/g, '&quot;')
+      safeAttrs.push(`${attrName}="${escapedVal}"`)
+    }
+
+    const attrString = safeAttrs.length > 0 ? ` ${safeAttrs.join(' ')}` : ''
+    return selfClosing && tag !== 'div' && tag !== 'span'
+      ? `<${tag}${attrString} />`
+      : `<${tag}${attrString}>`
+  })
+
+  return cleaned
 }
 
 function formatMarkdownSpacing(rawContent: string): string {

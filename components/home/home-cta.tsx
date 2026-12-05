@@ -18,7 +18,7 @@ export default function HomeCTA() {
         </h2>
 
         <p className="text-[#CBD5E1] text-sm sm:text-base md:text-lg font-normal leading-relaxed max-w-2xl mx-auto">
-          Whether you&apos;re looking to build software, integrate AI, direct product strategy, consult on IT architecture, or collaborate on developer relations and community initiatives, let&apos;s connect.
+          Looking to build a website or app, add AI to your workflow, improve your product, get IT advice, or partner on a tech event? Let&apos;s talk.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-4 pt-4">

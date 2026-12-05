@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { logAdminActivity } from '@/lib/admin-activity'
 import { revalidateCommunity } from '@/app/actions/revalidate'
-import { slugify } from '@/lib/utils/slug'
+import { sanitizeSlugInput, slugify } from '@/lib/utils/slug'
 import ImageUpload from '@/components/admin/image-upload'
 import MarkdownEditor from '@/components/admin/markdown-editor'
 import {
@@ -24,6 +24,7 @@ export default function CommunityForm({ initial }: Props) {
   const router = useRouter()
   const [organization, setOrganization] = useState(initial?.organization ?? '')
   const [slug, setSlug] = useState(initial?.slug ?? '')
+  const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug))
   const [role, setRole] = useState(initial?.role ?? '')
   const [duration, setDuration] = useState(initial?.duration ?? '')
   const [coverImage, setCoverImage] = useState(initial?.cover_image ?? '')
@@ -54,7 +55,7 @@ export default function CommunityForm({ initial }: Props) {
     }
 
     const supabase = createClient()
-    const targetSlug = slug || slugify(organization)
+    const targetSlug = slugify(slug) || slugify(organization)
     const payload = {
       organization,
       slug: targetSlug,
@@ -82,7 +83,7 @@ export default function CommunityForm({ initial }: Props) {
         setError(res.error.message)
         return
       }
-      await revalidateCommunity(targetSlug)
+      await revalidateCommunity(targetSlug, initial?.slug)
       await logAdminActivity(
         initial ? 'Updated Community Entry' : 'Created Community Entry',
         'community_entries',
@@ -128,12 +129,21 @@ export default function CommunityForm({ initial }: Props) {
           value={organization}
           onChange={(e) => {
             setOrganization(e.target.value)
-            if (!initial) setSlug(slugify(e.target.value))
+            if (!initial && !slugTouched) setSlug(slugify(e.target.value))
           }}
         />
       </Field>
       <Field label="Slug">
-        <TextInput required value={slug} onChange={(e) => setSlug(slugify(e.target.value))} />
+        <TextInput
+          required
+          value={slug}
+          onChange={(e) => {
+            setSlugTouched(true)
+            setSlug(sanitizeSlugInput(e.target.value))
+          }}
+          onBlur={() => setSlug((prev) => slugify(prev))}
+          placeholder="custom-url-slug"
+        />
       </Field>
       <Field label="Role">
         <TextInput value={role} onChange={(e) => setRole(e.target.value)} />

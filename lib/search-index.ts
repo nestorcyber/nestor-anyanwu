@@ -22,7 +22,7 @@ const pageEntries: SearchResult[] = [
   {
     id: "page-home",
     title: "Home Page",
-    description: "Nestor Anyanwu's portfolio home page: software engineer, tech leader, and community builder.",
+    description: "Nestor Anyanwu's portfolio home page: software engineer, AI enthusiast, ingenious designer, and tech advocate.",
     category: "Page",
     href: "/",
     keywords: ["nestor", "cyber", "home", "nestor cyber", "nestor anyanwu", "main", "hero"],

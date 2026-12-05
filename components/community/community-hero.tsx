@@ -163,7 +163,7 @@ export default function CommunityHero({ photos = [], entries = [] }: CommunityHe
           data-community-hero-text
           className="text-sm sm:text-base md:text-lg text-slate-200 font-light leading-relaxed max-w-2xl mx-auto [text-shadow:_0_2px_10px_rgba(0,0,0,0.8)]"
         >
-          Empowering builder ecosystems, facilitating developer summits, and championing grassroots technology education across Nigeria.
+          Supporting developer communities, organizing tech events, and helping more people learn tech skills across Nigeria.
         </p>
       </div>
 

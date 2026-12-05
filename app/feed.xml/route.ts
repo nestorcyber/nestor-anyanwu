@@ -37,7 +37,7 @@ export async function GET() {
   <channel>
     <title>${escapeXml(SITE_IDENTITY.name)} | Journal &amp; Writing</title>
     <link>${escapeXml(journalUrl)}</link>
-    <description>Articles, engineering notes, and insights on software engineering, AI, technology leadership, and community advocacy by Nestor Anyanwu.</description>
+    <description>Articles, engineering notes, and insights on software engineering, artificial intelligence, design, product development, and tech advocacy by Nestor Anyanwu.</description>
     <language>en-us</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${escapeXml(feedUrl)}" rel="self" type="application/rss+xml"/>

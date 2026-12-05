@@ -9,19 +9,19 @@ export default function PortfolioAboutSection(_props?: { settings?: SiteSettings
       icon: Code2,
       title: "Software Engineering & Web Development",
       description:
-        "Architecting resilient, type-safe full-stack web applications, scalable backend APIs, and modern cloud systems engineered for enterprise performance and seamless user experience.",
+        "Building reliable, fast websites, web apps, and backend systems designed for smooth user experiences and long-term growth.",
     },
     {
       icon: Users,
       title: "DevRel, Community Building & Impact",
       description:
-        "Championing developer ecosystems through technical advocacy, hands-on volunteering, workshop leadership, and impactful open programs that empower global tech talent.",
+        "Supporting developer communities through tech advocacy, hands-on volunteering, workshops, and programs that help new talent grow.",
     },
     {
       icon: Cpu,
       title: "AI Workflows, Design & IT Consulting",
       description:
-        "Delivering strategic IT advisory, AI-powered automation pipelines, and cohesive brand design systems that accelerate organizational velocity and solve mission-critical challenges.",
+        "Providing practical IT advice, smart AI workflows, and clear brand design that help teams move faster and solve real problems.",
     },
   ]
 
@@ -42,15 +42,15 @@ export default function PortfolioAboutSection(_props?: { settings?: SiteSettings
           <ScrollReveal className="lg:col-span-5 flex flex-col justify-center space-y-6 text-left">
             <div className="space-y-4">
               <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-foreground tracking-tight font-heading leading-[1.08]">
-                Bridging Technical{" "}
+                Great Tech{" "}
                 <br className="hidden sm:inline" />
-                Precision &amp;{" "}
+                Built for{" "}
                 <br className="hidden sm:inline" />
-                <span className="text-[#0056D2]">Human Impact</span>
+                <span className="text-[#0056D2]">Real People</span>
               </h2>
 
               <p className="text-base sm:text-lg text-slate-600 dark:text-muted-foreground font-normal leading-relaxed max-w-md">
-                Operating at the nexus of full-stack software development, AI automation, developer relations, and strategic IT consulting to build solutions that scale.
+                Combining software engineering, AI automation, design, and IT advice to build products that work and scale.
               </p>
             </div>
           </ScrollReveal>

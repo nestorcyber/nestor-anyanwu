@@ -71,7 +71,7 @@ export default function FeaturedCommunity() {
 
             {/* Subtitle / Description */}
             <p className="text-sm md:text-base text-muted-foreground font-light leading-relaxed">
-              Explore initiatives where developer advocacy, technical mentorship, and grassroots leadership merge to empower emerging engineers across Nigeria.
+              See how volunteering, mentoring, and community events help new developers learn, connect, and grow across Nigeria.
             </p>
 
             {/* Key Value Points */}

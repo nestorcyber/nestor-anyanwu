@@ -98,7 +98,7 @@ export default function HomeHero() {
       <div ref={bgRef} className="absolute inset-0 w-full h-full will-change-transform">
         <Image
           src="https://res.cloudinary.com/z3wgqisj/image/upload/v1785966490/nestor/hero/Hero_dnkxet.jpg"
-          alt="Nestor Anyanwu"
+          alt="Nestor Anyanwu — Software Engineer, AI Enthusiast, Ingenious Designer & Tech Advocate"
           fill
           sizes="100vw"
           priority
@@ -124,9 +124,11 @@ export default function HomeHero() {
             ref={subtitleRef}
             className="font-sans text-sm sm:text-base md:text-lg text-white/90 font-normal leading-relaxed max-w-lg [text-shadow:_0_1px_8px_rgba(0,0,0,0.8)]"
           >
-            Nestor Anyanwu is a software engineer, AI enthusiast, and tech leader building
-            scalable digital products and inclusive developer ecosystems. Driven by purposeful
-            innovation, he bridges engineering, product strategy, and community impact.
+            Nestor Anyanwu is a Software Engineer, AI Enthusiast, Ingenious Designer, and Tech
+            Advocate driving innovation across industries using technology, design, and product
+            development. He builds highly scalable solutions, provides IT consulting, and advances
+            developer relations, community building, volunteering all to build a collaborative tech
+            ecosystems.
           </p>
         </div>
       </div>

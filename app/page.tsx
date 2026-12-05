@@ -24,6 +24,17 @@ export const metadata: Metadata = buildPageMetadata({
   absoluteTitle: true,
   description: SITE_IDENTITY.defaultDescription,
   path: "/",
+  keywords: [
+    "Software Engineer",
+    "AI Enthusiast",
+    "Ingenious Designer",
+    "Tech Advocate",
+    "Scalable Software Solutions",
+    "Product Development",
+    "IT Consulting",
+    "Developer Relations",
+    "Collaborative Tech Ecosystems",
+  ],
 })
 
 export default async function Home() {
@@ -60,7 +71,7 @@ export default async function Home() {
     {
       id: "articles",
       title: "Articles, Insights & Perspectives",
-      subtitle: "In-depth thoughts on software engineering, AI workflows, digital inclusion, and tech leadership.",
+      subtitle: "In-depth thoughts on software engineering, artificial intelligence, design, product development, and tech advocacy.",
       image: "https://res.cloudinary.com/z3wgqisj/image/upload/v1787837171/nestor/gallery/tech-nexus-me.jpg",
       link: "/journal",
       accentColor: "#e11d48",
@@ -83,31 +94,31 @@ export default async function Home() {
       {/* 1. Hero */}
       <HomeHero />
 
-      {/* 2. Featured Quote */}
+      {/* 2. Trusted Brand Logos Carousel */}
+      <TrustedBrands brands={brandPartners} />
+
+      {/* 3. Featured Quote */}
       <QuoteSection
         quote="Part of my dream is to build a tech ecosystem that is truly accessible, Inclusive, and Collaborative where anyone can Thrive."
         authorName="Nestor Anyanwu"
       />
 
-      {/* 3. Trusted Brand Logos Carousel */}
-      <TrustedBrands brands={brandPartners} />
-
       {/* 3. Personal Philosophy ("Why I Build") */}
       <PersonalPhilosophy />
 
-      {/* 4. Get To Know & Profile Overview */}
+      {/* 5. Get To Know & Profile Overview */}
       <ImpactSection
         category="GET TO KNOW"
-        title="Engineering Progress, Strategic Leadership & Ecosystem Impact"
-        description="From architecting scalable software and AI workflows to tech leadership, developer relations, product consulting, and volunteering: every role I take on is driven by one conviction: creating real impact and an inclusive, collaborative tech ecosystem where everyone can thrive."
+        title="Building Software, Teams & Tech Communities That Thrive"
+        description="Whether I'm building reliable software and AI tools, designing products, advising teams, or volunteering in tech communities, one goal drives everything I do: creating real impact and helping more people succeed in tech."
         ctaText="Discover More"
         ctaLink="/about"
         pillars={[
-          "Architecting scalable software, modern web apps & intelligent AI workflows",
-          "Directing national ICT strategy, student computing & builder governance",
-          "Cultivating developer ecosystems, tech summits, bootcamps & hackathons",
-          "Delivering enterprise product strategy, tech audits & IT consulting",
-          "Championing voluntary outreach, mentorship & inclusive tech growth",
+          "Building scalable software, modern web apps, and practical AI tools",
+          "Leading national ICT strategy and student developer programs",
+          "Growing developer communities through summits, bootcamps, and hackathons",
+          "Helping startups and businesses with product strategy and IT consulting",
+          "Mentoring young builders and opening doors into tech through volunteering",
         ]}
       />
 

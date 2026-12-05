@@ -9,17 +9,17 @@ import { SITE_IDENTITY, buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/s
 export const revalidate = 3600
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Projects & Deliverables",
+  title: "Projects & Scalable Software Deliverables",
   description:
-    "Explore production software projects, web applications, engineering deliverables, and design systems built by Nestor Anyanwu (Nestor Cyber).",
+    "Browse production web applications, scalable software solutions, AI integrations, and product design systems engineered by Nestor Anyanwu (Nestor Cyber).",
   path: "/projects",
   keywords: [
+    "Scalable Software Solutions",
+    "Web Development",
+    "Product Development",
+    "Design Systems",
     "Software Projects",
-    "Web Applications",
-    "Next.js",
-    "TypeScript",
-    "Brand Systems",
-    "Engineering Deliverables",
+    "Artificial Intelligence",
   ],
 })
 
@@ -46,7 +46,7 @@ export default async function ProjectsPage() {
                 All Projects &amp; Deliverables
               </h1>
               <p className="text-sm sm:text-base text-muted-foreground font-normal leading-relaxed max-w-3xl">
-                Complete production index of web apps, software infrastructure, brand systems, and engineering deliverables.
+                A collection of live websites, software apps, brand designs, and tech projects I&apos;ve built.
               </p>
             </div>
           </div>

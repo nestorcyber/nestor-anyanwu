@@ -414,9 +414,22 @@ export async function getJournalArticles(): Promise<JournalArticle[]> {
   })
 }
 
+function normalizeSlugParam(rawSlug: string): string {
+  try {
+    return decodeURIComponent(rawSlug).trim()
+  } catch {
+    return rawSlug.trim()
+  }
+}
+
 export async function getJournalArticleBySlug(slug: string): Promise<JournalArticle | null> {
+  const target = normalizeSlugParam(slug)
   const articles = await getJournalArticles()
-  return articles.find((a) => a.slug === slug) || null
+  return (
+    articles.find((a) => a.slug === target) ||
+    articles.find((a) => a.slug.toLowerCase() === target.toLowerCase()) ||
+    null
+  )
 }
 
 export async function getPortfolioProjects(): Promise<PortfolioProject[]> {
@@ -470,8 +483,13 @@ export async function getPortfolioProjects(): Promise<PortfolioProject[]> {
 }
 
 export async function getPortfolioProjectBySlug(slug: string): Promise<PortfolioProject | null> {
+  const target = normalizeSlugParam(slug)
   const projects = await getPortfolioProjects()
-  return projects.find((p) => p.slug === slug) || null
+  return (
+    projects.find((p) => p.slug === target) ||
+    projects.find((p) => p.slug.toLowerCase() === target.toLowerCase()) ||
+    null
+  )
 }
 
 export async function getProjectItems(): Promise<ProjectItem[]> {
@@ -530,12 +548,13 @@ export async function getCommunityEntries(): Promise<CommunityEntry[]> {
 }
 
 export async function getCommunityEntryBySlug(slug: string): Promise<CommunityEntry | null> {
+  const target = normalizeSlugParam(slug)
   const supabase = db()
   if (supabase) {
     const { data, error } = await supabase
       .from('community_entries')
       .select('*')
-      .eq('slug', slug)
+      .eq('slug', target)
       .maybeSingle()
 
     if (!error && data && !data.draft) {
@@ -544,7 +563,11 @@ export async function getCommunityEntryBySlug(slug: string): Promise<CommunityEn
   }
 
   const entries = await getCommunityEntries()
-  return entries.find((e) => e.slug === slug) || null
+  return (
+    entries.find((e) => e.slug === target) ||
+    entries.find((e) => e.slug.toLowerCase() === target.toLowerCase()) ||
+    null
+  )
 }
 
 export async function getJourneyItems(): Promise<JourneyItem[]> {
