@@ -124,11 +124,10 @@ export default function HomeHero() {
             ref={subtitleRef}
             className="font-sans text-sm sm:text-base md:text-lg text-white/90 font-normal leading-relaxed max-w-lg [text-shadow:_0_1px_8px_rgba(0,0,0,0.8)]"
           >
-            Nestor Anyanwu is a Software Engineer, AI Enthusiast, Ingenious Designer, and Tech
-            Advocate driving innovation across industries using technology, design, and product
-            development. He builds highly scalable solutions, provides IT consulting, and advances
-            developer relations, community building, volunteering all to build a collaborative tech
-            ecosystems.
+            Nestor Anyanwu is a Tech Advocate, Software Engineer and Ethical AI Enthusiast driving
+            innovation across industries. He builds highly scalable IT solutions, and advances
+            developer relations, community building and volunteering towards building a
+            collaborative tech ecosystems.
           </p>
         </div>
       </div>
