@@ -83,7 +83,13 @@ export default async function Home() {
       {/* 1. Hero */}
       <HomeHero />
 
-      {/* 2. Trusted Brand Logos Carousel */}
+      {/* 2. Featured Quote */}
+      <QuoteSection
+        quote="Part of my dream is to build a tech ecosystem that is truly accessible, Inclusive, and Collaborative where anyone can Thrive."
+        authorName="Nestor Anyanwu"
+      />
+
+      {/* 3. Trusted Brand Logos Carousel */}
       <TrustedBrands brands={brandPartners} />
 
       {/* 3. Personal Philosophy ("Why I Build") */}
@@ -103,12 +109,6 @@ export default async function Home() {
           "Delivering enterprise product strategy, tech audits & IT consulting",
           "Championing voluntary outreach, mentorship & inclusive tech growth",
         ]}
-      />
-
-      {/* 4b. Featured Quote */}
-      <QuoteSection
-        quote="Part of my dream is to build a tech ecosystem that is truly accessible, Inclusive, and Collaborative where anyone can Thrive."
-        authorName="Nestor Anyanwu"
       />
 
       {/* 5. Core Focus */}
