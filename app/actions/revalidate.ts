@@ -34,7 +34,7 @@ export async function revalidateJournal(slug?: string, oldSlug?: string) {
   if (oldSlug && oldSlug !== slug) {
     paths.push(`/journal/${oldSlug}`)
   }
-  return revalidateWithAdminAuth(paths, ['search-index'])
+  return revalidateWithAdminAuth(paths, ['journal', 'search-index'])
 }
 
 export async function revalidatePortfolio(slug?: string) {
@@ -59,7 +59,16 @@ export async function revalidatePortfolio(slug?: string) {
   if (slug) {
     paths.push(`/portfolio/${slug}`)
   }
-  return revalidateWithAdminAuth(paths, ['search-index'])
+  return revalidateWithAdminAuth(paths, [
+    'portfolio',
+    'journey',
+    'stats',
+    'services',
+    'skills',
+    'certifications',
+    'brands',
+    'search-index',
+  ])
 }
 
 export async function revalidateCommunity(slug?: string, oldSlug?: string) {
@@ -78,23 +87,26 @@ export async function revalidateCommunity(slug?: string, oldSlug?: string) {
   if (oldSlug && oldSlug !== slug) {
     paths.push(`/community/${oldSlug}`)
   }
-  return revalidateWithAdminAuth(paths, ['search-index'])
+  return revalidateWithAdminAuth(paths, ['community', 'journey', 'search-index'])
 }
 
 export async function revalidateGallery() {
-  return revalidateWithAdminAuth([
-    '/',
-    '/gallery',
-    '/community',
-    '/community/gallery',
-    '/admin/gallery',
-    '/sitemap.xml',
-  ])
+  return revalidateWithAdminAuth(
+    [
+      '/',
+      '/gallery',
+      '/community',
+      '/community/gallery',
+      '/admin/gallery',
+      '/sitemap.xml',
+    ],
+    ['gallery', 'community', 'search-index']
+  )
 }
 
 export async function revalidateSiteSettings() {
   return revalidateWithAdminAuth(
     ['/', '/about', '/contact', '/portfolio', '/community', '/journal', '/admin/settings'],
-    ['search-index']
+    ['site-settings', 'search-index']
   )
 }

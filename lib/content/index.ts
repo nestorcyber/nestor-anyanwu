@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { unstable_cache } from 'next/cache'
 import { createPublicClient } from '@/lib/supabase/public'
 import { calculateReadingTime } from '@/lib/content/reading-time'
 import type { ImpactStat, Tables } from '@/lib/supabase/types'
@@ -359,7 +360,7 @@ function db() {
   return createPublicClient()
 }
 
-export async function getJournalArticles(): Promise<JournalArticle[]> {
+async function fetchJournalArticles(): Promise<JournalArticle[]> {
   const localFiles = readLocalMdxDir('journal')
   const localArticles: JournalArticle[] = localFiles
     .map(({ slug, data, content }) => {
@@ -414,6 +415,12 @@ export async function getJournalArticles(): Promise<JournalArticle[]> {
   })
 }
 
+export const getJournalArticles = unstable_cache(
+  fetchJournalArticles,
+  ['journal-articles'],
+  { revalidate: 3600, tags: ['journal'] }
+)
+
 function normalizeSlugParam(rawSlug: string): string {
   try {
     return decodeURIComponent(rawSlug).trim()
@@ -422,8 +429,23 @@ function normalizeSlugParam(rawSlug: string): string {
   }
 }
 
-export async function getJournalArticleBySlug(slug: string): Promise<JournalArticle | null> {
+async function fetchJournalArticleBySlug(slug: string): Promise<JournalArticle | null> {
   const target = normalizeSlugParam(slug)
+  const supabase = db()
+
+  if (supabase) {
+    const nowIso = new Date().toISOString()
+    const { data, error } = await supabase
+      .from('journal_articles')
+      .select('*')
+      .eq('slug', target)
+      .maybeSingle()
+
+    if (!error && data && !data.draft && (!data.scheduled_at || data.scheduled_at <= nowIso)) {
+      return mapJournal(data)
+    }
+  }
+
   const articles = await getJournalArticles()
   return (
     articles.find((a) => a.slug === target) ||
@@ -432,7 +454,13 @@ export async function getJournalArticleBySlug(slug: string): Promise<JournalArti
   )
 }
 
-export async function getPortfolioProjects(): Promise<PortfolioProject[]> {
+export const getJournalArticleBySlug = unstable_cache(
+  fetchJournalArticleBySlug,
+  ['journal-article-by-slug'],
+  { revalidate: 3600, tags: ['journal'] }
+)
+
+async function fetchPortfolioProjects(): Promise<PortfolioProject[]> {
   const supabase = db()
   let dbProjects: PortfolioProject[] = []
   const dbAllSlugs = new Set<string>()
@@ -482,8 +510,28 @@ export async function getPortfolioProjects(): Promise<PortfolioProject[]> {
   return combined
 }
 
-export async function getPortfolioProjectBySlug(slug: string): Promise<PortfolioProject | null> {
+export const getPortfolioProjects = unstable_cache(
+  fetchPortfolioProjects,
+  ['portfolio-projects'],
+  { revalidate: 3600, tags: ['portfolio'] }
+)
+
+async function fetchPortfolioProjectBySlug(slug: string): Promise<PortfolioProject | null> {
   const target = normalizeSlugParam(slug)
+  const supabase = db()
+
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('portfolio_projects')
+      .select('*')
+      .eq('slug', target)
+      .maybeSingle()
+
+    if (!error && data && !data.draft) {
+      return mapPortfolio(data)
+    }
+  }
+
   const projects = await getPortfolioProjects()
   return (
     projects.find((p) => p.slug === target) ||
@@ -491,6 +539,12 @@ export async function getPortfolioProjectBySlug(slug: string): Promise<Portfolio
     null
   )
 }
+
+export const getPortfolioProjectBySlug = unstable_cache(
+  fetchPortfolioProjectBySlug,
+  ['portfolio-project-by-slug'],
+  { revalidate: 3600, tags: ['portfolio'] }
+)
 
 export async function getProjectItems(): Promise<ProjectItem[]> {
   const projects = await getPortfolioProjects()
@@ -513,7 +567,7 @@ export async function getProjectItems(): Promise<ProjectItem[]> {
   }))
 }
 
-export async function getCommunityEntries(): Promise<CommunityEntry[]> {
+async function fetchCommunityEntries(): Promise<CommunityEntry[]> {
   const supabase = db()
   if (supabase) {
     const { data, error } = await supabase
@@ -547,7 +601,13 @@ export async function getCommunityEntries(): Promise<CommunityEntry[]> {
     }))
 }
 
-export async function getCommunityEntryBySlug(slug: string): Promise<CommunityEntry | null> {
+export const getCommunityEntries = unstable_cache(
+  fetchCommunityEntries,
+  ['community-entries'],
+  { revalidate: 3600, tags: ['community'] }
+)
+
+async function fetchCommunityEntryBySlug(slug: string): Promise<CommunityEntry | null> {
   const target = normalizeSlugParam(slug)
   const supabase = db()
   if (supabase) {
@@ -570,7 +630,13 @@ export async function getCommunityEntryBySlug(slug: string): Promise<CommunityEn
   )
 }
 
-export async function getJourneyItems(): Promise<JourneyItem[]> {
+export const getCommunityEntryBySlug = unstable_cache(
+  fetchCommunityEntryBySlug,
+  ['community-entry-by-slug'],
+  { revalidate: 3600, tags: ['community'] }
+)
+
+async function fetchJourneyItems(): Promise<JourneyItem[]> {
   const supabase = db()
   if (supabase) {
     const { data, error } = await supabase
@@ -608,12 +674,18 @@ export async function getJourneyItems(): Promise<JourneyItem[]> {
   }))
 }
 
+export const getJourneyItems = unstable_cache(
+  fetchJourneyItems,
+  ['journey-items'],
+  { revalidate: 3600, tags: ['portfolio', 'community', 'journey'] }
+)
+
 export async function getMemberships(): Promise<JourneyItem[]> {
   const all = await getJourneyItems()
   return all.filter((item) => item.type === 'membership')
 }
 
-export async function getPortfolioStats(): Promise<PortfolioStat[]> {
+async function fetchPortfolioStats(): Promise<PortfolioStat[]> {
   const supabase = db()
   if (supabase) {
     const { data, error } = await supabase
@@ -633,7 +705,13 @@ export async function getPortfolioStats(): Promise<PortfolioStat[]> {
   return fallbackPortfolioStats
 }
 
-export async function getServices(): Promise<ServiceItem[]> {
+export const getPortfolioStats = unstable_cache(
+  fetchPortfolioStats,
+  ['portfolio-stats'],
+  { revalidate: 3600, tags: ['portfolio', 'stats'] }
+)
+
+async function fetchServices(): Promise<ServiceItem[]> {
   const supabase = db()
   let dbServices: ServiceItem[] = []
   const dbSlugs = new Set<string>()
@@ -667,20 +745,21 @@ export async function getServices(): Promise<ServiceItem[]> {
   return [...dbServices, ...fallbackMerged]
 }
 
-export async function getSkillGroups(): Promise<SkillGroup[]> {
+export const getServices = unstable_cache(
+  fetchServices,
+  ['services'],
+  { revalidate: 3600, tags: ['portfolio', 'services'] }
+)
+
+async function fetchSkillGroups(): Promise<SkillGroup[]> {
   const supabase = db()
   if (supabase) {
-    const { data: groups, error } = await supabase
-      .from('skill_groups')
-      .select('*')
-      .order('sort_order', { ascending: true })
+    const [{ data: groups, error }, { data: skills }] = await Promise.all([
+      supabase.from('skill_groups').select('*').order('sort_order', { ascending: true }),
+      supabase.from('skills').select('*').order('sort_order', { ascending: true }),
+    ])
 
     if (!error && groups && groups.length > 0) {
-      const { data: skills } = await supabase
-        .from('skills')
-        .select('*')
-        .order('sort_order', { ascending: true })
-
       return groups.map((group) => ({
         category: group.category,
         skills: (skills ?? [])
@@ -700,7 +779,13 @@ export async function getSkillGroups(): Promise<SkillGroup[]> {
   return fallbackSkillGroups
 }
 
-export async function getCertifications(): Promise<CertificationItem[]> {
+export const getSkillGroups = unstable_cache(
+  fetchSkillGroups,
+  ['skill-groups'],
+  { revalidate: 3600, tags: ['portfolio', 'skills'] }
+)
+
+async function fetchCertifications(): Promise<CertificationItem[]> {
   const supabase = db()
   if (supabase) {
     const { data, error } = await supabase
@@ -731,6 +816,12 @@ export async function getCertifications(): Promise<CertificationItem[]> {
   return fallbackCertificationsList
 }
 
+export const getCertifications = unstable_cache(
+  fetchCertifications,
+  ['certifications'],
+  { revalidate: 3600, tags: ['portfolio', 'certifications'] }
+)
+
 export type GalleryItem = {
   id: string
   title: string | null
@@ -752,7 +843,7 @@ export type GalleryItem = {
   updatedAt: string
 }
 
-export async function getStandaloneGalleryImages(): Promise<GalleryItem[]> {
+async function fetchStandaloneGalleryImages(): Promise<GalleryItem[]> {
   const supabase = db()
 
   if (supabase) {
@@ -813,6 +904,12 @@ export async function getStandaloneGalleryImages(): Promise<GalleryItem[]> {
   }))
 }
 
+export const getStandaloneGalleryImages = unstable_cache(
+  fetchStandaloneGalleryImages,
+  ['gallery-images'],
+  { revalidate: 3600, tags: ['gallery', 'community'] }
+)
+
 export function isImageInCategory(
   categoryString: string | null | undefined,
   targetCategory: 'gallery' | 'volunteering'
@@ -867,7 +964,7 @@ export type BrandPartner = {
   sortOrder: number
 }
 
-export async function getBrandPartners(): Promise<BrandPartner[]> {
+async function fetchBrandPartners(): Promise<BrandPartner[]> {
   const supabase = db()
   if (supabase) {
     try {
@@ -900,7 +997,13 @@ export async function getBrandPartners(): Promise<BrandPartner[]> {
   }))
 }
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+export const getBrandPartners = unstable_cache(
+  fetchBrandPartners,
+  ['brand-partners'],
+  { revalidate: 3600, tags: ['portfolio', 'brands'] }
+)
+
+async function fetchSiteSettings(): Promise<SiteSettings> {
   const supabase = db()
   if (!supabase) return defaultSettings
   const { data, error } = await supabase.from('site_settings').select('*').limit(1).maybeSingle()
@@ -927,3 +1030,9 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     analytics: { googleAnalyticsId: data.google_analytics_id },
   }
 }
+
+export const getSiteSettings = unstable_cache(
+  fetchSiteSettings,
+  ['site-settings'],
+  { revalidate: 3600, tags: ['site-settings'] }
+)
