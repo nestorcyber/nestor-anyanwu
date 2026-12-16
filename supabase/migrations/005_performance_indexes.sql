@@ -6,7 +6,10 @@ create index if not exists idx_journal_articles_published_order
   on public.journal_articles (pinned desc, published_date desc)
   where draft = false;
 
--- Scheduled journal articles
+-- Scheduled journal articles (ensure column exists if 002_activity_logs.sql was not applied yet)
+alter table public.journal_articles
+  add column if not exists scheduled_at timestamptz;
+
 create index if not exists idx_journal_articles_scheduled
   on public.journal_articles (scheduled_at)
   where draft = false and scheduled_at is not null;
@@ -55,6 +58,14 @@ create index if not exists idx_services_order
 create index if not exists idx_certifications_order
   on public.certifications (sort_order asc);
 
--- Admin activity logs
-create index if not exists idx_admin_activity_logs_created_at
-  on public.admin_activity_logs (created_at desc);
+-- Admin activity logs (only if table exists)
+do $$
+begin
+  if exists (
+    select 1 from information_schema.tables
+    where table_schema = 'public' and table_name = 'admin_activity_logs'
+  ) then
+    execute 'create index if not exists idx_admin_activity_logs_created_at on public.admin_activity_logs (created_at desc)';
+  end if;
+end;
+$$;
