@@ -389,17 +389,21 @@ async function fetchJournalArticles(): Promise<JournalArticle[]> {
   const supabase = db()
   let dbArticles: JournalArticle[] = []
   if (supabase) {
-    const { data, error } = await supabase
-      .from('journal_articles')
-      .select('*')
-      .order('pinned', { ascending: false })
-      .order('published_date', { ascending: false })
+    try {
+      const { data, error } = await supabase
+        .from('journal_articles')
+        .select('*')
+        .order('pinned', { ascending: false })
+        .order('published_date', { ascending: false })
 
-    if (!error && data) {
-      const nowIso = new Date().toISOString()
-      dbArticles = data
-        .filter((row: any) => !row.draft && (!row.scheduled_at || row.scheduled_at <= nowIso))
-        .map(mapJournal)
+      if (!error && data) {
+        const nowIso = new Date().toISOString()
+        dbArticles = data
+          .filter((row: any) => !row.draft && (!row.scheduled_at || row.scheduled_at <= nowIso))
+          .map(mapJournal)
+      }
+    } catch {
+      // Transient Supabase error — fall back to local MDX articles instead of throwing 500
     }
   }
 
@@ -434,15 +438,19 @@ async function fetchJournalArticleBySlug(slug: string): Promise<JournalArticle |
   const supabase = db()
 
   if (supabase) {
-    const nowIso = new Date().toISOString()
-    const { data, error } = await supabase
-      .from('journal_articles')
-      .select('*')
-      .eq('slug', target)
-      .maybeSingle()
+    try {
+      const nowIso = new Date().toISOString()
+      const { data, error } = await supabase
+        .from('journal_articles')
+        .select('*')
+        .eq('slug', target)
+        .maybeSingle()
 
-    if (!error && data && !data.draft && (!data.scheduled_at || data.scheduled_at <= nowIso)) {
-      return mapJournal(data)
+      if (!error && data && !data.draft && (!data.scheduled_at || data.scheduled_at <= nowIso)) {
+        return mapJournal(data)
+      }
+    } catch {
+      // Transient Supabase error — fall back to cached articles list
     }
   }
 
@@ -466,15 +474,19 @@ async function fetchPortfolioProjects(): Promise<PortfolioProject[]> {
   const dbAllSlugs = new Set<string>()
 
   if (supabase) {
-    const { data, error } = await supabase
-      .from('portfolio_projects')
-      .select('*')
-      .order('sort_order', { ascending: true })
-      .order('created_at', { ascending: false })
+    try {
+      const { data, error } = await supabase
+        .from('portfolio_projects')
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false })
 
-    if (!error && data) {
-      data.forEach((row: any) => dbAllSlugs.add(row.slug))
-      dbProjects = data.filter((row: any) => !row.draft).map(mapPortfolio)
+      if (!error && data) {
+        data.forEach((row: any) => dbAllSlugs.add(row.slug))
+        dbProjects = data.filter((row: any) => !row.draft).map(mapPortfolio)
+      }
+    } catch {
+      // Transient Supabase error — fall back to local MDX projects
     }
   }
 
@@ -521,14 +533,18 @@ async function fetchPortfolioProjectBySlug(slug: string): Promise<PortfolioProje
   const supabase = db()
 
   if (supabase) {
-    const { data, error } = await supabase
-      .from('portfolio_projects')
-      .select('*')
-      .eq('slug', target)
-      .maybeSingle()
+    try {
+      const { data, error } = await supabase
+        .from('portfolio_projects')
+        .select('*')
+        .eq('slug', target)
+        .maybeSingle()
 
-    if (!error && data && !data.draft) {
-      return mapPortfolio(data)
+      if (!error && data && !data.draft) {
+        return mapPortfolio(data)
+      }
+    } catch {
+      // Transient Supabase error — fall back to cached projects list
     }
   }
 
@@ -570,14 +586,18 @@ export async function getProjectItems(): Promise<ProjectItem[]> {
 async function fetchCommunityEntries(): Promise<CommunityEntry[]> {
   const supabase = db()
   if (supabase) {
-    const { data, error } = await supabase
-      .from('community_entries')
-      .select('*')
-      .order('sort_order', { ascending: true })
-      .order('created_at', { ascending: false })
+    try {
+      const { data, error } = await supabase
+        .from('community_entries')
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false })
 
-    if (!error && data && data.length > 0) {
-      return data.filter((row: any) => !row.draft).map(mapCommunity)
+      if (!error && data && data.length > 0) {
+        return data.filter((row: any) => !row.draft).map(mapCommunity)
+      }
+    } catch {
+      // Transient Supabase error — fall back to local MDX entries
     }
   }
 
@@ -611,14 +631,18 @@ async function fetchCommunityEntryBySlug(slug: string): Promise<CommunityEntry |
   const target = normalizeSlugParam(slug)
   const supabase = db()
   if (supabase) {
-    const { data, error } = await supabase
-      .from('community_entries')
-      .select('*')
-      .eq('slug', target)
-      .maybeSingle()
+    try {
+      const { data, error } = await supabase
+        .from('community_entries')
+        .select('*')
+        .eq('slug', target)
+        .maybeSingle()
 
-    if (!error && data && !data.draft) {
-      return mapCommunity(data)
+      if (!error && data && !data.draft) {
+        return mapCommunity(data)
+      }
+    } catch {
+      // Transient Supabase error — fall back to cached entries list
     }
   }
 
@@ -639,24 +663,28 @@ export const getCommunityEntryBySlug = unstable_cache(
 async function fetchJourneyItems(): Promise<JourneyItem[]> {
   const supabase = db()
   if (supabase) {
-    const { data, error } = await supabase
-      .from('journey_items')
-      .select('*')
-      .order('sort_order', { ascending: true })
-      .order('created_at', { ascending: false })
+    try {
+      const { data, error } = await supabase
+        .from('journey_items')
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false })
 
-    if (!error && data && data.length > 0) {
-      return data.map((row) => ({
-        id: row.id,
-        title: row.title,
-        organization: row.organization,
-        role: row.role || undefined,
-        date: row.date_label,
-        description: row.description,
-        type: row.type,
-        details: row.details ?? [],
-        images: row.images ?? [],
-      }))
+      if (!error && data && data.length > 0) {
+        return data.map((row) => ({
+          id: row.id,
+          title: row.title,
+          organization: row.organization,
+          role: row.role || undefined,
+          date: row.date_label,
+          description: row.description,
+          type: row.type,
+          details: row.details ?? [],
+          images: row.images ?? [],
+        }))
+      }
+    } catch {
+      // Transient Supabase error — fall back to lib/data.ts journeyTimeline
     }
   }
 
@@ -688,17 +716,21 @@ export async function getMemberships(): Promise<JourneyItem[]> {
 async function fetchPortfolioStats(): Promise<PortfolioStat[]> {
   const supabase = db()
   if (supabase) {
-    const { data, error } = await supabase
-      .from('portfolio_stats')
-      .select('*')
-      .order('sort_order', { ascending: true })
+    try {
+      const { data, error } = await supabase
+        .from('portfolio_stats')
+        .select('*')
+        .order('sort_order', { ascending: true })
 
-    if (!error && data && data.length > 0) {
-      return data.map((row) => ({
-        value: row.value,
-        label: row.label,
-        description: row.description || undefined,
-      }))
+      if (!error && data && data.length > 0) {
+        return data.map((row) => ({
+          value: row.value,
+          label: row.label,
+          description: row.description || undefined,
+        }))
+      }
+    } catch {
+      // Transient Supabase error — fall back to static portfolioStats
     }
   }
 
@@ -717,24 +749,28 @@ async function fetchServices(): Promise<ServiceItem[]> {
   const dbSlugs = new Set<string>()
 
   if (supabase) {
-    const { data, error } = await supabase
-      .from('services')
-      .select('*')
-      .order('sort_order', { ascending: true })
+    try {
+      const { data, error } = await supabase
+        .from('services')
+        .select('*')
+        .order('sort_order', { ascending: true })
 
-    if (!error && data && data.length > 0) {
-      data.forEach((row: any) => {
-        if (row.slug) dbSlugs.add(row.slug)
-        if (row.title) dbSlugs.add(row.title.toLowerCase())
-      })
-      dbServices = data.map((row) => ({
-        id: row.id || row.slug,
-        title: row.title,
-        description: row.description,
-        iconName: row.icon_name || 'Code',
-        ctaText: row.cta_text || 'Learn more',
-        ctaHref: row.cta_href || '/contact',
-      }))
+      if (!error && data && data.length > 0) {
+        data.forEach((row: any) => {
+          if (row.slug) dbSlugs.add(row.slug)
+          if (row.title) dbSlugs.add(row.title.toLowerCase())
+        })
+        dbServices = data.map((row) => ({
+          id: row.id || row.slug,
+          title: row.title,
+          description: row.description,
+          iconName: row.icon_name || 'Code',
+          ctaText: row.cta_text || 'Learn more',
+          ctaHref: row.cta_href || '/contact',
+        }))
+      }
+    } catch {
+      // Transient Supabase error — fall back to static services
     }
   }
 
@@ -754,25 +790,29 @@ export const getServices = unstable_cache(
 async function fetchSkillGroups(): Promise<SkillGroup[]> {
   const supabase = db()
   if (supabase) {
-    const [{ data: groups, error }, { data: skills }] = await Promise.all([
-      supabase.from('skill_groups').select('*').order('sort_order', { ascending: true }),
-      supabase.from('skills').select('*').order('sort_order', { ascending: true }),
-    ])
+    try {
+      const [{ data: groups, error }, { data: skills }] = await Promise.all([
+        supabase.from('skill_groups').select('*').order('sort_order', { ascending: true }),
+        supabase.from('skills').select('*').order('sort_order', { ascending: true }),
+      ])
 
-    if (!error && groups && groups.length > 0) {
-      return groups.map((group) => ({
-        category: group.category,
-        skills: (skills ?? [])
-          .filter((s) => s.group_id === group.id)
-          .map((s) => ({
-            name: s.name,
-            experienceLevel: s.experience_level || undefined,
-            years: s.years || undefined,
-            icon: s.icon || undefined,
-            iconProvider: s.icon_provider || undefined,
-            iconName: s.icon_name || undefined,
-          })),
-      }))
+      if (!error && groups && groups.length > 0) {
+        return groups.map((group) => ({
+          category: group.category,
+          skills: (skills ?? [])
+            .filter((s) => s.group_id === group.id)
+            .map((s) => ({
+              name: s.name,
+              experienceLevel: s.experience_level || undefined,
+              years: s.years || undefined,
+              icon: s.icon || undefined,
+              iconProvider: s.icon_provider || undefined,
+              iconName: s.icon_name || undefined,
+            })),
+        }))
+      }
+    } catch {
+      // Transient Supabase error — fall back to static skillGroups
     }
   }
 
@@ -788,28 +828,32 @@ export const getSkillGroups = unstable_cache(
 async function fetchCertifications(): Promise<CertificationItem[]> {
   const supabase = db()
   if (supabase) {
-    const { data, error } = await supabase
-      .from('certifications')
-      .select('*')
-      .order('sort_order', { ascending: true })
+    try {
+      const { data, error } = await supabase
+        .from('certifications')
+        .select('*')
+        .order('sort_order', { ascending: true })
 
-    if (!error && data && data.length > 0) {
-      return data.map((row: any) => {
-        const fallback = fallbackCertificationsList.find(
-          (c) => c.id === row.slug || c.id === row.id || c.title?.toLowerCase() === row.title?.toLowerCase()
-        )
-        return {
-          id: row.slug || row.id,
-          title: row.title,
-          provider: row.provider,
-          date: row.date_label || row.date || '',
-          credentialUrl: row.credential_url || fallback?.credentialUrl,
-          credentialId: row.credential_id || fallback?.credentialId,
-          description: row.description || fallback?.description,
-          skills: row.skills || fallback?.skills,
-          image: row.image_url || row.image || fallback?.image,
-        }
-      })
+      if (!error && data && data.length > 0) {
+        return data.map((row: any) => {
+          const fallback = fallbackCertificationsList.find(
+            (c) => c.id === row.slug || c.id === row.id || c.title?.toLowerCase() === row.title?.toLowerCase()
+          )
+          return {
+            id: row.slug || row.id,
+            title: row.title,
+            provider: row.provider,
+            date: row.date_label || row.date || '',
+            credentialUrl: row.credential_url || fallback?.credentialUrl,
+            credentialId: row.credential_id || fallback?.credentialId,
+            description: row.description || fallback?.description,
+            skills: row.skills || fallback?.skills,
+            image: row.image_url || row.image || fallback?.image,
+          }
+        })
+      }
+    } catch {
+      // Transient Supabase error — fall back to static certifications
     }
   }
 
@@ -1006,9 +1050,14 @@ export const getBrandPartners = unstable_cache(
 async function fetchSiteSettings(): Promise<SiteSettings> {
   const supabase = db()
   if (!supabase) return defaultSettings
-  const { data, error } = await supabase.from('site_settings').select('*').limit(1).maybeSingle()
-
-  if (error || !data) return defaultSettings
+  let data: any = null
+  try {
+    const res = await supabase.from('site_settings').select('*').limit(1).maybeSingle()
+    if (res.error || !res.data) return defaultSettings
+    data = res.data
+  } catch {
+    return defaultSettings
+  }
 
   return {
     siteName: data.site_name,

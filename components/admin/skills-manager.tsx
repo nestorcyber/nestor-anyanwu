@@ -274,7 +274,11 @@ export default function SkillsManager({ initialGroups }: { initialGroups: Group[
   async function deleteGroup(id: string) {
     if (!confirm('Delete group and its skills?')) return
     const supabase = createClient()
-    await supabase.from('skill_groups').delete().eq('id', id)
+    const { error: delError } = await supabase.from('skill_groups').delete().eq('id', id)
+    if (delError) {
+      alert(delError.message || 'Failed to delete skill group.')
+      return
+    }
     setGroups((g) => g.filter((x) => x.id !== id))
     await revalidatePortfolio()
     await logAdminActivity('Deleted Skill Group', 'skill_groups', id)
@@ -283,7 +287,11 @@ export default function SkillsManager({ initialGroups }: { initialGroups: Group[
 
   async function deleteSkill(id: string, groupId: string) {
     const supabase = createClient()
-    await supabase.from('skills').delete().eq('id', id)
+    const { error: delError } = await supabase.from('skills').delete().eq('id', id)
+    if (delError) {
+      alert(delError.message || 'Failed to delete skill.')
+      return
+    }
     setGroups((prev) =>
       prev.map((g) => (g.id === groupId ? { ...g, skills: g.skills.filter((s) => s.id !== id) } : g))
     )

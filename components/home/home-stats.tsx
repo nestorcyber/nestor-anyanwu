@@ -1,5 +1,3 @@
-"use client"
-
 import React from "react"
 import { Users, Code2, Globe2, Sparkles, Building2, Layers } from "lucide-react"
 

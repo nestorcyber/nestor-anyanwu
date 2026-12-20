@@ -12,6 +12,7 @@ import {
   Images,
   ArrowRight,
 } from "lucide-react"
+import Lightbox from "@/components/shared/lightbox"
 
 export interface GalleryPhoto {
   id: string
@@ -149,80 +150,83 @@ export default function VolunteeringGallery({ photos }: { photos?: GalleryPhoto[
       </div>
 
       {/* Lightbox Modal */}
-      {activePhoto && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
-          onClick={handleClose}
-        >
-          {/* Close Button */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation()
-              handleClose()
-            }}
-            className="absolute top-5 right-5 z-50 w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Close Lightbox"
-          >
-            <X className="w-6 h-6" />
-          </button>
+      <Lightbox
+        open={Boolean(activePhoto)}
+        onClose={handleClose}
+        onPrev={handlePrev}
+        onNext={handleNext}
+        ariaLabel="Volunteering photo lightbox"
+      >
+        {activePhoto && (
+          <>
+            {/* Close Button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                handleClose()
+              }}
+              className="absolute top-5 right-5 z-50 w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Close Lightbox"
+            >
+              <X className="w-6 h-6" />
+            </button>
 
-          {/* Previous Button */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation()
-              handlePrev()
-            }}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Previous image"
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
+            {/* Previous Button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                handlePrev()
+              }}
+              className="absolute left-4 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
 
-          {/* Next Button */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation()
-              handleNext()
-            }}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Next image"
-          >
-            <ChevronRight className="w-6 h-6" />
-          </button>
+            {/* Next Button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                handleNext()
+              }}
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
 
-          {/* Image & Caption Card */}
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl w-full max-h-[85vh] flex flex-col items-center bg-[#0F172A] rounded-2xl overflow-hidden border border-[#1E293B] shadow-2xl"
-          >
-            <div className="relative w-full h-[55vh] sm:h-[65vh] bg-[#020617]">
-              <Image
-                src={activePhoto.imageUrl}
-                alt={activePhoto.title}
-                fill
-                priority
-                className="object-contain"
-                sizes="(max-width: 1024px) 100vw, 1000px"
-              />
-            </div>
-
-            {/* Caption Bar */}
-            <div className="w-full p-5 bg-slate-900 border-t border-white/10 text-white space-y-1">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#0056D2]">
-                <span className="font-bold">{activePhoto.title}</span>
-                {activePhoto.date && <span>{activePhoto.date}</span>}
+            {/* Image & Caption Card */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-4xl w-full max-h-[85vh] flex flex-col items-center bg-[#0F172A] rounded-2xl overflow-hidden border border-[#1E293B] shadow-2xl"
+            >
+              <div className="relative w-full h-[55vh] sm:h-[65vh] bg-[#020617]">
+                <Image
+                  src={activePhoto.imageUrl}
+                  alt={activePhoto.title}
+                  fill
+                  priority
+                  className="object-contain"
+                  sizes="(max-width: 1024px) 100vw, 1000px"
+                />
               </div>
-              {activePhoto.caption && (
-                <p className="text-xs sm:text-sm text-slate-300 font-normal leading-relaxed">
-                  {activePhoto.caption}
-                </p>
-              )}
+
+              {/* Caption Bar */}
+              <div className="w-full p-5 bg-slate-900 border-t border-white/10 text-white space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#60A5FA]">
+                  <span className="font-bold">{activePhoto.title}</span>
+                  {activePhoto.date && <span>{activePhoto.date}</span>}
+                </div>
+                {activePhoto.caption && (
+                  <p className="text-xs sm:text-sm text-slate-300 font-normal leading-relaxed">
+                    {activePhoto.caption}
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Lightbox>
     </section>
   )
 }

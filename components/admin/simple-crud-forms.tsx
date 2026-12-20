@@ -288,7 +288,7 @@ export function GalleryForm({ initial }: { initial?: Tables<'gallery_images'> | 
         <PrimaryButton type="submit" disabled={saving || !imageUrl}>
           {saving ? 'Saving Media...' : 'Save Gallery Item'}
         </PrimaryButton>
-        {initial ? <DangerButton type="button" onClick={onDelete}>Delete</DangerButton> : null}
+        {initial ? <DangerButton type="button" onClick={onDelete} disabled={saving}>Delete</DangerButton> : null}
       </div>
     </form>
   )
@@ -406,7 +406,7 @@ export function ServiceForm({ initial }: { initial?: Tables<'services'> | null }
         <PrimaryButton type="submit" disabled={saving}>
           Save
         </PrimaryButton>
-        {initial ? <DangerButton type="button" onClick={onDelete}>Delete</DangerButton> : null}
+        {initial ? <DangerButton type="button" onClick={onDelete} disabled={saving}>Delete</DangerButton> : null}
       </div>
     </form>
   )
@@ -502,7 +502,7 @@ export function StatForm({ initial }: { initial?: Tables<'portfolio_stats'> | nu
         <PrimaryButton type="submit" disabled={saving}>
           Save
         </PrimaryButton>
-        {initial ? <DangerButton type="button" onClick={onDelete}>Delete</DangerButton> : null}
+        {initial ? <DangerButton type="button" onClick={onDelete} disabled={saving}>Delete</DangerButton> : null}
       </div>
     </form>
   )
@@ -680,7 +680,7 @@ export function CertificationForm({ initial }: { initial?: any }) {
         <PrimaryButton type="submit" disabled={saving}>
           {saving ? 'Saving...' : 'Save Certification'}
         </PrimaryButton>
-        {initial ? <DangerButton type="button" onClick={onDelete}>Delete</DangerButton> : null}
+        {initial ? <DangerButton type="button" onClick={onDelete} disabled={saving}>Delete</DangerButton> : null}
       </div>
     </form>
   )
@@ -702,19 +702,23 @@ export function SettingsForm({ initial }: { initial: Tables<'site_settings'> }) 
     setSaving(true)
     setError('')
     setOk(false)
-    const supabase = createClient()
-    const { id, created_at, updated_at, ...payload } = form
-    const res = await supabase.from('site_settings').update(payload).eq('id', id)
-    if (res.error) {
-      setError(res.error.message)
+    try {
+      const supabase = createClient()
+      const { id, created_at, updated_at, ...payload } = form
+      const res = await supabase.from('site_settings').update(payload).eq('id', id)
+      if (res.error) {
+        setError(res.error.message)
+        return
+      }
+      await logAdminActivity('Updated Site Settings', 'site_settings', id, `Site: ${form.site_name}`)
+      await revalidateSiteSettings()
+      setOk(true)
+      router.refresh()
+    } catch (err: any) {
+      setError(err?.message || 'Failed to save site settings.')
+    } finally {
       setSaving(false)
-      return
     }
-    await logAdminActivity('Updated Site Settings', 'site_settings', id, `Site: ${form.site_name}`)
-    await revalidateSiteSettings()
-    setOk(true)
-    setSaving(false)
-    router.refresh()
   }
 
   return (
@@ -735,7 +739,7 @@ export function SettingsForm({ initial }: { initial: Tables<'site_settings'> }) 
           ['social_twitter', 'Twitter'],
           ['social_behance', 'Behance'],
           ['social_whatsapp', 'WhatsApp'],
-          ['google_analytics_id', 'Google Analytics ID'],
+          ['google_analytics_id', 'Google Analytics ID (env: NEXT_PUBLIC_GA_ID)'],
         ] as const
       ).map(([key, label]) => (
         <Field key={key} label={label}>
@@ -849,7 +853,7 @@ export function BrandForm({ initial }: { initial?: Tables<'brand_partners'> | nu
         <PrimaryButton type="submit" disabled={saving || !name || !logoUrl}>
           {saving ? 'Saving...' : 'Save Brand Partner'}
         </PrimaryButton>
-        {initial ? <DangerButton type="button" onClick={onDelete}>Delete</DangerButton> : null}
+        {initial ? <DangerButton type="button" onClick={onDelete} disabled={saving}>Delete</DangerButton> : null}
       </div>
     </form>
   )

@@ -160,13 +160,17 @@ export default function JourneyForm({ initial, returnTo }: Props) {
     setSaving(true)
     try {
       const supabase = createClient()
-      await supabase.from('journey_items').delete().eq('id', initial.id)
+      const delRes = await supabase.from('journey_items').delete().eq('id', initial.id)
+      if (delRes.error) {
+        setError(delRes.error.message || 'Failed to delete item.')
+        return
+      }
       await revalidateCommunity()
       await revalidatePortfolio()
       await logAdminActivity(
-        initial ? (isMembership ? 'Updated Membership' : 'Updated Journey Milestone') : (isMembership ? 'Created Membership' : 'Created Journey Milestone'),
+        isMembership ? 'Deleted Membership' : 'Deleted Journey Milestone',
         'journey_items',
-        initial?.id || title,
+        initial.id || title,
         `Title: ${title} (${organization})`
       )
       router.push(redirectPath)

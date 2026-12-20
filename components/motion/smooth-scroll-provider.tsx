@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import Lenis from "lenis"
 import { MotionConfig } from "framer-motion"
@@ -133,6 +133,7 @@ export default function SmoothScrollProvider({
       mediaQuery.removeEventListener("change", handleMotionChange)
       document.removeEventListener("click", handleAnchorClick)
       destroyLenis()
+      gsap.ticker.lagSmoothing(500, 33)
     }
   }, [])
 
@@ -213,8 +214,13 @@ export default function SmoothScrollProvider({
     lenisRef.current?.start()
   }, [])
 
+  const contextValue = useMemo(
+    () => ({ lenis: lenisInstance, scrollTo, stop, start }),
+    [lenisInstance, scrollTo, stop, start]
+  )
+
   return (
-    <SmoothScrollContext.Provider value={{ lenis: lenisInstance, scrollTo, stop, start }}>
+    <SmoothScrollContext.Provider value={contextValue}>
       <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </SmoothScrollContext.Provider>
   )

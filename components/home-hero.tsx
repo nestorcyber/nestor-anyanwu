@@ -92,7 +92,7 @@ export default function HomeHero() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full h-screen min-h-screen h-[100dvh] min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-slate-950"
+      className="relative w-full h-[100dvh] min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-slate-950"
     >
       {/* Background image - edge to edge */}
       <div ref={bgRef} className="absolute inset-0 w-full h-full will-change-transform">

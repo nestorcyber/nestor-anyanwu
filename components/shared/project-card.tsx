@@ -37,22 +37,11 @@ export default function ProjectCard({
   const theme = FOLDER_THEMES[index % FOLDER_THEMES.length]
   const categoryLabel = formatCategoryLabel(category)
 
-  const CardWrapper = link ? Link : "div"
-  const wrapperProps = link
-    ? { href: link, "aria-label": `View project details for ${title}` }
-    : { "aria-label": title }
+  const cardClassName =
+    "group relative flex flex-col h-full cursor-pointer transform-gpu transition-shadow duration-300 ease-out hover:z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] focus-visible:ring-offset-2"
 
-  return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.985 }}
-      transition={{ type: "spring", stiffness: 380, damping: 28 }}
-      className="h-full"
-    >
-      <CardWrapper
-        {...(wrapperProps as any)}
-        className="group relative flex flex-col h-full cursor-pointer transform-gpu transition-shadow duration-300 ease-out hover:z-10 focus-visible:outline-none"
-      >
+  const cardBody = (
+    <>
       {/* Top Row: Left-Aligned Office-Folder Category Tab */}
       <div className="relative h-[34px] w-full shrink-0">
         <div className="absolute left-0 -bottom-px h-[34px] flex items-end w-fit min-w-[44%] max-w-[78%]">
@@ -112,7 +101,29 @@ export default function ProjectCard({
           </div>
         </div>
       </article>
-      </CardWrapper>
+    </>
+  )
+
+  return (
+    <motion.div
+      whileHover={{ y: -4 }}
+      whileTap={{ scale: 0.985 }}
+      transition={{ type: "spring", stiffness: 380, damping: 28 }}
+      className="h-full"
+    >
+      {link ? (
+        <Link
+          href={link}
+          aria-label={`View project details for ${title}`}
+          className={cardClassName}
+        >
+          {cardBody}
+        </Link>
+      ) : (
+        <div aria-label={title} className={cardClassName}>
+          {cardBody}
+        </div>
+      )}
     </motion.div>
   )
 }

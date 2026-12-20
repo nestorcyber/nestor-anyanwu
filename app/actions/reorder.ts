@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { z } from 'zod'
 import { requireAdmin } from '@/lib/supabase/admin'
 import { revalidatePortfolio, revalidateCommunity, revalidateGallery } from '@/app/actions/revalidate'
 
@@ -18,6 +18,16 @@ const REORDERABLE_TABLES = new Set([
   'skills',
 ])
 
+const reorderPayloadSchema = z
+  .array(
+    z.object({
+      id: z.string().uuid(),
+      sort_order: z.number().int().min(0),
+    })
+  )
+  .min(1)
+  .max(500)
+
 export async function updateItemsSortOrder(
   table: string,
   orderedItems: { id: string; sort_order: number }[]
@@ -32,40 +42,19 @@ export async function updateItemsSortOrder(
       return { success: false, error: 'Invalid table specified for reordering.' }
     }
 
-    if (
-      !Array.isArray(orderedItems) ||
-      orderedItems.length === 0 ||
-      orderedItems.length > 500 ||
-      orderedItems.some(
-        (item) =>
-          !item ||
-          typeof item.id !== 'string' ||
-          !item.id.trim() ||
-          typeof item.sort_order !== 'number' ||
-          !Number.isInteger(item.sort_order) ||
-          item.sort_order < 0
-      )
-    ) {
+    const parsed = reorderPayloadSchema.safeParse(orderedItems)
+    if (!parsed.success) {
       return { success: false, error: 'Invalid sort order payload.' }
     }
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-    if (!supabaseUrl) {
-      return { success: false, error: 'NEXT_PUBLIC_SUPABASE_URL is not configured.' }
-    }
-
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-    const supabase = serviceKey
-      ? createSupabaseClient(supabaseUrl, serviceKey)
-      : auth.supabase
-
-    const updatePromises = orderedItems.map((item) =>
-      (supabase as any).from(table).update({ sort_order: item.sort_order }).eq('id', item.id)
+    const updatePromises = parsed.data.map((item) =>
+      (auth.supabase as any).from(table).update({ sort_order: item.sort_order }).eq('id', item.id)
     )
     const results = await Promise.all(updatePromises)
     const firstFailure = results.find((res: { error?: { message: string } | null }) => res?.error)
     if (firstFailure?.error) {
-      return { success: false, error: firstFailure.error.message || 'Sort order update failed.' }
+      console.error(`Sort order update failed in ${table}:`, firstFailure.error.message)
+      return { success: false, error: 'Sort order update failed.' }
     }
 
     await revalidatePortfolio()
@@ -74,8 +63,7 @@ export async function updateItemsSortOrder(
 
     return { success: true }
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Update failed'
     console.error(`Failed to update sort order in ${table}:`, error)
-    return { success: false, error: message }
+    return { success: false, error: 'Unable to update sort order.' }
   }
 }

@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { Share2, MessageSquare, BarChart2, ExternalLink } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
+import { requireAdmin } from '@/lib/supabase/admin'
 import { PageHeader } from '@/components/admin/field'
 import JournalForm from '@/components/admin/journal-form'
 import PortfolioForm from '@/components/admin/portfolio-form'
@@ -56,6 +57,10 @@ interface Props {
 }
 
 export default async function AdminCatchAllPage({ params }: Props) {
+  const auth = await requireAdmin()
+  if (!auth.ok) {
+    redirect('/admin/login')
+  }
   const { slug = [] } = await params
   const supabase = await createClient()
 

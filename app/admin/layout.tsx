@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import AdminShell from '@/components/admin/admin-shell'
 
 export const metadata: Metadata = {
-  title: 'Admin Dashboard | Nestor Anyanwu',
+  title: 'Admin Dashboard',
   robots: {
     index: false,
     follow: false,

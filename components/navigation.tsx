@@ -106,11 +106,33 @@ export default function Navigation() {
     return () => clearTimeout(handle)
   }, [searchQuery])
 
-  // Lock body & Lenis scroll + handle Escape key when drawer is open
+  // Lock body & Lenis scroll + handle Escape key + focus trap when drawer is open
   useEffect(() => {
+    const previousFocus = isOpen ? (document.activeElement as HTMLElement | null) : null
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
+      if (!isOpen) return
+      if (e.key === "Escape") {
         setIsOpen(false)
+        return
+      }
+      if (e.key === "Tab") {
+        const drawer = document.getElementById("main-drawer")
+        if (!drawer) return
+        const focusables = Array.from(
+          drawer.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null)
+        if (focusables.length === 0) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
       }
     }
 
@@ -118,6 +140,10 @@ export default function Navigation() {
       document.body.style.overflow = "hidden"
       stopScroll()
       window.addEventListener("keydown", handleKeyDown)
+      requestAnimationFrame(() => {
+        const input = document.getElementById("drawer-search-input")
+        input?.focus()
+      })
     } else {
       document.body.style.overflow = ""
       startScroll()
@@ -127,6 +153,9 @@ export default function Navigation() {
       document.body.style.overflow = ""
       startScroll()
       window.removeEventListener("keydown", handleKeyDown)
+      if (previousFocus && typeof previousFocus.focus === "function") {
+        previousFocus.focus()
+      }
     }
   }, [isOpen, stopScroll, startScroll])
 
@@ -225,10 +254,11 @@ export default function Navigation() {
                   key={item.label}
                   href={item.href}
                   onClick={() => setIsOpen(false)}
+                  aria-current={isActive ? "page" : undefined}
                   className={`group relative px-3 py-1.5 text-xs lg:text-[13px] font-bold uppercase tracking-wider transition-colors duration-200 rounded-2xl ${
                     isActive
-                      ? "text-[#0056D2]"
-                      : "text-foreground hover:text-[#0056D2]"
+                      ? "text-[#0056D2] dark:text-[#60A5FA]"
+                      : "text-foreground hover:text-[#0056D2] dark:hover:text-[#60A5FA]"
                   }`}
                 >
                   <RollingText
@@ -292,7 +322,11 @@ export default function Navigation() {
               <div className="w-full bg-secondary/70 dark:bg-[#0F172A]/90 border-b border-border px-5 sm:px-6 md:px-8 py-4">
                 <form onSubmit={handleSearchSubmit} className="relative flex items-center gap-2">
                   <Search className="w-4 h-4 text-muted-foreground shrink-0 pointer-events-none" />
+                  <label htmlFor="drawer-search-input" className="sr-only">
+                    Search website
+                  </label>
                   <input
+                    id="drawer-search-input"
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -328,7 +362,7 @@ export default function Navigation() {
                           className="flex items-center justify-between p-2.5 rounded-2xl hover:bg-background/80 transition-colors group"
                         >
                           <div className="min-w-0 pr-3">
-                            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#0056D2] block">
+                            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#0056D2] dark:text-[#60A5FA] block">
                               {res.category}
                             </span>
                             <span className="text-sm font-semibold text-foreground line-clamp-1">
@@ -372,10 +406,11 @@ export default function Navigation() {
                         <Link
                           href={item.href}
                           onClick={() => setIsOpen(false)}
+                          aria-current={isActive ? "page" : undefined}
                           className={`group flex items-center justify-between py-3.5 font-bold uppercase text-xl lg:text-2xl tracking-wider transition-colors cursor-pointer ${
                             isActive
-                              ? "text-[#0056D2]"
-                              : "text-foreground hover:text-[#0056D2]"
+                              ? "text-[#0056D2] dark:text-[#60A5FA]"
+                              : "text-foreground hover:text-[#0056D2] dark:hover:text-[#60A5FA]"
                           }`}
                         >
                           <RollingText
@@ -414,10 +449,11 @@ export default function Navigation() {
                         <Link
                           href={item.href}
                           onClick={() => setIsOpen(false)}
+                          aria-current={isActive ? "page" : undefined}
                           className={`flex items-center justify-between py-2.5 text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                             isActive
-                              ? "text-[#0056D2]"
-                              : "text-foreground hover:text-[#0056D2]"
+                              ? "text-[#0056D2] dark:text-[#60A5FA]"
+                              : "text-foreground hover:text-[#0056D2] dark:hover:text-[#60A5FA]"
                           }`}
                         >
                           <span>{item.label}</span>

@@ -1,8 +1,8 @@
 import type { NextRequest } from 'next/server'
 
-/** Strip CR/LF and null bytes to prevent SMTP and HTTP header injection. */
+/** Strip CR/LF, null bytes, and backslashes to prevent SMTP and HTTP header injection. */
 export function stripHeaderControlChars(value: string): string {
-  return value.replace(/[\r\n\0]+/g, ' ').trim()
+  return value.replace(/[\r\n\0\\]+/g, ' ').trim()
 }
 
 /** Escape HTML special characters for safe interpolation inside HTML templates or XML. */
@@ -44,18 +44,21 @@ type RateLimitBucket = {
 const rateLimitStore = new Map<string, RateLimitBucket>()
 const MAX_BUCKET_ENTRIES = 2000
 
-/** Extract the client IP address from reverse-proxy headers for rate limiting. */
+/** Extract the client IP address, preferring platform-trusted Vercel headers. */
 export function getClientIp(req: Request | NextRequest): string {
+  const vercelIp = req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()
+  if (vercelIp) return vercelIp
+  const realIp = req.headers.get('x-real-ip')?.trim()
+  if (realIp) return realIp
   const forwarded = req.headers.get('x-forwarded-for')
   if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim()
-    if (first) return first
+    const parts = forwarded.split(',').map((p) => p.trim()).filter(Boolean)
+    if (parts.length > 0) return parts[parts.length - 1]
   }
-  const realIp = req.headers.get('x-real-ip')?.trim()
-  return realIp || 'anonymous'
+  return 'anonymous'
 }
 
-/** Fixed-window in-memory rate limiter for public POST endpoints. */
+/** Fixed-window in-memory rate limiter for public POST endpoints with hard cap eviction. */
 export function checkRateLimit(
   key: string,
   limit = 5,
@@ -67,6 +70,16 @@ export function checkRateLimit(
     for (const [entryKey, bucket] of rateLimitStore.entries()) {
       if (bucket.resetAt <= now) {
         rateLimitStore.delete(entryKey)
+      }
+    }
+    // Hard cap: evict oldest entries even if unexpired to prevent memory exhaustion
+    if (rateLimitStore.size > MAX_BUCKET_ENTRIES) {
+      const overflow = rateLimitStore.size - MAX_BUCKET_ENTRIES
+      let removed = 0
+      for (const entryKey of rateLimitStore.keys()) {
+        rateLimitStore.delete(entryKey)
+        removed += 1
+        if (removed >= overflow) break
       }
     }
   }

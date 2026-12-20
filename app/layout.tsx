@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next"
 import SiteShell from "@/components/site-shell"
 import { ThemeProvider } from "@/components/theme-provider"
 import GoogleAnalytics from "@/components/analytics/google-analytics"
+import CookieConsentBanner from "@/components/analytics/cookie-consent"
 import JsonLd from "@/components/seo/json-ld"
 import { SITE_IDENTITY, buildPersonJsonLd, getCanonicalUrl } from "@/lib/seo"
 import "./globals.css"
@@ -131,7 +132,7 @@ export default function RootLayout({
 
   return (
     <html lang="en" className="bg-background" suppressHydrationWarning>
-      <head suppressHydrationWarning>
+      <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
@@ -148,12 +149,13 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <link rel="dns-prefetch" href="https://hebbkx1anhila5yf.public.blob.vercel-storage.com" />
       </head>
-      <body className="font-sans antialiased overflow-x-clip" suppressHydrationWarning>
+      <body className="font-sans antialiased overflow-x-clip">
         <JsonLd id="schema-org-person" data={jsonLdPerson} />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <SiteShell>{children}</SiteShell>
           <Analytics />
           <GoogleAnalytics />
+          <CookieConsentBanner />
         </ThemeProvider>
       </body>
     </html>

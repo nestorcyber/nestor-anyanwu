@@ -61,7 +61,9 @@ export function prepareHtmlForEditor(raw: string): string {
   if (typeof document === 'undefined') return html
 
   const container = document.createElement('div')
-  container.innerHTML = html
+  container.innerHTML = DOMPurify.sanitize(html, {
+    ADD_ATTR: ['data-type', 'data-align', 'data-width', 'target', 'rel'],
+  })
 
   // Upgrade any standalone <img> to <figure data-type="figure-image">
   container.querySelectorAll('img').forEach((img) => {

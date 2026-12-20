@@ -1,5 +1,3 @@
-"use client"
-
 import React from "react"
 import Link from "next/link"
 import Image from "next/image"
@@ -9,7 +7,7 @@ import {
   FOLDER_THEMES,
   FolderTabSlope,
   formatCategoryLabel,
-} from "@/components/shared/project-card"
+} from "@/components/shared/folder-theme"
 import { ScrollReveal } from "@/components/motion"
 
 function getProjectHref(project: ProjectItem): string {

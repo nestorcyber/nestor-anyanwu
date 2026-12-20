@@ -12,10 +12,13 @@ interface StoredPreviewPayload extends ArticlePresentationData {
   updatedAt?: number
 }
 
+const PREVIEW_KEY_PREFIX = 'nestor_article_preview:'
+
 function PreviewContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
-  const key = searchParams.get('key') || ''
+  const rawKey = searchParams.get('key') || ''
+  const key = rawKey.startsWith(PREVIEW_KEY_PREFIX) ? rawKey : ''
 
   const [article, setArticle] = useState<StoredPreviewPayload | null>(null)
   const [loaded, setLoaded] = useState(false)

@@ -1,5 +1,6 @@
 import EditorialShareBar from '@/components/shared/editorial-share-bar'
 import { ImageReveal, ScrollReveal } from '@/components/motion'
+import { getOptimizedImageUrl } from '@/lib/cloudinary'
 
 export interface EditorialSplitHeroProps {
   title: string
@@ -57,8 +58,12 @@ export default function EditorialSplitHero({
               <div className="relative w-full aspect-[16/10] sm:aspect-[4/3] lg:aspect-auto lg:h-[74vh] lg:min-h-[520px] lg:max-h-[680px] rounded-2xl overflow-hidden border border-border/70 bg-slate-200 dark:bg-slate-900 shadow-xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={coverImage!}
+                  src={getOptimizedImageUrl(coverImage!, { width: 1200, quality: 'auto' })}
                   alt={coverAlt || title}
+                  width={1200}
+                  height={800}
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover object-center block"
                 />
               </div>

@@ -27,34 +27,52 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: getCanonicalUrl("/journal"), lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: getCanonicalUrl("/gallery"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: getCanonicalUrl("/contact"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: getCanonicalUrl("/privacy"), lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: getCanonicalUrl("/terms"), lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: getCanonicalUrl("/cookies"), lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ]
 
-  const [articles, projects, communities] = await Promise.all([
+  const [articlesResult, projectsResult, communitiesResult] = await Promise.allSettled([
     getJournalArticles(),
     getPortfolioProjects(),
     getCommunityEntries(),
   ])
 
-  const journalRoutes: MetadataRoute.Sitemap = articles.map((article) => ({
-    url: getCanonicalUrl(`/journal/${article.slug}`),
-    lastModified: safeDate(article.publishedDate),
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }))
+  const articles = articlesResult.status === "fulfilled" ? articlesResult.value : []
+  const projects = projectsResult.status === "fulfilled" ? projectsResult.value : []
+  const communities = communitiesResult.status === "fulfilled" ? communitiesResult.value : []
 
-  const portfolioRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
-    url: getCanonicalUrl(`/portfolio/${project.slug}`),
-    lastModified: safeDate(project.completionDate),
-    changeFrequency: "monthly",
-    priority: 0.8,
-  }))
+  const journalRoutes: MetadataRoute.Sitemap = articles
+    .filter((article) => article.slug?.trim())
+    .map((article) => ({
+      url: getCanonicalUrl(`/journal/${encodeURIComponent(article.slug.trim())}`),
+      lastModified: safeDate(article.lastUpdated || article.publishedDate),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    }))
 
-  const communityRoutes: MetadataRoute.Sitemap = communities.map((entry) => ({
-    url: getCanonicalUrl(`/community/${entry.slug}`),
-    lastModified: now,
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }))
+  const portfolioRoutes: MetadataRoute.Sitemap = projects
+    .filter((project) => project.slug?.trim())
+    .map((project) => ({
+      url: getCanonicalUrl(`/portfolio/${encodeURIComponent(project.slug.trim())}`),
+      lastModified: safeDate(project.completionDate),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    }))
 
-  return [...staticRoutes, ...journalRoutes, ...portfolioRoutes, ...communityRoutes]
+  const communityRoutes: MetadataRoute.Sitemap = communities
+    .filter((entry) => entry.slug?.trim())
+    .map((entry) => ({
+      url: getCanonicalUrl(`/community/${encodeURIComponent(entry.slug.trim())}`),
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    }))
+
+  const seen = new Set<string>()
+  return [...staticRoutes, ...journalRoutes, ...portfolioRoutes, ...communityRoutes].filter((item) => {
+    if (seen.has(item.url)) return false
+    seen.add(item.url)
+    return true
+  })
 }

@@ -69,7 +69,11 @@ export default function Footer() {
             </h2>
 
             {subscribed ? (
-              <div className="p-4 bg-[#0F172A] border border-[#0056D2] text-[#F1F5F9] font-bold text-xs uppercase tracking-wider rounded-2xl max-w-md">
+              <div
+                role="status"
+                aria-live="polite"
+                className="p-4 bg-[#0F172A] border border-[#0056D2] text-[#F1F5F9] font-bold text-xs uppercase tracking-wider rounded-2xl max-w-md"
+              >
                 ✓ You&apos;re subscribed! Thank you for joining.
               </div>
             ) : (
@@ -85,14 +89,18 @@ export default function Footer() {
                   aria-hidden="true"
                 />
                 <div className="flex items-center gap-2">
+                  <label htmlFor="footer-newsletter-email" className="sr-only">
+                    Email address for newsletter
+                  </label>
                   <input
+                    id="footer-newsletter-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Your email address"
                     required
                     disabled={submitting}
-                    className="flex-1 h-11 sm:h-12 bg-[#0F172A] text-[#F1F5F9] border border-[#1E293B] px-4 text-sm placeholder:text-[#CBD5E1]/60 rounded-2xl focus:outline-none focus:border-[#0056D2] transition-colors"
+                    className="flex-1 h-11 sm:h-12 bg-[#0F172A] text-[#F1F5F9] border border-[#1E293B] px-4 text-sm placeholder:text-[#CBD5E1]/60 rounded-2xl focus:outline-none focus:border-[#60A5FA] transition-colors"
                   />
                   <button
                     type="submit"
@@ -108,8 +116,17 @@ export default function Footer() {
                   </button>
                 </div>
                 {errorMsg && (
-                  <p className="text-xs text-[#CBD5E1] font-medium pt-1">{errorMsg}</p>
+                  <p role="alert" aria-live="polite" className="text-xs text-red-300 font-medium pt-1">
+                    {errorMsg}
+                  </p>
                 )}
+                <p className="text-[11px] text-[#CBD5E1]/75 leading-relaxed pt-0.5">
+                  By subscribing, you agree to our{" "}
+                  <Link href="/privacy" className="underline hover:text-[#60A5FA] transition-colors">
+                    Privacy Policy
+                  </Link>
+                  .
+                </p>
               </form>
             )}
           </div>
@@ -123,37 +140,37 @@ export default function Footer() {
               </h3>
               <ul className="space-y-2.5 font-medium text-[#F1F5F9]">
                 <li>
-                  <Link href="/portfolio" className="hover:text-[#0056D2] transition-colors">
+                  <Link href="/portfolio" className="hover:text-[#60A5FA] transition-colors">
                     Portfolio
                   </Link>
                 </li>
                 <li>
-                  <Link href="/certifications" className="hover:text-[#0056D2] transition-colors">
+                  <Link href="/certifications" className="hover:text-[#60A5FA] transition-colors">
                     Certifications
                   </Link>
                 </li>
                 <li>
-                  <Link href="/memberships" className="hover:text-[#0056D2] transition-colors">
+                  <Link href="/memberships" className="hover:text-[#60A5FA] transition-colors">
                     Memberships
                   </Link>
                 </li>
                 <li>
-                  <Link href="/journal" className="hover:text-[#0056D2] transition-colors">
+                  <Link href="/journal" className="hover:text-[#60A5FA] transition-colors">
                     Journal
                   </Link>
                 </li>
                 <li>
-                  <Link href="/community" className="hover:text-[#0056D2] transition-colors">
+                  <Link href="/community" className="hover:text-[#60A5FA] transition-colors">
                     Community
                   </Link>
                 </li>
                 <li>
-                  <Link href="/about" className="hover:text-[#0056D2] transition-colors">
+                  <Link href="/about" className="hover:text-[#60A5FA] transition-colors">
                     About
                   </Link>
                 </li>
                 <li>
-                  <Link href="/gallery" className="hover:text-[#0056D2] transition-colors">
+                  <Link href="/gallery" className="hover:text-[#60A5FA] transition-colors">
                     Gallery
                   </Link>
                 </li>
@@ -169,9 +186,9 @@ export default function Footer() {
                 <li>
                   <Link
                     href="/contact"
-                    className="group inline-flex items-center gap-2.5 hover:text-[#0056D2] transition-colors"
+                    className="group inline-flex items-center gap-2.5 hover:text-[#60A5FA] transition-colors"
                   >
-                    <Mail className="w-4 h-4 text-[#CBD5E1] group-hover:text-[#0056D2] transition-colors shrink-0" />
+                    <Mail className="w-4 h-4 text-[#CBD5E1] group-hover:text-[#60A5FA] transition-colors shrink-0" />
                     <span>Contact Me</span>
                   </Link>
                 </li>
@@ -180,10 +197,10 @@ export default function Footer() {
                     href="https://linkedin.com/in/nestoranyanwu"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2.5 hover:text-[#0056D2] transition-colors"
+                    className="group inline-flex items-center gap-2.5 hover:text-[#60A5FA] transition-colors"
                   >
                     <svg
-                      className="w-4 h-4 fill-current text-[#CBD5E1] group-hover:text-[#0056D2] transition-colors shrink-0"
+                      className="w-4 h-4 fill-current text-[#CBD5E1] group-hover:text-[#60A5FA] transition-colors shrink-0"
                       viewBox="0 0 24 24"
                       aria-hidden="true"
                     >
@@ -197,10 +214,10 @@ export default function Footer() {
                     href="https://github.com/nestorcyber"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2.5 hover:text-[#0056D2] transition-colors"
+                    className="group inline-flex items-center gap-2.5 hover:text-[#60A5FA] transition-colors"
                   >
                     <svg
-                      className="w-4 h-4 fill-current text-[#CBD5E1] group-hover:text-[#0056D2] transition-colors shrink-0"
+                      className="w-4 h-4 fill-current text-[#CBD5E1] group-hover:text-[#60A5FA] transition-colors shrink-0"
                       viewBox="0 0 24 24"
                       aria-hidden="true"
                     >
@@ -214,10 +231,10 @@ export default function Footer() {
                     href="https://twitter.com/nestorcyber"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2.5 hover:text-[#0056D2] transition-colors"
+                    className="group inline-flex items-center gap-2.5 hover:text-[#60A5FA] transition-colors"
                   >
                     <svg
-                      className="w-4 h-4 fill-current text-[#CBD5E1] group-hover:text-[#0056D2] transition-colors shrink-0"
+                      className="w-4 h-4 fill-current text-[#CBD5E1] group-hover:text-[#60A5FA] transition-colors shrink-0"
                       viewBox="0 0 24 24"
                       aria-hidden="true"
                     >
@@ -231,10 +248,10 @@ export default function Footer() {
                     href="https://behance.net/nestorcyber"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2.5 hover:text-[#0056D2] transition-colors"
+                    className="group inline-flex items-center gap-2.5 hover:text-[#60A5FA] transition-colors"
                   >
                     <svg
-                      className="w-4 h-4 fill-current text-[#CBD5E1] group-hover:text-[#0056D2] transition-colors shrink-0"
+                      className="w-4 h-4 fill-current text-[#CBD5E1] group-hover:text-[#60A5FA] transition-colors shrink-0"
                       viewBox="0 0 24 24"
                       aria-hidden="true"
                     >
@@ -248,10 +265,10 @@ export default function Footer() {
                     href="https://wa.me/message/GJIXLHQQPYDIE1"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2.5 hover:text-[#0056D2] transition-colors"
+                    className="group inline-flex items-center gap-2.5 hover:text-[#60A5FA] transition-colors"
                   >
                     <svg
-                      className="w-4 h-4 fill-current text-[#CBD5E1] group-hover:text-[#0056D2] transition-colors shrink-0"
+                      className="w-4 h-4 fill-current text-[#CBD5E1] group-hover:text-[#60A5FA] transition-colors shrink-0"
                       viewBox="0 0 24 24"
                       aria-hidden="true"
                     >
@@ -265,11 +282,22 @@ export default function Footer() {
           </div>
         </StaggerGroup>
 
-        {/* Bottom Bar: Balanced & Snug Copyright, Equal Spacing Above & Below */}
-        <div className="pt-5 sm:pt-6 border-t border-[#1E293B] flex items-center justify-center text-center">
+        {/* Bottom Bar: Balanced & Snug Copyright + Legal Links */}
+        <div className="pt-5 sm:pt-6 border-t border-[#1E293B] flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <p className="text-xs sm:text-sm font-medium text-slate-300 tracking-wide select-none">
-            © {new Date().getFullYear()} Nestor Anyanwu. All rights reserved.
+            © <span suppressHydrationWarning>{new Date().getFullYear()}</span> Nestor Anyanwu. All rights reserved.
           </p>
+          <div className="flex items-center gap-5 text-xs text-slate-300 font-medium">
+            <Link href="/privacy" className="hover:text-[#60A5FA] transition-colors">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-[#60A5FA] transition-colors">
+              Terms
+            </Link>
+            <Link href="/cookies" className="hover:text-[#60A5FA] transition-colors">
+              Cookies
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

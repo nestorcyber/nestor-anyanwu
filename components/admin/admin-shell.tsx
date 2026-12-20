@@ -281,7 +281,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search posts, projects & content..."
+              aria-label="Search journal posts"
+              placeholder="Search journal posts..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full h-9 pl-9 pr-4 bg-secondary/60 text-xs text-foreground placeholder:text-muted-foreground rounded-2xl border border-border/80 focus:outline-none focus:border-[#0056D2] focus:ring-1 focus:ring-[#0056D2] transition-all"

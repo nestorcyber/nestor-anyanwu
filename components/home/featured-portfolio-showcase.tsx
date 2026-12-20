@@ -1,5 +1,3 @@
-"use client"
-
 import React from "react"
 import Link from "next/link"
 import Image from "next/image"
@@ -107,6 +105,7 @@ export default function FeaturedPortfolioShowcase({
                     src="https://res.cloudinary.com/z3wgqisj/image/upload/v1785966488/nestor/about/about_fm7rwu.jpg"
                     alt="Nestor Anyanwu"
                     fill
+                    sizes="48px"
                     className="object-cover"
                   />
                 </div>
@@ -115,6 +114,7 @@ export default function FeaturedPortfolioShowcase({
                     src="https://res.cloudinary.com/z3wgqisj/image/upload/v1787837096/nestor/gallery/devfest24-friends.jpg"
                     alt="Tech Community"
                     fill
+                    sizes="48px"
                     className="object-cover"
                   />
                 </div>
@@ -123,6 +123,7 @@ export default function FeaturedPortfolioShowcase({
                     src="https://res.cloudinary.com/z3wgqisj/image/upload/v1787837087/nestor/gallery/bwai-team.jpg"
                     alt="Engineering Team"
                     fill
+                    sizes="48px"
                     className="object-cover"
                   />
                 </div>

@@ -61,7 +61,7 @@ export default function OverlayScrollbar() {
       const maxScroll = Math.max(0, scrollHeight - clientHeight)
 
       const scrollable = maxScroll > 4
-      setIsScrollable(scrollable)
+      setIsScrollable((prev) => (prev === scrollable ? prev : scrollable))
 
       if (!scrollable || !trackRef.current || !thumbRef.current) return
 

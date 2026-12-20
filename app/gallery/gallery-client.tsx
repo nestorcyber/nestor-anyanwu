@@ -3,7 +3,9 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import Footer from "@/components/footer"
 import PortfolioCTA from "@/components/portfolio/portfolio-cta"
+import Lightbox from "@/components/shared/lightbox"
 import type { GalleryItem } from "@/lib/content"
+import { getOptimizedImageUrl } from "@/lib/cloudinary"
 import Link from "next/link"
 import {
   X,
@@ -199,10 +201,18 @@ export default function GalleryPageClient({
                     {/* Edge-to-edge full-bleed photo */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={item.imageUrl}
+                      src={getOptimizedImageUrl(item.imageUrl, { width: 700, quality: "auto" })}
                       alt={item.altText || item.title || "Gallery moment"}
+                      width={700}
+                      height={560}
                       loading="lazy"
                       decoding="async"
+                      onError={(e) => {
+                        const img = e.currentTarget
+                        if (!img.src.endsWith("/placeholder.svg")) {
+                          img.src = "/placeholder.svg"
+                        }
+                      }}
                       className="w-full h-full object-cover block group-hover:scale-[1.03] transition-transform duration-500 ease-out"
                     />
 
@@ -251,17 +261,22 @@ export default function GalleryPageClient({
       </main>
 
       {/* Lightbox / High-Res Fullscreen Modal */}
-      {lightboxIndex !== null && currentItem && (
-        <div
-          ref={lightboxRef}
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col justify-between p-3 sm:p-6 select-none animate-in fade-in duration-200"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Image Lightbox"
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-        >
+      <Lightbox
+        open={lightboxIndex !== null && Boolean(currentItem)}
+        onClose={closeLightbox}
+        onPrev={navigatePrev}
+        onNext={navigateNext}
+        ariaLabel="Image Lightbox"
+        className="flex-col justify-between p-3 sm:p-6 select-none animate-in fade-in duration-200"
+      >
+        {currentItem && lightboxIndex !== null && (
+          <div
+            ref={lightboxRef}
+            className="w-full h-full flex flex-col justify-between"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
           {/* Top Controls Bar */}
           <div className="flex items-center justify-between text-white z-50 w-full max-w-7xl mx-auto pb-2">
             <div className="flex items-center gap-3">
@@ -381,8 +396,9 @@ export default function GalleryPageClient({
               </div>
             </div>
           </div>
-        </div>
-      )}
+          </div>
+        )}
+      </Lightbox>
 
       {/* Gallery Tailored CTA */}
       <PortfolioCTA

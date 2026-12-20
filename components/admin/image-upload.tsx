@@ -69,6 +69,9 @@ export default function ImageUpload({
       formData.append('timestamp', String(sig.timestamp))
       formData.append('signature', sig.signature)
       formData.append('folder', sig.folder)
+      if (sig.allowedFormats) {
+        formData.append('allowed_formats', sig.allowedFormats)
+      }
 
       // Step 3: Direct XHR Upload to Cloudinary with real progress tracking
       await new Promise<void>((resolve, reject) => {
@@ -286,7 +289,29 @@ export default function ImageUpload({
         <input
           type="text"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            const next = e.target.value
+            onChange(next)
+            const trimmed = next.trim()
+            if (!trimmed || trimmed.startsWith('/')) {
+              setError('')
+              return
+            }
+            try {
+              const parsed = new URL(trimmed)
+              const allowedHosts = new Set([
+                'res.cloudinary.com',
+                'hebbkx1anhila5yf.public.blob.vercel-storage.com',
+              ])
+              if (parsed.protocol !== 'https:' || !allowedHosts.has(parsed.hostname)) {
+                setError('URL must be a local path (/) or an HTTPS image from Cloudinary or Vercel Blob.')
+              } else {
+                setError('')
+              }
+            } catch {
+              setError('Please enter a valid image URL.')
+            }
+          }}
           placeholder="https://res.cloudinary.com/..."
           className="w-full rounded-2xl border border-border/50 bg-background px-2.5 py-1 text-xs font-mono text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         />

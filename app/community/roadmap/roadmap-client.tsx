@@ -21,6 +21,7 @@ import {
 import type { CommunityEntry } from "@/lib/content"
 import Footer from "@/components/footer"
 import CommunityCTA from "@/components/community/community-cta"
+import Lightbox from "@/components/shared/lightbox"
 
 interface RoadmapClientProps {
   entries: CommunityEntry[]
@@ -401,21 +402,20 @@ export default function RoadmapClient({ entries }: RoadmapClientProps) {
       </main>
 
       {/* Image Lightbox Modal */}
-      {selectedImage && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+      <Lightbox
+        open={Boolean(selectedImage)}
+        onClose={() => setSelectedImage(null)}
+        ariaLabel="Initiative photograph lightbox"
+      >
+        <button
           onClick={() => setSelectedImage(null)}
+          className="absolute top-5 right-5 z-50 w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+          aria-label="Close Lightbox"
         >
-          <button
-            onClick={() => setSelectedImage(null)}
-            className="absolute top-5 right-5 z-50 w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Close Lightbox"
-          >
-            <X className="w-6 h-6" />
-          </button>
+          <X className="w-6 h-6" />
+        </button>
 
+        {selectedImage && (
           <div
             onClick={(e) => e.stopPropagation()}
             className="relative max-w-4xl w-full max-h-[85vh] h-[60vh] sm:h-[75vh] bg-[#0F172A] rounded-2xl overflow-hidden border border-[#1E293B] shadow-2xl"
@@ -429,8 +429,8 @@ export default function RoadmapClient({ entries }: RoadmapClientProps) {
               sizes="1000px"
             />
           </div>
-        </div>
-      )}
+        )}
+      </Lightbox>
 
       {/* ─── Bottom CTA ─── */}
       <CommunityCTA

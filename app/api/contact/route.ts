@@ -205,7 +205,7 @@ export async function POST(req: NextRequest) {
     // 8. Dispatch Email via Brevo SMTP
     const transporter = getEmailTransporter()
     const info = await transporter.sendMail({
-      from: `"${firstName} ${lastName} via Nestor Anyanwu" <${smtpFrom}>`,
+      from: `"Nestor Anyanwu Website" <${smtpFrom}>`,
       to: contactReceiver,
       replyTo: email,
       subject: `[Contact Form] ${subject} - ${firstName} ${lastName}`,

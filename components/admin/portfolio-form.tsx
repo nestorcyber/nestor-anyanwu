@@ -3,14 +3,13 @@
 import { FormEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { slugify } from '@/lib/utils/slug'
+import { slugify, sanitizeSlugInput } from '@/lib/utils/slug'
 import ImageUpload from '@/components/admin/image-upload'
 import MarkdownEditor from '@/components/admin/markdown-editor'
 import { logAdminActivity } from '@/lib/admin-activity'
 import { revalidatePortfolio } from '@/app/actions/revalidate'
 import {
   Checkbox,
-  DangerButton,
   Field,
   PrimaryButton,
   TextInput,
@@ -116,10 +115,15 @@ export default function PortfolioForm({ initial }: Props) {
     setSaving(true)
     try {
       const supabase = createClient()
+      let delRes
       if (initial.id) {
-        await supabase.from('portfolio_projects').delete().eq('id', initial.id)
+        delRes = await supabase.from('portfolio_projects').delete().eq('id', initial.id)
       } else if (initial.slug) {
-        await supabase.from('portfolio_projects').delete().eq('slug', initial.slug)
+        delRes = await supabase.from('portfolio_projects').delete().eq('slug', initial.slug)
+      }
+      if (delRes?.error) {
+        setError(delRes.error.message || 'Failed to delete project.')
+        return
       }
       await revalidatePortfolio(initial.slug)
       await logAdminActivity('Deleted Project', 'portfolio_projects', initial.id || initial.slug, `Title: ${title}`)
@@ -141,7 +145,8 @@ export default function PortfolioForm({ initial }: Props) {
             <button
               type="button"
               onClick={onDelete}
-              className="px-3 py-1.5 text-xs font-semibold rounded-2xl border border-red-500/30 bg-red-500/10 text-red-500 hover:bg-red-500/20 transition-colors cursor-pointer shadow-2xs"
+              disabled={saving}
+              className="px-3 py-1.5 text-xs font-semibold rounded-2xl border border-red-500/30 bg-red-500/10 text-red-500 hover:bg-red-500/20 disabled:opacity-50 transition-colors cursor-pointer shadow-2xs"
             >
               Delete
             </button>
@@ -162,7 +167,12 @@ export default function PortfolioForm({ initial }: Props) {
         />
       </Field>
       <Field label="Slug">
-        <TextInput required value={slug} onChange={(e) => setSlug(slugify(e.target.value))} />
+        <TextInput
+          required
+          value={slug}
+          onChange={(e) => setSlug(sanitizeSlugInput(e.target.value))}
+          onBlur={() => setSlug((prev) => slugify(prev) || slugify(title))}
+        />
       </Field>
       <Field label="Short description">
         <TextTextarea value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} />
@@ -237,16 +247,6 @@ export default function PortfolioForm({ initial }: Props) {
         <Checkbox label="Draft" checked={draft} onChange={setDraft} />
       </div>
       {error ? <p className="text-sm text-red-400">{error}</p> : null}
-      <div className="flex gap-3">
-        <PrimaryButton type="submit" disabled={saving}>
-          {saving ? 'Saving…' : 'Save'}
-        </PrimaryButton>
-        {initial ? (
-          <DangerButton type="button" onClick={onDelete}>
-            Delete
-          </DangerButton>
-        ) : null}
-      </div>
     </form>
   )
 }

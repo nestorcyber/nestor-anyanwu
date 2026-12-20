@@ -1,0 +1,94 @@
+import { describe, it, expect } from 'vitest'
+import { sanitizeArticleHtml } from '../lib/content/sanitize'
+import { extractPublicId, getOptimizedImageUrl } from '../lib/cloudinary'
+import { checkRateLimit, escapeHtml, escapeXml, safeJsonLd } from '../lib/security'
+import { getCanonicalUrl } from '../lib/seo'
+import { slugify } from '../lib/utils/slug'
+
+describe('sanitizeArticleHtml', () => {
+  it('strips script tags and inline event handlers', () => {
+    const dirty = '<p onclick="alert(1)">Hello<script>alert(2)</script></p>'
+    const clean = sanitizeArticleHtml(dirty)
+    expect(clean).not.toContain('<script')
+    expect(clean).not.toContain('onclick')
+    expect(clean).toContain('<p>Hello</p>')
+  })
+
+  it('blocks javascript: URIs including entity-encoded variants', () => {
+    const dirty = '<a href="&#106;avascript:alert(1)">click</a>'
+    const clean = sanitizeArticleHtml(dirty)
+    expect(clean.toLowerCase()).not.toContain('javascript:')
+  })
+
+  it('strips nested form tags and dangerous elements', () => {
+    const dirty = '<form><form><iframe src="https://evil.test"></iframe></form></form><p>Safe</p>'
+    const clean = sanitizeArticleHtml(dirty)
+    expect(clean).not.toContain('<form')
+    expect(clean).not.toContain('<iframe')
+    expect(clean).toContain('<p>Safe</p>')
+  })
+
+  it('forces rel="noopener noreferrer" on target="_blank" links', () => {
+    const dirty = '<a href="https://example.com" target="_blank">External</a>'
+    const clean = sanitizeArticleHtml(dirty)
+    expect(clean).toContain('rel="noopener noreferrer"')
+  })
+
+  it('drops dangerous CSS style declarations while allowing safe alignment', () => {
+    const dirty = '<p style="text-align: center; background-image: url(javascript:alert(1))">Hi</p>'
+    const clean = sanitizeArticleHtml(dirty)
+    expect(clean).toContain('text-align:center')
+    expect(clean).not.toContain('background-image')
+    expect(clean).not.toContain('javascript')
+  })
+})
+
+describe('Cloudinary helpers', () => {
+  it('extracts public ID from standard versioned URL', () => {
+    const url = 'https://res.cloudinary.com/demo/image/upload/v1234567890/nestor/journal/cover.jpg'
+    expect(extractPublicId(url)).toBe('nestor/journal/cover')
+  })
+
+  it('extracts public ID when transformation segments are present', () => {
+    const url = 'https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_1200,c_limit/v1234567890/nestor/journal/cover.webp?v=1'
+    expect(extractPublicId(url)).toBe('nestor/journal/cover')
+  })
+
+  it('returns SVG URLs with query strings untouched', () => {
+    const url = 'https://res.cloudinary.com/demo/image/upload/v1/nestor/logo.svg?v=2'
+    expect(getOptimizedImageUrl(url, { width: 400 })).toBe(url)
+  })
+})
+
+describe('Security helpers', () => {
+  it('escapes HTML and XML entities', () => {
+    expect(escapeHtml('<img src=x onerror="1">')).toBe('&lt;img src=x onerror=&quot;1&quot;&gt;')
+    expect(escapeXml("a & 'b'")).toBe('a &amp; &#039;b&#039;')
+  })
+
+  it('escapes closing script markers in JSON-LD', () => {
+    const out = safeJsonLd({ title: '</script><script>alert(1)</script>' })
+    expect(out).not.toContain('</script>')
+    expect(out).toContain('\\u003c/script\\u003e')
+  })
+
+  it('enforces rate limit threshold', () => {
+    const key = `test-limit-${Date.now()}`
+    expect(checkRateLimit(key, 2, 60_000).allowed).toBe(true)
+    expect(checkRateLimit(key, 2, 60_000).allowed).toBe(true)
+    expect(checkRateLimit(key, 2, 60_000).allowed).toBe(false)
+  })
+})
+
+describe('SEO & slug helpers', () => {
+  it('normalizes canonical URLs cleanly', () => {
+    expect(getCanonicalUrl('/')).toBe('https://www.nestor.name.ng/')
+    expect(getCanonicalUrl('/about/')).toBe('https://www.nestor.name.ng/about')
+    expect(getCanonicalUrl('journal/test-post')).toBe('https://www.nestor.name.ng/journal/test-post')
+  })
+
+  it('slugifies titles consistently', () => {
+    expect(slugify('Hello, World! 2026')).toBe('hello-world-2026')
+    expect(slugify('  Multiple---Spaces  ')).toBe('multiple-spaces')
+  })
+})

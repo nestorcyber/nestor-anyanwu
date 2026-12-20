@@ -4,6 +4,18 @@ import { requireAdmin } from '@/lib/supabase/admin'
 
 const VALID_FOLDER_REGEX = /^[a-zA-Z0-9_-]{1,50}(\/[a-zA-Z0-9_-]{1,50})*$/
 const VALID_PUBLIC_ID_REGEX = /^nestor\/[a-zA-Z0-9_-]+(\/[a-zA-Z0-9_-]+)*$/
+const ALLOWED_FORMATS = 'jpg,jpeg,png,webp,avif'
+
+function isSameOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin')
+  if (!origin) return true
+  try {
+    const requestOrigin = new URL(request.url).origin
+    return origin === requestOrigin
+  } catch {
+    return false
+  }
+}
 
 function getCloudinaryCredentials() {
   const cloudName =
@@ -15,6 +27,10 @@ function getCloudinaryCredentials() {
 
 export async function POST(request: Request) {
   try {
+    if (!isSameOrigin(request)) {
+      return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 })
+    }
+
     const auth = await requireAdmin()
     if (!auth.ok) {
       return NextResponse.json({ error: 'Unauthorized: Admin authentication required' }, { status: 401 })
@@ -23,12 +39,8 @@ export async function POST(request: Request) {
     const { cloudName, apiKey, apiSecret } = getCloudinaryCredentials()
 
     if (!cloudName || !apiKey || !apiSecret) {
-      const missing: string[] = []
-      if (!cloudName) missing.push('CLOUDINARY_CLOUD_NAME')
-      if (!apiKey) missing.push('CLOUDINARY_API_KEY')
-      if (!apiSecret) missing.push('CLOUDINARY_API_SECRET')
       return NextResponse.json(
-        { error: `Cloudinary is not configured. Missing variables: ${missing.join(', ')}` },
+        { error: 'Media upload service is not configured' },
         { status: 500 }
       )
     }
@@ -42,7 +54,8 @@ export async function POST(request: Request) {
     const folder = `nestor/${rawFolder || 'uploads'}`
     const timestamp = Math.round(Date.now() / 1000)
 
-    const stringToSign = `folder=${folder}&timestamp=${timestamp}${apiSecret}`
+    // Parameters must be signed in alphabetical order for Cloudinary signature verification
+    const stringToSign = `allowed_formats=${ALLOWED_FORMATS}&folder=${folder}&timestamp=${timestamp}${apiSecret}`
     const signature = crypto.createHash('sha1').update(stringToSign).digest('hex')
 
     return NextResponse.json({
@@ -51,6 +64,7 @@ export async function POST(request: Request) {
       timestamp,
       signature,
       folder,
+      allowedFormats: ALLOWED_FORMATS,
     })
   } catch (err) {
     return NextResponse.json(
@@ -62,6 +76,10 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
+    if (!isSameOrigin(request)) {
+      return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 })
+    }
+
     const auth = await requireAdmin()
     if (!auth.ok) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -98,12 +116,12 @@ export async function DELETE(request: Request) {
     const data = await res.json().catch(() => null)
     if (!res.ok || (data?.result !== 'ok' && data?.result !== 'not found')) {
       return NextResponse.json(
-        { error: 'Cloudinary asset deletion failed', result: data },
+        { error: 'Cloudinary asset deletion failed' },
         { status: 502 }
       )
     }
 
-    return NextResponse.json({ success: true, result: data })
+    return NextResponse.json({ success: true, status: data?.result ?? 'ok' })
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Failed to delete asset' },

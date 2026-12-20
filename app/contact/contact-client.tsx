@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, FormEvent } from "react"
+import Link from "next/link"
 import Footer from "@/components/footer"
 import TrustedBrands from "@/components/home/trusted-brands"
 import {
@@ -17,51 +18,13 @@ import type { BrandPartner } from "@/lib/content"
 import { trackContact } from "@/lib/analytics"
 import { ScrollReveal, StaggerGroup } from "@/components/motion"
 
-const defaultBrandLogos: BrandPartner[] = [
-  {
-    id: "gdg",
-    name: "GDG Owerri",
-    logoUrl: "https://res.cloudinary.com/z3wgqisj/image/upload/f_auto,q_auto,w_400,c_limit/nestor/brands/mk1vyobppwlmmvyw894f.png",
-    websiteUrl: "https://gdg.community.dev/gdg-owerri/",
-    sortOrder: 1,
-  },
-  {
-    id: "futo",
-    name: "Federal University of Technology Owerri",
-    logoUrl: "https://res.cloudinary.com/z3wgqisj/image/upload/f_auto,q_auto,w_400,c_limit/nestor/brands/mk1vyobppwlmmvyw894f.png",
-    websiteUrl: "https://futo.edu.ng",
-    sortOrder: 2,
-  },
-  {
-    id: "nacos",
-    name: "NACOS FUTO Chapter",
-    logoUrl: "https://res.cloudinary.com/z3wgqisj/image/upload/f_auto,q_auto,w_400,c_limit/nestor/brands/mk1vyobppwlmmvyw894f.png",
-    websiteUrl: "https://nacosfuto.org",
-    sortOrder: 3,
-  },
-  {
-    id: "ieee",
-    name: "IEEE FUTO SB",
-    logoUrl: "https://res.cloudinary.com/z3wgqisj/image/upload/f_auto,q_auto,w_400,c_limit/nestor/brands/mk1vyobppwlmmvyw894f.png",
-    websiteUrl: "https://ieee.org",
-    sortOrder: 4,
-  },
-  {
-    id: "ieee-pes",
-    name: "IEEE Power Electronics Society",
-    logoUrl: "https://res.cloudinary.com/z3wgqisj/image/upload/f_auto,q_auto,w_400,c_limit/nestor/brands/mk1vyobppwlmmvyw894f.png",
-    websiteUrl: "https://pels.ieee.org",
-    sortOrder: 5,
-  },
-]
-
 export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }) {
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
     email: "",
     organization: "",
-    serviceInterest: "Software & Web App Development",
+    serviceInterest: "Software Development & Web Apps",
     phone: "",
     country: "",
     subject: "",
@@ -72,7 +35,7 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle")
   const [errorMessage, setErrorMessage] = useState<string>("")
 
-  const displayBrands = brands && brands.length > 0 ? brands : defaultBrandLogos
+  const displayBrands = brands
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -110,7 +73,7 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
         lastName: "",
         email: "",
         organization: "",
-        serviceInterest: "Software & Web App Development",
+        serviceInterest: "Software Development & Web Apps",
         phone: "",
         country: "",
         subject: "",
@@ -162,14 +125,22 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
                   </div>
 
                   {submitStatus === "success" && (
-                    <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center gap-3 text-sm font-medium">
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center gap-3 text-sm font-medium"
+                    >
                       <CheckCircle2 className="w-5 h-5 shrink-0" />
                       <span>Your message has been sent successfully. I&apos;ll reply to you as soon as possible.</span>
                     </div>
                   )}
 
                   {submitStatus === "error" && (
-                    <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-sm font-medium">
+                    <div
+                      role="alert"
+                      aria-live="polite"
+                      className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-sm font-medium"
+                    >
                       {errorMessage || "Something went wrong while sending your message. Please try again."}
                     </div>
                   )}
@@ -200,10 +171,11 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
                     {/* Name Fields (2 cols) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-xs font-bold text-foreground block">
+                        <label htmlFor="contact-first-name" className="text-xs font-bold text-foreground block">
                           First Name <span className="text-red-500">*</span>
                         </label>
                         <input
+                          id="contact-first-name"
                           type="text"
                           name="firstName"
                           required
@@ -215,10 +187,11 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-xs font-bold text-foreground block">
+                        <label htmlFor="contact-last-name" className="text-xs font-bold text-foreground block">
                           Last Name <span className="text-red-500">*</span>
                         </label>
                         <input
+                          id="contact-last-name"
                           type="text"
                           name="lastName"
                           required
@@ -233,10 +206,11 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
                     {/* Email & Organization (2 cols) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-xs font-bold text-foreground block">
+                        <label htmlFor="contact-email" className="text-xs font-bold text-foreground block">
                           Email Address <span className="text-red-500">*</span>
                         </label>
                         <input
+                          id="contact-email"
                           type="email"
                           name="email"
                           required
@@ -248,10 +222,11 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-xs font-bold text-foreground block">
+                        <label htmlFor="contact-organization" className="text-xs font-bold text-foreground block">
                           Project / Brand / Community (Optional)
                         </label>
                         <input
+                          id="contact-organization"
                           type="text"
                           name="organization"
                           value={formData.organization}
@@ -265,10 +240,11 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
                     {/* Phone & Country (2 cols) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-xs font-bold text-foreground block">
+                        <label htmlFor="contact-phone" className="text-xs font-bold text-foreground block">
                           Phone Number
                         </label>
                         <input
+                          id="contact-phone"
                           type="tel"
                           name="phone"
                           value={formData.phone}
@@ -279,10 +255,11 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-xs font-bold text-foreground block">
+                        <label htmlFor="contact-country" className="text-xs font-bold text-foreground block">
                           Location / Country
                         </label>
                         <input
+                          id="contact-country"
                           type="text"
                           name="country"
                           value={formData.country}
@@ -295,10 +272,11 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
 
                     {/* Inquiry Type Dropdown */}
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-foreground block">
+                      <label htmlFor="contact-service-interest" className="text-xs font-bold text-foreground block">
                         What would you like to discuss? <span className="text-red-500">*</span>
                       </label>
                       <select
+                        id="contact-service-interest"
                         name="serviceInterest"
                         required
                         value={formData.serviceInterest}
@@ -319,10 +297,11 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
 
                     {/* Subject Line */}
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-foreground block">
+                      <label htmlFor="contact-subject" className="text-xs font-bold text-foreground block">
                         Subject <span className="text-red-500">*</span>
                       </label>
                       <input
+                        id="contact-subject"
                         type="text"
                         name="subject"
                         required
@@ -335,10 +314,11 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
 
                     {/* Message Field */}
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-foreground block">
+                      <label htmlFor="contact-message" className="text-xs font-bold text-foreground block">
                         Details &amp; Message <span className="text-red-500">*</span>
                       </label>
                       <textarea
+                        id="contact-message"
                         name="message"
                         required
                         rows={5}
@@ -368,8 +348,15 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
                     </div>
 
                     {/* Bottom Privacy & Help Note */}
-                    <p className="text-[11px] text-muted-foreground text-center pt-2">
-                      Your information is private and will only be used to reply directly to you.
+                    <p className="text-[11px] text-muted-foreground text-center pt-2 leading-relaxed">
+                      Messages are relayed via Brevo SMTP solely to reply to your inquiry. See our{" "}
+                      <Link
+                        href="/privacy"
+                        className="text-[#0056D2] dark:text-[#60A5FA] font-semibold underline underline-offset-2"
+                      >
+                        Privacy Policy
+                      </Link>{" "}
+                      for NDPA retention and data-rights details.
                     </p>
 
                   </form>
@@ -384,7 +371,7 @@ export default function ContactPage({ brands = [] }: { brands?: BrandPartner[] }
 
           {/* ─── Trusted Brand Partners Infinite Marquee Carousel ─── */}
           <div className="mt-16 md:mt-20">
-            <TrustedBrands brands={displayBrands} />
+            {displayBrands.length > 0 && <TrustedBrands brands={displayBrands} />}
           </div>
 
           {/* ─── 6-Pillar Skill & Execution Grid Section ─── */}

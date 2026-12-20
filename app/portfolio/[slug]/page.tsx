@@ -19,6 +19,7 @@ interface Props {
 }
 
 export const revalidate = 3600
+export const dynamicParams = true
 
 export async function generateStaticParams() {
   const projects = await getPortfolioProjects()

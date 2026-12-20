@@ -168,10 +168,15 @@ export default function JournalForm({ initial }: Props) {
     setSaving(true)
     try {
       const supabase = createClient()
+      let delRes
       if (initial.id) {
-        await supabase.from('journal_articles').delete().eq('id', initial.id)
+        delRes = await supabase.from('journal_articles').delete().eq('id', initial.id)
       } else if (initial.slug) {
-        await supabase.from('journal_articles').delete().eq('slug', initial.slug)
+        delRes = await supabase.from('journal_articles').delete().eq('slug', initial.slug)
+      }
+      if (delRes?.error) {
+        setError(delRes.error.message || 'Failed to delete article.')
+        return
       }
       await revalidateJournal(initial.slug)
       await logAdminActivity('Deleted Post', 'journal_articles', initial.id || initial.slug, `Title: ${title}`)
@@ -185,9 +190,53 @@ export default function JournalForm({ initial }: Props) {
   }
 
   async function onDuplicate() {
-    setTitle(`${title} (Copy)`)
-    setSlug(`${slug}-copy`)
-    setDraft(true)
+    setSaving(true)
+    setError('')
+    try {
+      const supabase = createClient()
+      const baseSlug = slugify(slug) || slugify(title) || 'article'
+      const copySlug = `${baseSlug}-copy-${Date.now().toString(36)}`
+      const copyTitle = `${title} (Copy)`
+      const payload = {
+        title: copyTitle,
+        slug: copySlug,
+        excerpt: excerpt || (content ? content.slice(0, 160) + '…' : ''),
+        cover_image: coverImage || null,
+        category,
+        tags: tags
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean),
+        featured: false,
+        pinned: false,
+        draft: true,
+        published_date: publishedDate || new Date().toISOString().split('T')[0],
+        author,
+        seo_title: seoTitle ? `${seoTitle} (Copy)` : copyTitle,
+        seo_description: seoDescription || excerpt,
+        content,
+      }
+
+      const { data: inserted, error: insertError } = await supabase
+        .from('journal_articles')
+        .insert(payload)
+        .select('id, slug')
+        .single()
+
+      if (insertError) {
+        setError(insertError.message || 'Failed to duplicate article.')
+        return
+      }
+
+      await revalidateJournal(copySlug)
+      await logAdminActivity('Duplicated Post', 'journal_articles', inserted?.id || copySlug, `Copied from: ${initial?.slug || slug}`)
+      router.push(inserted?.id ? `/admin/journal/${inserted.id}` : '/admin/journal')
+      router.refresh()
+    } catch (err: any) {
+      setError(err?.message || 'Failed to duplicate article.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (

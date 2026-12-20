@@ -52,7 +52,8 @@ export function getOptimizedImageUrl(
   if (!url) return ''
 
   // If not a Cloudinary upload URL or if it's an SVG, return as is
-  if (!url.includes('res.cloudinary.com') || url.endsWith('.svg')) {
+  const pathWithoutQuery = url.split(/[?#]/)[0].toLowerCase()
+  if (!url.includes('res.cloudinary.com') || pathWithoutQuery.endsWith('.svg')) {
     return url
   }
 
@@ -125,15 +126,26 @@ export function extractPublicId(url: string | null | undefined): string | null {
   if (!url || !url.includes('res.cloudinary.com')) return null
 
   try {
-    const splitUrl = url.split('/upload/')
+    const cleanUrl = url.split(/[?#]/)[0]
+    const splitUrl = cleanUrl.split('/upload/')
     if (splitUrl.length < 2) return null
 
-    const pathParts = splitUrl[1].split('/')
-    // Remove version prefix if present (e.g. v123456789)
-    if (pathParts[0].match(/^v\d+$/)) {
+    const pathParts = splitUrl[1].split('/').filter(Boolean)
+
+    // Strip any transformation segments (e.g. f_auto,q_auto,w_1200,c_limit or t_named_transform)
+    const transformSegmentRe = /^(?:[a-z]{1,3}_[^/]+(?:,[a-z]{1,3}_[^/]+)*)$/
+    while (pathParts.length > 1 && transformSegmentRe.test(pathParts[0])) {
       pathParts.shift()
     }
-    // Join remaining parts and strip extension
+
+    // Remove version prefix if present (e.g. v123456789)
+    if (pathParts.length > 1 && /^v\d+$/.test(pathParts[0])) {
+      pathParts.shift()
+    }
+
+    if (pathParts.length === 0) return null
+
+    // Join remaining parts and strip file extension
     const fullPath = pathParts.join('/')
     const lastDotIndex = fullPath.lastIndexOf('.')
     return lastDotIndex > -1 ? fullPath.substring(0, lastDotIndex) : fullPath

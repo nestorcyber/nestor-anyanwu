@@ -103,7 +103,7 @@ export default function PortfolioHero({
   return (
     <section
       ref={sectionRef}
-      className="relative w-full h-screen min-h-screen h-[100dvh] min-h-[100dvh] bg-slate-950 overflow-hidden flex flex-col items-center justify-center"
+      className="relative w-full h-[100dvh] min-h-[100dvh] bg-slate-950 overflow-hidden flex flex-col items-center justify-center"
     >
       {/* 1. Full-Bleed Background Image */}
       <div ref={bgRef} className="absolute inset-0 w-full h-full will-change-transform">

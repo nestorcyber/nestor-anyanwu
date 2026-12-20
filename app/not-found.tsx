@@ -41,9 +41,13 @@ export default function NotFound() {
         </div>
 
         <div className="pt-4 text-xs text-muted-foreground">
-          Or use{" "}
-          <kbd className="rounded-2xl border border-border px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>{" "}
-          to search the site
+          Or{" "}
+          <Link
+            href="/search"
+            className="text-[#0056D2] dark:text-[#60A5FA] font-semibold underline underline-offset-2"
+          >
+            search the site
+          </Link>
         </div>
       </div>
     </main>

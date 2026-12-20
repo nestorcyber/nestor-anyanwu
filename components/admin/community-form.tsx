@@ -104,7 +104,11 @@ export default function CommunityForm({ initial }: Props) {
     setSaving(true)
     try {
       const supabase = createClient()
-      await supabase.from('community_entries').delete().eq('id', initial.id)
+      const delRes = await supabase.from('community_entries').delete().eq('id', initial.id)
+      if (delRes.error) {
+        setError(delRes.error.message || 'Failed to delete community entry.')
+        return
+      }
       await revalidateCommunity(initial.slug)
       await logAdminActivity(
         'Deleted Community Entry',
@@ -197,7 +201,7 @@ export default function CommunityForm({ initial }: Props) {
         <PrimaryButton type="submit" disabled={saving}>
           {saving ? 'Saving…' : 'Save'}
         </PrimaryButton>
-        {initial ? <DangerButton type="button" onClick={onDelete}>Delete</DangerButton> : null}
+        {initial ? <DangerButton type="button" onClick={onDelete} disabled={saving}>Delete</DangerButton> : null}
       </div>
     </form>
   )
