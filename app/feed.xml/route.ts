@@ -26,7 +26,7 @@ export async function GET() {
       <guid isPermaLink="true">${escapeXml(itemUrl)}</guid>
       <pubDate>${safeUtcDate(article.publishedDate)}</pubDate>
       <description><![CDATA[${escapeCdata(article.excerpt)}]]></description>
-      <author>${escapeXml(article.author || SITE_IDENTITY.name)}</author>
+      <author>${escapeXml(`contact@nestor.name.ng (${article.author || SITE_IDENTITY.name})`)}</author>
       <category>${escapeXml(article.category || 'Journal')}</category>
     </item>`
     })

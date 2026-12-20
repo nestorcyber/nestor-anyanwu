@@ -1,4 +1,5 @@
-import DOMPurify from 'isomorphic-dompurify'
+import sanitizeHtml from 'sanitize-html'
+import { sanitizeArticleHtml } from '@/lib/content/sanitize'
 
 export type InlineTag = 'strong' | 'em' | 'u' | 's' | 'code'
 export type BlockTag = 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'blockquote' | 'pre'
@@ -61,9 +62,7 @@ export function prepareHtmlForEditor(raw: string): string {
   if (typeof document === 'undefined') return html
 
   const container = document.createElement('div')
-  container.innerHTML = DOMPurify.sanitize(html, {
-    ADD_ATTR: ['data-type', 'data-align', 'data-width', 'target', 'rel'],
-  })
+  container.innerHTML = sanitizeArticleHtml(html)
 
   // Upgrade any standalone <img> to <figure data-type="figure-image">
   container.querySelectorAll('img').forEach((img) => {
@@ -854,8 +853,8 @@ export function insertFigureImageAtSelection(
  * Sanitize pasted HTML so external styles/scripts never pollute the article.
  */
 export function sanitizePastedHtml(html: string): string {
-  return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: [
+  return sanitizeHtml(html, {
+    allowedTags: [
       'p',
       'br',
       'strong',
@@ -884,7 +883,19 @@ export function sanitizePastedHtml(html: string): string {
       'th',
       'td',
     ],
-    ALLOWED_ATTR: ['href', 'target', 'rel'],
-    ALLOW_DATA_ATTR: false,
+    allowedAttributes: {
+      a: ['href', 'target', 'rel'],
+    },
+    allowedSchemes: ['http', 'https', 'mailto'],
+    allowProtocolRelative: false,
+    transformTags: {
+      a: (tagName, attribs) => {
+        const nextAttribs: Record<string, string> = { ...attribs }
+        if (nextAttribs.target === '_blank') {
+          nextAttribs.rel = 'noopener noreferrer'
+        }
+        return { tagName, attribs: nextAttribs }
+      },
+    },
   })
 }

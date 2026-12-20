@@ -27,3 +27,8 @@ create policy "Admin manage newsletter subscribers"
   for all
   using (public.is_admin())
   with check (public.is_admin());
+
+drop trigger if exists newsletter_subscribers_updated_at on public.newsletter_subscribers;
+create trigger newsletter_subscribers_updated_at
+  before update on public.newsletter_subscribers
+  for each row execute function public.set_updated_at();

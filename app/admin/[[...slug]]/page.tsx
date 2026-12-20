@@ -38,14 +38,15 @@ import { getMembershipImage } from '@/components/shared/membership-card'
 export const dynamic = 'force-dynamic'
 
 function formatDate(dateStr?: string): string {
-  if (!dateStr) return 'Aug 13'
+  if (!dateStr) return '—'
   try {
     const d = new Date(dateStr)
     if (isNaN(d.getTime())) return String(dateStr)
+    const currentYear = new Date().getFullYear()
     return d.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
-      year: d.getFullYear() === 2026 ? undefined : 'numeric',
+      year: d.getFullYear() === currentYear ? undefined : 'numeric',
     })
   } catch {
     return String(dateStr)
@@ -84,17 +85,25 @@ export default async function AdminCatchAllPage({ params }: Props) {
       count('gallery_images'),
     ])
 
-    const { data: recentJournal } = await supabase
+    const { data: recentJournal, error: recentJournalError } = await supabase
       .from('journal_articles')
       .select('id, title, slug, draft, category, published_date, updated_at')
       .order('updated_at', { ascending: false })
       .limit(5)
 
-    const { data: recentLogs } = await supabase
+    if (recentJournalError) {
+      console.error('[Admin Overview] Failed to load recent journal articles:', recentJournalError.message)
+    }
+
+    const { data: recentLogs, error: recentLogsError } = await supabase
       .from('admin_activity_logs')
       .select('*')
       .order('created_at', { ascending: false })
       .limit(5)
+
+    if (recentLogsError) {
+      console.error('[Admin Overview] Failed to load recent activity logs:', recentLogsError.message)
+    }
 
     const statCards = [
       {

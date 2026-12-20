@@ -7,11 +7,19 @@ const VALID_PUBLIC_ID_REGEX = /^nestor\/[a-zA-Z0-9_-]+(\/[a-zA-Z0-9_-]+)*$/
 const ALLOWED_FORMATS = 'jpg,jpeg,png,webp,avif'
 
 function isSameOrigin(request: Request): boolean {
+  const secFetchSite = request.headers.get('sec-fetch-site')
+  if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
+    return false
+  }
+
   const origin = request.headers.get('origin')
-  if (!origin) return true
+  const referer = request.headers.get('referer')
+  const candidate = origin || referer
+  if (!candidate) return true
+
   try {
     const requestOrigin = new URL(request.url).origin
-    return origin === requestOrigin
+    return new URL(candidate).origin === requestOrigin
   } catch {
     return false
   }
@@ -53,9 +61,20 @@ export async function POST(request: Request) {
 
     const folder = `nestor/${rawFolder || 'uploads'}`
     const timestamp = Math.round(Date.now() / 1000)
+    const uploadPreset = process.env.CLOUDINARY_UPLOAD_PRESET?.trim()
 
     // Parameters must be signed in alphabetical order for Cloudinary signature verification
-    const stringToSign = `allowed_formats=${ALLOWED_FORMATS}&folder=${folder}&timestamp=${timestamp}${apiSecret}`
+    const signParams: Record<string, string | number> = {
+      allowed_formats: ALLOWED_FORMATS,
+      folder,
+      timestamp,
+      ...(uploadPreset ? { upload_preset: uploadPreset } : {}),
+    }
+    const stringToSign =
+      Object.keys(signParams)
+        .sort()
+        .map((key) => `${key}=${signParams[key]}`)
+        .join('&') + apiSecret
     const signature = crypto.createHash('sha1').update(stringToSign).digest('hex')
 
     return NextResponse.json({
@@ -65,10 +84,12 @@ export async function POST(request: Request) {
       signature,
       folder,
       allowedFormats: ALLOWED_FORMATS,
+      ...(uploadPreset ? { uploadPreset } : {}),
     })
   } catch (err) {
+    console.error('[Admin Upload API] Failed to generate upload signature:', err)
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Failed to generate upload signature' },
+      { error: 'Failed to generate upload signature' },
       { status: 500 }
     )
   }
@@ -123,8 +144,9 @@ export async function DELETE(request: Request) {
 
     return NextResponse.json({ success: true, status: data?.result ?? 'ok' })
   } catch (err) {
+    console.error('[Admin Upload API] Failed to delete asset:', err)
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Failed to delete asset' },
+      { error: 'Failed to delete asset' },
       { status: 500 }
     )
   }

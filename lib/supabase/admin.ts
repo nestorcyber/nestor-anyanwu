@@ -11,7 +11,11 @@ export async function requireAdmin() {
     data: { user },
   } = await supabase.auth.getUser()
 
-  if (!user || user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+  if (
+    !user ||
+    user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase() ||
+    !user.email_confirmed_at
+  ) {
     return { ok: false as const, supabase, user: null }
   }
 

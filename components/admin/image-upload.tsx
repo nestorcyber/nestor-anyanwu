@@ -72,6 +72,9 @@ export default function ImageUpload({
       if (sig.allowedFormats) {
         formData.append('allowed_formats', sig.allowedFormats)
       }
+      if (sig.uploadPreset) {
+        formData.append('upload_preset', sig.uploadPreset)
+      }
 
       // Step 3: Direct XHR Upload to Cloudinary with real progress tracking
       await new Promise<void>((resolve, reject) => {
@@ -225,6 +228,8 @@ export default function ImageUpload({
       ) : (
         // DROPZONE / EMPTY STATE
         <div
+          role="button"
+          aria-label={label ? `Upload ${label}` : 'Upload image'}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}

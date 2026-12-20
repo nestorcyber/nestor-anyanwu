@@ -63,14 +63,14 @@ export default function AdminLoginPage() {
         type="button"
         aria-label="Toggle theme"
         onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-        className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center border border-border text-foreground hover:bg-muted"
+        className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-border text-foreground hover:bg-muted transition-colors"
       >
         {mounted && theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
       </button>
 
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-md border border-border bg-card p-6 sm:p-8 space-y-6"
+        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-6"
       >
         <div>
           <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Admin</p>
@@ -96,10 +96,10 @@ export default function AdminLoginPage() {
           <input
             type="password"
             required
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full border border-border bg-background px-3 py-2 text-foreground outline-none focus:border-foreground/40"
-            autoFocus
+            className="w-full rounded-2xl border border-border bg-background px-3 py-2 text-foreground outline-none focus:border-foreground/40"
           />
         </label>
 
@@ -108,7 +108,7 @@ export default function AdminLoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-foreground px-4 py-2.5 text-sm font-medium text-background hover:opacity-90 disabled:opacity-60"
+          className="w-full rounded-2xl bg-foreground px-4 py-2.5 text-sm font-medium text-background hover:opacity-90 disabled:opacity-60 transition-opacity"
         >
           {loading ? 'Signing in…' : 'Sign in'}
         </button>

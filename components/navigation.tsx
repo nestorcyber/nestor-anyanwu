@@ -1,12 +1,11 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { usePathname, useRouter } from "next/navigation"
-import { X, Sun, Moon, Search, Menu, ArrowRight } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { X, Sun, Moon, Menu, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { useTheme } from "next-themes"
 import { AnimatePresence, motion } from "framer-motion"
-import type { SearchResult } from "@/lib/search-index"
 import { useSmoothScroll } from "@/components/motion"
 import { MOTION_EASE } from "@/lib/motion/gsap"
 
@@ -76,35 +75,15 @@ function AppearanceModeRow({
 
 export default function Navigation() {
   const pathname = usePathname()
-  const router = useRouter()
   const { stop: stopScroll, start: startScroll } = useSmoothScroll()
   const [isOpen, setIsOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [searchResults, setSearchResults] = useState<SearchResult[]>([])
   const { theme, setTheme, resolvedTheme } = useTheme()
   const isDark = (resolvedTheme || theme) === "dark"
 
   useEffect(() => {
     setMounted(true)
   }, [])
-
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      setSearchResults([])
-      return
-    }
-    const handle = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(searchQuery.trim())}`)
-        const data = await res.json()
-        setSearchResults(data.results || [])
-      } catch {
-        setSearchResults([])
-      }
-    }, 200)
-    return () => clearTimeout(handle)
-  }, [searchQuery])
 
   // Lock body & Lenis scroll + handle Escape key + focus trap when drawer is open
   useEffect(() => {
@@ -141,8 +120,11 @@ export default function Navigation() {
       stopScroll()
       window.addEventListener("keydown", handleKeyDown)
       requestAnimationFrame(() => {
-        const input = document.getElementById("drawer-search-input")
-        input?.focus()
+        const drawer = document.getElementById("main-drawer")
+        const firstFocusable = drawer?.querySelector<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+        firstFocusable?.focus()
       })
     } else {
       document.body.style.overflow = ""
@@ -158,14 +140,6 @@ export default function Navigation() {
       }
     }
   }, [isOpen, stopScroll, startScroll])
-
-  // Reset search state when drawer closes
-  useEffect(() => {
-    if (!isOpen) {
-      setSearchQuery("")
-      setSearchResults([])
-    }
-  }, [isOpen])
 
   // Desktop header inline links
   const desktopNavItems = [
@@ -192,15 +166,6 @@ export default function Navigation() {
     { label: "Gallery", href: "/gallery" },
     { label: "Contact", href: "/contact" },
   ]
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!searchQuery.trim()) return
-    const url = `/search?q=${encodeURIComponent(searchQuery.trim())}`
-    setIsOpen(false)
-    setSearchQuery("")
-    router.push(url)
-  }
 
   return (
     <>
@@ -318,71 +283,9 @@ export default function Navigation() {
               transition={{ duration: 0.26, ease: MOTION_EASE.framer }}
               className="absolute top-full left-0 right-0 mt-2.5 z-40 origin-top bg-white/95 dark:bg-[#020617]/95 backdrop-blur-xl border border-slate-200/90 dark:border-[#1E293B] shadow-2xl rounded-2xl overflow-hidden max-h-[calc(100dvh-6.5rem)] overflow-y-auto"
             >
-              {/* Search Bar Inside Drawer */}
-              <div className="w-full bg-secondary/70 dark:bg-[#0F172A]/90 border-b border-border px-5 sm:px-6 md:px-8 py-4">
-                <form onSubmit={handleSearchSubmit} className="relative flex items-center gap-2">
-                  <Search className="w-4 h-4 text-muted-foreground shrink-0 pointer-events-none" />
-                  <label htmlFor="drawer-search-input" className="sr-only">
-                    Search website
-                  </label>
-                  <input
-                    id="drawer-search-input"
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Type to search and press Enter..."
-                    className="w-full bg-transparent text-foreground placeholder:text-muted-foreground/70 text-sm md:text-base py-1.5 outline-none font-normal"
-                  />
-                  <motion.button
-                    type="submit"
-                    whileTap={{ scale: 0.96 }}
-                    disabled={!searchQuery.trim()}
-                    className="px-4 py-1.5 bg-[#0056D2] hover:bg-[#0044a8] text-white text-xs font-mono font-bold uppercase tracking-wider rounded-2xl disabled:opacity-40 cursor-pointer transition-colors shrink-0"
-                  >
-                    Search
-                  </motion.button>
-                </form>
-
-                {/* Live Instant Search Matches (when typing) */}
-                <AnimatePresence>
-                  {searchResults.length > 0 && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.2, ease: MOTION_EASE.framer }}
-                      data-lenis-prevent
-                      className="mt-3 pt-3 border-t border-border/50 max-h-52 overflow-y-auto space-y-1"
-                    >
-                      {searchResults.slice(0, 5).map((res) => (
-                        <Link
-                          key={res.id}
-                          href={res.href}
-                          onClick={() => setIsOpen(false)}
-                          className="flex items-center justify-between p-2.5 rounded-2xl hover:bg-background/80 transition-colors group"
-                        >
-                          <div className="min-w-0 pr-3">
-                            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#0056D2] dark:text-[#60A5FA] block">
-                              {res.category}
-                            </span>
-                            <span className="text-sm font-semibold text-foreground line-clamp-1">
-                              {res.title}
-                            </span>
-                          </div>
-                          <ArrowRight
-                            size={14}
-                            className="text-muted-foreground group-hover:text-[#0056D2] group-hover:translate-x-0.5 transition-all shrink-0"
-                          />
-                        </Link>
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
               {/* Drawer Content Container */}
               <div className="px-5 sm:px-6 md:px-8 py-5 flex flex-col">
-                {/* DESKTOP VIEW: Appearance Mode Switch AFTER search box, BEFORE Gallery & Contact */}
+                {/* DESKTOP VIEW: Appearance Mode Switch BEFORE Gallery & Contact */}
                 {mounted && (
                   <AppearanceModeRow
                     isDark={isDark}

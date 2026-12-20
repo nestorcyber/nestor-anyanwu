@@ -1,7 +1,17 @@
 import { describe, it, expect } from 'vitest'
 import { sanitizeArticleHtml } from '../lib/content/sanitize'
 import { extractPublicId, getOptimizedImageUrl } from '../lib/cloudinary'
-import { checkRateLimit, escapeHtml, escapeXml, safeJsonLd } from '../lib/security'
+import {
+  checkRateLimit,
+  createUnsubscribeToken,
+  escapeCdata,
+  escapeHtml,
+  escapeXml,
+  getClientIp,
+  safeJsonLd,
+  stripHeaderControlChars,
+  verifyUnsubscribeToken,
+} from '../lib/security'
 import { getCanonicalUrl } from '../lib/seo'
 import { slugify } from '../lib/utils/slug'
 
@@ -41,6 +51,16 @@ describe('sanitizeArticleHtml', () => {
     expect(clean).not.toContain('background-image')
     expect(clean).not.toContain('javascript')
   })
+
+  it('preserves rich-text figure data attributes while sanitizing', () => {
+    const dirty =
+      '<figure data-type="figure-image" data-align="center" data-width="80" class="article-figure" style="width: 80%; max-width: 100%;"><img src="https://res.cloudinary.com/demo/image/upload/v1/nestor/a.jpg" alt="Demo" onerror="alert(1)" /></figure>'
+    const clean = sanitizeArticleHtml(dirty)
+    expect(clean).toContain('data-type="figure-image"')
+    expect(clean).toContain('data-align="center"')
+    expect(clean).toContain('data-width="80"')
+    expect(clean).not.toContain('onerror')
+  })
 })
 
 describe('Cloudinary helpers', () => {
@@ -77,6 +97,34 @@ describe('Security helpers', () => {
     expect(checkRateLimit(key, 2, 60_000).allowed).toBe(true)
     expect(checkRateLimit(key, 2, 60_000).allowed).toBe(true)
     expect(checkRateLimit(key, 2, 60_000).allowed).toBe(false)
+  })
+
+  it('strips SMTP/HTTP header control characters and escapes CDATA terminators', () => {
+    expect(stripHeaderControlChars('Hello\r\nBcc: evil@example.com\0')).toBe(
+      'Hello Bcc: evil@example.com'
+    )
+    expect(escapeCdata('foo]]>bar')).toBe('foo]]]]><![CDATA[>bar')
+  })
+
+  it('extracts client IP preferring Vercel trusted header', () => {
+    const req = new Request('https://www.nestor.name.ng/api/contact', {
+      headers: {
+        'x-vercel-forwarded-for': '203.0.113.10, 10.0.0.1',
+        'x-real-ip': '198.51.100.5',
+      },
+    })
+    expect(getClientIp(req)).toBe('203.0.113.10')
+  })
+
+  it('signs and verifies newsletter unsubscribe tokens safely', () => {
+    const secret = 'test-hmac-secret'
+    const token = createUnsubscribeToken('Reader@Example.com', secret)
+    expect(token).toBeTruthy()
+    expect(verifyUnsubscribeToken('reader@example.com', token!, secret)).toBe(true)
+    expect(verifyUnsubscribeToken('other@example.com', token!, secret)).toBe(false)
+    expect(verifyUnsubscribeToken('reader@example.com', `${token!.slice(0, -1)}0`, secret)).toBe(
+      false
+    )
   })
 })
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getEmailTransporter } from '@/lib/email'
 import {
-  checkRateLimit,
+  checkDistributedRateLimit,
   escapeHtml,
   getClientIp,
   stripHeaderControlChars,
@@ -27,9 +27,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, message: 'Your message has been sent successfully.' })
     }
 
-    // 2. Per-IP sliding-window rate limiting
+    // 2. Per-IP distributed rate limiting (with in-memory fallback)
     const ip = getClientIp(req)
-    const rate = checkRateLimit(`contact:${ip}`, 5, 15 * 60 * 1000)
+    const rate = await checkDistributedRateLimit(`contact:${ip}`, 5, 15 * 60 * 1000)
     if (!rate.allowed) {
       return NextResponse.json(
         { error: 'Too many requests. Please wait a few minutes before sending another message.' },

@@ -12,9 +12,12 @@ create table if not exists public.admin_activity_logs (
 
 alter table public.admin_activity_logs enable row level security;
 
-create policy "Public read activity logs" on public.admin_activity_logs
+drop policy if exists "Public read activity logs" on public.admin_activity_logs;
+drop policy if exists "Admin read activity logs" on public.admin_activity_logs;
+create policy "Admin read activity logs" on public.admin_activity_logs
   for select using (public.is_admin());
 
+drop policy if exists "Admin insert activity logs" on public.admin_activity_logs;
 create policy "Admin insert activity logs" on public.admin_activity_logs
   for insert with check (public.is_admin());
 

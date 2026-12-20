@@ -16,9 +16,9 @@ const supabaseOrigin = getSupabaseOrigin()
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"} https://www.googletagmanager.com https://va.vercel-scripts.com`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://res.cloudinary.com https://hebbkx1anhila5yf.public.blob.vercel-storage.com https://api.iconify.design https://cdn.simpleicons.org https://www.google-analytics.com https://www.googletagmanager.com",
-  "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://db.onlinewebfonts.com",
+  "font-src 'self' data:",
   `connect-src 'self' ${supabaseOrigin} https://api.cloudinary.com https://api.iconify.design https://www.google-analytics.com https://www.googletagmanager.com https://vitals.vercel-insights.com`,
   "media-src 'self' https://res.cloudinary.com https://hebbkx1anhila5yf.public.blob.vercel-storage.com",
   "object-src 'none'",
@@ -31,7 +31,6 @@ const contentSecurityPolicy = [
 const nextConfig = {
   compress: true,
   outputFileTracingRoot: process.cwd(),
-  serverExternalPackages: ["isomorphic-dompurify"],
   outputFileTracingExcludes: {
     "*": [
       "node_modules/@swc/**/*",
@@ -57,8 +56,6 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: [
       "lucide-react",
-      "date-fns",
-      "recharts",
       "clsx",
       "tailwind-merge",
     ],

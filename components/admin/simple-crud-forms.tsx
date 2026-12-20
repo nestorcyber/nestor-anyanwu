@@ -788,7 +788,7 @@ export function BrandForm({ initial }: { initial?: Tables<'brand_partners'> | nu
 
       if (res.error) {
         if (res.error.message.includes('schema cache') || res.error.message.includes('brand_partners')) {
-          setError("Database table 'brand_partners' has not been created in Supabase yet. Run the SQL script from supabase/migrations/002_brand_partners.sql in your Supabase SQL Editor.")
+          setError("Database table 'brand_partners' has not been created in Supabase yet. Run the SQL script from supabase/migrations/003_brand_partners.sql in your Supabase SQL Editor.")
         } else {
           setError(res.error.message)
         }

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@/lib/supabase/types'
 import { getEmailTransporter } from '@/lib/email'
 import {
-  checkRateLimit,
+  checkDistributedRateLimit,
   escapeHtml,
   getClientIp,
   stripHeaderControlChars,
@@ -14,7 +15,7 @@ function getServiceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !serviceKey) return null
-  return createSupabaseClient(url, serviceKey, {
+  return createSupabaseClient<Database>(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
 }
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
     }
 
     const ip = getClientIp(req)
-    const rate = checkRateLimit(`subscribe:${ip}`, 5, 15 * 60 * 1000)
+    const rate = await checkDistributedRateLimit(`subscribe:${ip}`, 5, 15 * 60 * 1000)
     if (!rate.allowed) {
       return NextResponse.json(
         { error: 'Too many requests. Please wait before trying again.' },

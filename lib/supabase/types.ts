@@ -300,6 +300,22 @@ export type Database = {
         Update: Partial<Database['public']['Tables']['brand_partners']['Row']>
         Relationships: []
       }
+      newsletter_subscribers: {
+        Row: {
+          id: string
+          email: string
+          status: 'subscribed' | 'unsubscribed'
+          source: string
+          consent_given: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: Partial<Database['public']['Tables']['newsletter_subscribers']['Row']> & {
+          email: string
+        }
+        Update: Partial<Database['public']['Tables']['newsletter_subscribers']['Row']>
+        Relationships: []
+      }
     }
     Views: Record<string, never>
     Functions: {
