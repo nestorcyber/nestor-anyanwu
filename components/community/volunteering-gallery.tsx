@@ -73,7 +73,7 @@ export default function VolunteeringGallery({ photos }: { photos?: GalleryPhoto[
             Volunteering <span className="text-[#0056D2]">Gallery</span>
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground font-normal leading-relaxed text-center max-w-2xl">
-            Selected community group moments from developer conferences, student leadership summits, and on-ground volunteer operations.
+            Selected community group moments from developer conferences, tech summits, and on-ground volunteer operations.
           </p>
           <div className="w-14 h-1 bg-[#0056D2] rounded-2xl mt-2" />
         </div>

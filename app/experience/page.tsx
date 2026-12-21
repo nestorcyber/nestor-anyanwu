@@ -12,15 +12,18 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Experience & Career Journey",
   description:
-    "Explore the career journey of Nestor Anyanwu (Nestor Cyber) across software engineering, IT consulting, product development, developer relations (DevRel), and tech advocacy.",
+    "Explore the career journey of Nestor Anyanwu (Nestor Cyber) across tech advocacy, AI generalist work, software engineering, IT consulting, developer relations (DevRel), community building, volunteering, and product development.",
   path: "/experience",
   keywords: [
     "Experience",
+    "Tech Advocate",
+    "AI Generalist",
     "Software Engineer",
     "IT Consulting",
-    "Product Development",
     "Developer Relations",
-    "Tech Advocate",
+    "Community Building",
+    "Technology Volunteering",
+    "Product Development",
     "NACOS",
     "GDG Owerri",
   ],

@@ -11,15 +11,19 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Journal, Articles & Technical Essays",
   description:
-    "Read articles, technical notes, and essays by Nestor Anyanwu (Nestor Cyber) on software engineering, artificial intelligence, product development, design, and tech advocacy.",
+    "Read articles, technical notes, and essays by Nestor Anyanwu (Nestor Cyber) on tech advocacy, artificial intelligence, software engineering, product development, and design.",
   path: "/journal",
   keywords: [
+    "Tech Advocate",
+    "AI Generalist",
     "Software Engineering",
+    "IT Consulting",
+    "Developer Relations",
+    "Community Building",
+    "Technology Volunteering",
     "Artificial Intelligence",
     "Product Development",
     "Design",
-    "Tech Advocate",
-    "Developer Relations",
     "Technical Blog",
   ],
 })

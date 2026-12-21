@@ -11,13 +11,14 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Professional Memberships & Affiliations",
   description:
-    "Accredited memberships, industry councils, and technology associations where Nestor Anyanwu (Nestor Cyber) advances artificial intelligence research, digital innovation, and collaborative tech ecosystems.",
+    "Accredited memberships, industry councils, and technology associations where Nestor Anyanwu (Nestor Cyber), Tech Advocate and AI Generalist, advances artificial intelligence, digital innovation, and collaborative tech ecosystems.",
   path: "/memberships",
   keywords: [
+    "Tech Advocate",
+    "AI Generalist",
     "Professional Memberships",
     "Affiliations",
     "Artificial Intelligence",
-    "Tech Advocate",
     "Collaborative Tech Ecosystems",
     "IEEE",
   ],

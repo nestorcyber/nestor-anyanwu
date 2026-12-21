@@ -22,16 +22,16 @@ export const SITE_IDENTITY = {
   alternateNames: ["Nestor Cyber", "Nestor", "Anyanwu Nestor Ifeanyi"] as const,
   origin: RESOLVED_ORIGIN,
   homepageUrl: `${RESOLVED_ORIGIN}/`,
-  role: "Software Engineer, AI Enthusiast, Ingenious Designer & Tech Advocate",
-  defaultTitle: "Nestor Anyanwu | Software Engineer, AI Enthusiast, Designer & Tech Advocate",
+  role: "Tech Advocate, AI Generalist, Software Engineer & Ingenious Designer",
+  defaultTitle: "Nestor Anyanwu | Tech Advocate, AI Generalist, Software Engineer & Designer",
   defaultDescription:
-    "Nestor Anyanwu (Nestor Cyber) is a Software Engineer, AI Enthusiast, Ingenious Designer, and Tech Advocate driving innovation across industries through scalable software solutions, product development, IT consulting, developer relations, and collaborative tech ecosystems.",
+    "Nestor Anyanwu (Nestor Cyber) is a Tech Advocate, AI Generalist, and Software Engineer driving innovation across industries through IT consulting, developer relations, community building, volunteering, practical AI systems, scalable software solutions, product development, ingenious design, and collaborative tech ecosystems.",
   twitterHandle: "@nestorcyber",
   locale: "en_NG",
   defaultOgImage:
     "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/OG%20quote-BHHcl2O0kvGuuo2DaGtrRhPArOE0Ph.jpg",
   defaultOgImageAlt:
-    "Nestor Anyanwu — Software Engineer, AI Enthusiast, Ingenious Designer & Tech Advocate",
+    "Nestor Anyanwu — Tech Advocate, AI Generalist, Software Engineer & Ingenious Designer",
   portraitImage:
     "https://res.cloudinary.com/z3wgqisj/image/upload/v1787007449/nestor/hero/DSC_5940_1_2_ee43kp.jpg",
   sameAs: [
@@ -206,17 +206,19 @@ export function buildPersonJsonLd() {
     },
     sameAs: [...SITE_IDENTITY.sameAs],
     knowsAbout: [
+      "Tech Advocacy",
+      "AI Generalist",
       "Software Engineering",
-      "Scalable Software Solutions",
-      "Web Development",
-      "Artificial Intelligence",
-      "Product Development",
-      "Design",
       "IT Consulting",
       "Developer Relations",
-      "Tech Advocacy",
       "Community Building",
       "Technology Volunteering",
+      "Artificial Intelligence",
+      "AI Systems & Automation",
+      "Scalable Software Solutions",
+      "Web Development",
+      "Product Development",
+      "Design",
       "Collaborative Tech Ecosystems",
     ],
   }
@@ -233,7 +235,7 @@ export function buildProfilePageJsonLd() {
     url: getCanonicalUrl("/about"),
     name: `About ${SITE_IDENTITY.name}`,
     description:
-      "Biography, mission, and impact pillars of Nestor Anyanwu — Software Engineer, AI Enthusiast, Ingenious Designer, and Tech Advocate building scalable solutions and collaborative tech ecosystems.",
+      "Biography, mission, and impact pillars of Nestor Anyanwu — Tech Advocate, AI Generalist, and Software Engineer driving IT consulting, developer relations, community building, volunteering, practical AI systems, scalable software solutions, and collaborative tech ecosystems.",
     isPartOf: {
       "@id": WEBSITE_SCHEMA_ID,
     },

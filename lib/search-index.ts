@@ -22,10 +22,10 @@ const pageEntries: SearchResult[] = [
   {
     id: "page-home",
     title: "Home Page",
-    description: "Nestor Anyanwu's portfolio home page: software engineer, AI enthusiast, ingenious designer, and tech advocate.",
+    description: "Nestor Anyanwu's portfolio home page: tech advocate, AI generalist, software engineer, and ingenious designer.",
     category: "Page",
     href: "/",
-    keywords: ["nestor", "cyber", "home", "nestor cyber", "nestor anyanwu", "main", "hero"],
+    keywords: ["nestor", "cyber", "home", "nestor cyber", "nestor anyanwu", "tech advocate", "ai generalist", "software engineer", "main", "hero"],
   },
   {
     id: "page-about",
@@ -62,10 +62,10 @@ const pageEntries: SearchResult[] = [
   {
     id: "page-community",
     title: "Community & Impact",
-    description: "Volunteering, developer relations, student leadership, and tech community empowerment.",
+    description: "Tech advocacy, volunteering, developer relations, and tech community empowerment.",
     category: "Page",
     href: "/community",
-    keywords: ["community", "volunteering", "devrel", "gdg", "nacos", "ieee", "leadership", "impact"],
+    keywords: ["community", "volunteering", "devrel", "tech advocate", "gdg", "nacos", "ieee", "impact"],
   },
   {
     id: "page-journal",

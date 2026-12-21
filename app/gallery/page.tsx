@@ -12,11 +12,12 @@ export const metadata: Metadata = buildPageMetadata({
     "A visual archive documenting Nestor Anyanwu's (Nestor Cyber) speaking engagements, developer conferences, hackathons, engineering workshops, and tech advocacy milestones.",
   path: "/gallery",
   keywords: [
+    "Tech Advocate",
+    "AI Generalist",
     "Visual Gallery",
     "Speaking Engagements",
     "Developer Relations",
     "Technology Volunteering",
-    "Tech Advocate",
     "Hackathons",
   ],
 })

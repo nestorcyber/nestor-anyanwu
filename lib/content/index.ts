@@ -271,10 +271,10 @@ export type SiteSettings = {
 const defaultSettings: SiteSettings = {
   siteName: 'Nestor Anyanwu',
   authorName: 'Nestor Anyanwu',
-  tagline: 'Tech Advocate, Designer & Community Leader',
+  tagline: 'Tech Advocate, AI Generalist & Software Engineer',
   heroTitle: 'Building Digital Future With Purpose',
   heroSubtitle:
-    'Director of ICT at NACOS FUTO, Data Privacy Ambassador, Software Engineer, and Community Leader.',
+    'Tech Advocate, AI Generalist, Software Engineer, and Ingenious Designer.',
   aboutParagraph:
     'From directing national computing initiatives to engineering web applications and mentoring student developers, my mission centers on leveraging technology to drive real-world impact and empower future builders.',
   contactEmail: 'nestoranyanwu@gmail.com',

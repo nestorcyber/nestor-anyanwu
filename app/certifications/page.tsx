@@ -11,12 +11,14 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Licenses & Certifications",
   description:
-    "Verified licenses, software engineering accreditations, AI credentials, and professional certifications earned by Nestor Anyanwu (Nestor Cyber), Software Engineer and Tech Advocate.",
+    "Verified licenses, AI credentials, software engineering accreditations, and professional certifications earned by Nestor Anyanwu (Nestor Cyber), Tech Advocate, AI Generalist, and Software Engineer.",
   path: "/certifications",
   keywords: [
+    "Tech Advocate",
+    "AI Generalist",
+    "Software Engineer",
     "Licenses",
     "Certifications",
-    "Software Engineer",
     "Artificial Intelligence",
     "Technical Credentials",
     "Engineering Accreditations",
@@ -85,7 +87,7 @@ export default async function CertificationsPage() {
           </div>
 
           <PortfolioCTA
-            title="Partner with an Accredited Software Engineer & Tech Advocate"
+            title="Partner with an Accredited Tech Advocate, AI Generalist & Software Engineer"
             description="Leverage verified accreditations in cloud infrastructure, cybersecurity governance, data privacy frameworks, and executive leadership for your milestone."
             buttonText="Inquire For Advisory"
             buttonHref="/contact"

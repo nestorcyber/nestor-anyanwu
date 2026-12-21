@@ -13,19 +13,23 @@ import {
 } from "@/lib/seo"
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "About — Software Engineer, Designer & Tech Advocate",
+  title: "About — Tech Advocate, AI Generalist & Software Engineer",
   description:
-    "Biography and mission of Nestor Anyanwu (Nestor Cyber) — Software Engineer, AI Enthusiast, Ingenious Designer, and Tech Advocate driving innovation through product development, IT consulting, and collaborative tech ecosystems.",
+    "Biography and mission of Nestor Anyanwu (Nestor Cyber) — Tech Advocate, AI Generalist, and Software Engineer driving innovation through IT consulting, developer relations, community building, volunteering, practical AI systems, scalable software, product development, ingenious design, and collaborative tech ecosystems.",
   path: "/about",
   type: "profile",
   keywords: [
     "About Nestor Anyanwu",
-    "Software Engineer",
-    "AI Enthusiast",
-    "Ingenious Designer",
     "Tech Advocate",
-    "Product Development",
+    "AI Generalist",
+    "Software Engineer",
     "IT Consulting",
+    "Developer Relations",
+    "Community Building",
+    "Technology Volunteering",
+    "Practical AI Systems",
+    "Product Development",
+    "Ingenious Designer",
     "Collaborative Tech Ecosystems",
   ],
 })
@@ -120,7 +124,7 @@ export default function AboutPage() {
         <section className="relative w-full h-screen min-h-screen h-[100dvh] min-h-[100dvh] flex flex-col justify-end overflow-hidden bg-slate-950">
           <Image
             src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/about-ItCmRGacGKzMpQbnPfGLfUfLEwWn3i.jpg"
-            alt="Nestor Anyanwu, Software Engineer and Tech Advocate, speaking at a technology event"
+            alt="Nestor Anyanwu, Tech Advocate, AI Generalist and Software Engineer, speaking at a technology event"
             fill
             sizes="100vw"
             priority

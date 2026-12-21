@@ -11,15 +11,22 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPageMetadata({
   title: "Projects & Scalable Software Deliverables",
   description:
-    "Browse production web applications, scalable software solutions, AI integrations, and product design systems engineered by Nestor Anyanwu (Nestor Cyber).",
+    "Browse production web applications, AI integrations, scalable software solutions, and product design systems built by Nestor Anyanwu (Nestor Cyber), Tech Advocate, AI Generalist, and Software Engineer.",
   path: "/projects",
   keywords: [
+    "Tech Advocate",
+    "AI Generalist",
+    "Software Engineer",
+    "IT Consulting",
+    "Developer Relations",
+    "Community Building",
+    "Technology Volunteering",
     "Scalable Software Solutions",
+    "Artificial Intelligence",
     "Web Development",
     "Product Development",
     "Design Systems",
     "Software Projects",
-    "Artificial Intelligence",
   ],
 })
 
