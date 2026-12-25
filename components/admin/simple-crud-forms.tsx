@@ -107,10 +107,19 @@ export function GalleryForm({ initial }: { initial?: Tables<'gallery_images'> | 
       const initialId = initial?.id
       const isRealUuid = Boolean(initialId && /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(initialId))
       const res = (isRealUuid && initialId)
-        ? await supabase.from('gallery_images').update(payload).eq('id', initialId)
-        : await supabase.from('gallery_images').insert(payload)
+        ? await supabase.from('gallery_images').update(payload).eq('id', initialId).select('id')
+        : await supabase.from('gallery_images').insert(payload).select('id')
       if (res.error) {
         setError(`Save error: ${res.error.message}`)
+        return
+      }
+      if (!res.data || res.data.length === 0) {
+        setError('Update was not saved (no matching record or admin session expired). Please refresh and sign in again.')
+        return
+      }
+      const reval = await revalidateGallery()
+      if (!reval.success) {
+        setError(`Saved to database, but live site refresh failed: ${reval.error || 'Please sign in again.'}`)
         return
       }
       await logAdminActivity(
@@ -119,7 +128,6 @@ export function GalleryForm({ initial }: { initial?: Tables<'gallery_images'> | 
         initialId || imageUrl,
         `Title: ${title || alt || 'Gallery Photo'}`
       )
-      await revalidateGallery()
       router.push('/admin/gallery')
       router.refresh()
     } catch (err: any) {
@@ -323,10 +331,19 @@ export function ServiceForm({ initial }: { initial?: Tables<'services'> | null }
       const initialId = initial?.id
       const isRealUuid = Boolean(initialId && /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(initialId))
       const res = (isRealUuid && initialId)
-        ? await supabase.from('services').update(payload).eq('id', initialId)
-        : await supabase.from('services').insert(payload)
+        ? await supabase.from('services').update(payload).eq('id', initialId).select('id')
+        : await supabase.from('services').insert(payload).select('id')
       if (res.error) {
         setError(res.error.message)
+        return
+      }
+      if (!res.data || res.data.length === 0) {
+        setError('Update was not saved (no matching record or admin session expired). Please refresh and sign in again.')
+        return
+      }
+      const reval = await revalidatePortfolio()
+      if (!reval.success) {
+        setError(`Saved to database, but live site refresh failed: ${reval.error || 'Please sign in again.'}`)
         return
       }
       await logAdminActivity(
@@ -335,7 +352,6 @@ export function ServiceForm({ initial }: { initial?: Tables<'services'> | null }
         initialId || slug || slugify(title),
         `Title: ${title}`
       )
-      await revalidatePortfolio()
       router.push('/admin/services')
       router.refresh()
     } catch (err: any) {
@@ -435,10 +451,19 @@ export function StatForm({ initial }: { initial?: Tables<'portfolio_stats'> | nu
       const initialId = initial?.id
       const isRealUuid = Boolean(initialId && /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(initialId))
       const res = (isRealUuid && initialId)
-        ? await supabase.from('portfolio_stats').update(payload).eq('id', initialId)
-        : await supabase.from('portfolio_stats').insert(payload)
+        ? await supabase.from('portfolio_stats').update(payload).eq('id', initialId).select('id')
+        : await supabase.from('portfolio_stats').insert(payload).select('id')
       if (res.error) {
         setError(res.error.message)
+        return
+      }
+      if (!res.data || res.data.length === 0) {
+        setError('Update was not saved (no matching record or admin session expired). Please refresh and sign in again.')
+        return
+      }
+      const reval = await revalidatePortfolio()
+      if (!reval.success) {
+        setError(`Saved to database, but live site refresh failed: ${reval.error || 'Please sign in again.'}`)
         return
       }
       await logAdminActivity(
@@ -447,7 +472,6 @@ export function StatForm({ initial }: { initial?: Tables<'portfolio_stats'> | nu
         initialId || label,
         `${value} — ${label}`
       )
-      await revalidatePortfolio()
       router.push('/admin/stats')
       router.refresh()
     } catch (err: any) {
@@ -543,8 +567,8 @@ export function CertificationForm({ initial }: { initial?: any }) {
         /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(initialId)
       )
       let res = (isRealUuid && initialId)
-        ? await supabase.from('certifications').update(payload).eq('id', initialId)
-        : await supabase.from('certifications').insert(payload)
+        ? await supabase.from('certifications').update(payload).eq('id', initialId).select('id')
+        : await supabase.from('certifications').insert(payload).select('id')
 
       // Check if image column is named 'image' instead of 'image_url'
       if (res.error && res.error.message.includes('image_url')) {
@@ -552,8 +576,8 @@ export function CertificationForm({ initial }: { initial?: any }) {
         delete altPayload.image_url
         altPayload.image = imageUrl || null
         res = (isRealUuid && initialId)
-          ? await supabase.from('certifications').update(altPayload).eq('id', initialId)
-          : await supabase.from('certifications').insert(altPayload)
+          ? await supabase.from('certifications').update(altPayload).eq('id', initialId).select('id')
+          : await supabase.from('certifications').insert(altPayload).select('id')
       }
 
       if (res.error) {
@@ -565,13 +589,22 @@ export function CertificationForm({ initial }: { initial?: any }) {
         return
       }
 
+      if (!res.data || res.data.length === 0) {
+        setError('Update was not saved (no matching record or admin session expired). Please refresh and sign in again.')
+        return
+      }
+
+      const reval = await revalidatePortfolio()
+      if (!reval.success) {
+        setError(`Saved to database, but live site refresh failed: ${reval.error || 'Please sign in again.'}`)
+        return
+      }
       await logAdminActivity(
         (isRealUuid && initialId) ? 'Updated Certification' : 'Created Certification',
         'certifications',
         initialId || slug || slugify(title),
         `${title} (${provider})`
       )
-      await revalidatePortfolio()
       router.push('/admin/certifications')
       router.refresh()
     } catch (err: any) {
@@ -705,13 +738,21 @@ export function SettingsForm({ initial }: { initial: Tables<'site_settings'> }) 
     try {
       const supabase = createClient()
       const { id, created_at, updated_at, ...payload } = form
-      const res = await supabase.from('site_settings').update(payload).eq('id', id)
+      const res = await supabase.from('site_settings').update(payload).eq('id', id).select('id')
       if (res.error) {
         setError(res.error.message)
         return
       }
+      if (!res.data || res.data.length === 0) {
+        setError('Update was not saved (no matching record or admin session expired). Please refresh and sign in again.')
+        return
+      }
+      const reval = await revalidateSiteSettings()
+      if (!reval.success) {
+        setError(`Saved to database, but live site refresh failed: ${reval.error || 'Please sign in again.'}`)
+        return
+      }
       await logAdminActivity('Updated Site Settings', 'site_settings', id, `Site: ${form.site_name}`)
-      await revalidateSiteSettings()
       setOk(true)
       router.refresh()
     } catch (err: any) {
@@ -783,8 +824,8 @@ export function BrandForm({ initial }: { initial?: Tables<'brand_partners'> | nu
       const initialId = initial?.id
       const isRealUuid = Boolean(initialId && /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(initialId))
       const res = (isRealUuid && initialId)
-        ? await supabase.from('brand_partners').update(payload).eq('id', initialId)
-        : await supabase.from('brand_partners').insert(payload)
+        ? await supabase.from('brand_partners').update(payload).eq('id', initialId).select('id')
+        : await supabase.from('brand_partners').insert(payload).select('id')
 
       if (res.error) {
         if (res.error.message.includes('schema cache') || res.error.message.includes('brand_partners')) {
@@ -794,13 +835,21 @@ export function BrandForm({ initial }: { initial?: Tables<'brand_partners'> | nu
         }
         return
       }
+      if (!res.data || res.data.length === 0) {
+        setError('Update was not saved (no matching record or admin session expired). Please refresh and sign in again.')
+        return
+      }
+      const reval = await revalidatePortfolio()
+      if (!reval.success) {
+        setError(`Saved to database, but live site refresh failed: ${reval.error || 'Please sign in again.'}`)
+        return
+      }
       await logAdminActivity(
         (isRealUuid && initialId) ? 'Updated Brand Partner' : 'Created Brand Partner',
         'brand_partners',
         initialId || name,
         `Brand: ${name}`
       )
-      await revalidatePortfolio()
       router.push('/admin/brands')
       router.refresh()
     } catch (err: any) {

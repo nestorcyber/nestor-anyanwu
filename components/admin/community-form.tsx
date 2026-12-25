@@ -76,14 +76,24 @@ export default function CommunityForm({ initial }: Props) {
       const initialId = initial?.id
       const isRealUuid = Boolean(initialId && /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(initialId))
       const res = (isRealUuid && initialId)
-        ? await supabase.from('community_entries').update(payload).eq('id', initialId)
-        : await supabase.from('community_entries').insert(payload)
+        ? await supabase.from('community_entries').update(payload).eq('id', initialId).select('id')
+        : initial?.slug
+          ? await supabase.from('community_entries').upsert(payload, { onConflict: 'slug' }).select('id')
+          : await supabase.from('community_entries').insert(payload).select('id')
 
       if (res.error) {
         setError(res.error.message)
         return
       }
-      await revalidateCommunity(targetSlug, initial?.slug)
+      if (!res.data || res.data.length === 0) {
+        setError('Update was not saved (no matching record or admin session expired). Please refresh and sign in again.')
+        return
+      }
+      const reval = await revalidateCommunity(targetSlug, initial?.slug)
+      if (!reval.success) {
+        setError(`Saved to database, but live site refresh failed: ${reval.error || 'Please sign in again.'}`)
+        return
+      }
       await logAdminActivity(
         initial ? 'Updated Community Entry' : 'Created Community Entry',
         'community_entries',

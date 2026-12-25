@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getJournalArticles } from '@/lib/content'
 import { escapeCdata, escapeXml } from '@/lib/security'
 import { SITE_IDENTITY, getCanonicalUrl } from '@/lib/seo'
+import { stripHtmlToText } from '@/lib/utils'
 
 export const revalidate = 60
 
@@ -25,7 +26,7 @@ export async function GET() {
       <link>${escapeXml(itemUrl)}</link>
       <guid isPermaLink="true">${escapeXml(itemUrl)}</guid>
       <pubDate>${safeUtcDate(article.publishedDate)}</pubDate>
-      <description><![CDATA[${escapeCdata(article.excerpt)}]]></description>
+      <description><![CDATA[${escapeCdata(stripHtmlToText(article.excerpt))}]]></description>
       <author>${escapeXml(`contact@nestor.name.ng (${article.author || SITE_IDENTITY.name})`)}</author>
       <category>${escapeXml(article.category || 'Journal')}</category>
     </item>`

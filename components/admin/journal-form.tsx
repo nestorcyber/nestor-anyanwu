@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Clock, Eye } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { sanitizeSlugInput, slugify } from '@/lib/utils/slug'
+import { stripHtmlToText } from '@/lib/utils'
 import { calculateReadingTime } from '@/lib/content/reading-time'
 import ImageUpload from '@/components/admin/image-upload'
 import MarkdownEditor from '@/components/admin/markdown-editor'
@@ -102,10 +103,16 @@ export default function JournalForm({ initial }: Props) {
     setError('')
     const supabase = createClient()
     const targetSlug = slugify(slug) || slugify(title)
+    const plainExcerpt = excerpt
+      ? stripHtmlToText(excerpt)
+      : (() => {
+          const text = stripHtmlToText(content)
+          return text ? (text.length > 160 ? text.slice(0, 160).trim() + '…' : text) : ''
+        })()
     const payload = {
       title,
       slug: targetSlug,
-      excerpt: excerpt || (content ? content.slice(0, 160) + '…' : ''),
+      excerpt: plainExcerpt,
       cover_image: coverImage || null,
       category,
       tags: tags
@@ -119,31 +126,46 @@ export default function JournalForm({ initial }: Props) {
       published_date: publishedDate || new Date().toISOString().split('T')[0],
       author,
       seo_title: seoTitle || title,
-      seo_description: seoDescription || excerpt,
+      seo_description: stripHtmlToText(seoDescription) || plainExcerpt,
       content,
     }
 
+    type JournalSavePayload = Omit<typeof payload, 'scheduled_at'> & {
+      scheduled_at?: string | null
+    }
+
     try {
-      let res
-      if (initial?.id) {
-        res = await supabase.from('journal_articles').update(payload).eq('id', initial.id)
-      } else if (initial?.slug) {
-        res = await supabase.from('journal_articles').update(payload).eq('slug', initial.slug)
-      } else {
-        res = await supabase.from('journal_articles').insert(payload)
+      const saveArticle = async (body: JournalSavePayload) => {
+        if (initial?.id) {
+          const updated = await supabase
+            .from('journal_articles')
+            .update(body)
+            .eq('id', initial.id)
+            .select('id')
+          return updated
+        }
+        if (initial?.slug) {
+          const updated = await supabase
+            .from('journal_articles')
+            .update(body)
+            .eq('slug', initial.slug)
+            .select('id')
+          if (!updated.error && (!updated.data || updated.data.length === 0)) {
+            return supabase
+              .from('journal_articles')
+              .upsert(body, { onConflict: 'slug' })
+              .select('id')
+          }
+          return updated
+        }
+        return supabase.from('journal_articles').insert(body).select('id')
       }
 
-      if (res.error && initial) {
-        res = await supabase.from('journal_articles').upsert(payload, { onConflict: 'slug' })
-      }
+      let res = await saveArticle(payload)
 
       if (res.error && res.error.message.includes('scheduled_at')) {
-        delete (payload as Record<string, unknown>).scheduled_at
-        if (initial?.id) {
-          res = await supabase.from('journal_articles').update(payload).eq('id', initial.id)
-        } else {
-          res = await supabase.from('journal_articles').upsert(payload, { onConflict: 'slug' })
-        }
+        const { scheduled_at: _omitScheduledAt, ...fallbackPayload } = payload
+        res = await saveArticle(fallbackPayload)
       }
 
       if (res.error) {
@@ -151,7 +173,16 @@ export default function JournalForm({ initial }: Props) {
         return
       }
 
-      await revalidateJournal(targetSlug, initial?.slug)
+      if (!res.data || res.data.length === 0) {
+        setError('Update was not saved (no matching record or admin session expired). Please refresh and sign in again.')
+        return
+      }
+
+      const reval = await revalidateJournal(targetSlug, initial?.slug)
+      if (!reval.success) {
+        setError(`Saved to database, but live site refresh failed: ${reval.error || 'Please sign in again.'}`)
+        return
+      }
       await logAdminActivity(initial ? 'Updated Post' : 'Created Post', 'journal_articles', initial?.id || targetSlug, `Title: ${title}`)
 
       router.push('/admin/journal')
@@ -197,10 +228,16 @@ export default function JournalForm({ initial }: Props) {
       const baseSlug = slugify(slug) || slugify(title) || 'article'
       const copySlug = `${baseSlug}-copy-${Date.now().toString(36)}`
       const copyTitle = `${title} (Copy)`
+      const plainExcerpt = excerpt
+        ? stripHtmlToText(excerpt)
+        : (() => {
+            const text = stripHtmlToText(content)
+            return text ? (text.length > 160 ? text.slice(0, 160).trim() + '…' : text) : ''
+          })()
       const payload = {
         title: copyTitle,
         slug: copySlug,
-        excerpt: excerpt || (content ? content.slice(0, 160) + '…' : ''),
+        excerpt: plainExcerpt,
         cover_image: coverImage || null,
         category,
         tags: tags
@@ -213,7 +250,7 @@ export default function JournalForm({ initial }: Props) {
         published_date: publishedDate || new Date().toISOString().split('T')[0],
         author,
         seo_title: seoTitle ? `${seoTitle} (Copy)` : copyTitle,
-        seo_description: seoDescription || excerpt,
+        seo_description: stripHtmlToText(seoDescription) || plainExcerpt,
         content,
       }
 

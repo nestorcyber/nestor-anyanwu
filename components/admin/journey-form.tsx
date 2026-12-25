@@ -131,15 +131,25 @@ export default function JourneyForm({ initial, returnTo }: Props) {
       )
       const res =
         isRealUuid && initialId
-          ? await supabase.from('journey_items').update(payload).eq('id', initialId)
-          : await supabase.from('journey_items').insert(payload)
+          ? await supabase.from('journey_items').update(payload).eq('id', initialId).select('id')
+          : await supabase.from('journey_items').insert(payload).select('id')
 
       if (res.error) {
         setError(res.error.message)
         return
       }
-      await revalidateCommunity()
-      await revalidatePortfolio()
+      if (!res.data || res.data.length === 0) {
+        setError('Update was not saved (no matching record or admin session expired). Please refresh and sign in again.')
+        return
+      }
+      const [revalCommunity, revalPortfolio] = await Promise.all([
+        revalidateCommunity(),
+        revalidatePortfolio(),
+      ])
+      if (!revalCommunity.success || !revalPortfolio.success) {
+        setError(`Saved to database, but live site refresh failed: ${revalCommunity.error || revalPortfolio.error || 'Please sign in again.'}`)
+        return
+      }
       await logAdminActivity(
         initial ? (isMembership ? 'Updated Membership' : 'Updated Journey Milestone') : (isMembership ? 'Created Membership' : 'Created Journey Milestone'),
         'journey_items',

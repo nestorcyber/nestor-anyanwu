@@ -1,6 +1,7 @@
 import React from "react"
 import Image from "next/image"
 import type { JourneyItem } from "@/lib/content"
+import { stripHtmlToText } from "@/lib/utils"
 import { ExternalLink } from "lucide-react"
 import { FOLDER_THEMES } from "@/components/shared/folder-theme"
 
@@ -135,7 +136,7 @@ export default function ExperienceSplitCard({
       {/* Right Panel: Sleek Dark Surface with Description */}
       <div className="relative flex-1 flex flex-col justify-center p-6 sm:p-8 md:p-10 bg-[#0F172A] space-y-4">
         <p className="text-sm sm:text-[15px] md:text-base text-[#CBD5E1] leading-relaxed font-normal">
-          {item.description}
+          {stripHtmlToText(item.description)}
         </p>
 
         {showMetaFooter && item.details && item.details.length > 0 && (

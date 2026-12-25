@@ -5,6 +5,7 @@ import SectionContainer from "@/components/shared/section-container"
 import { ArrowUpRight, Search, FileText, Briefcase, Zap, Star, BookOpen, Users, History, Award } from "lucide-react"
 import { buildSearchIndex, searchInIndex } from "@/lib/search-index"
 import { buildPageMetadata } from "@/lib/seo"
+import { stripHtmlToText } from "@/lib/utils"
 
 export const revalidate = 3600
 
@@ -94,7 +95,7 @@ export default async function SearchPage({ searchParams }: Props) {
                       </h2>
 
                       <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-light line-clamp-2">
-                        {item.description}
+                        {stripHtmlToText(item.description)}
                       </p>
                     </div>
 

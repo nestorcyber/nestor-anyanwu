@@ -1,7 +1,7 @@
 import React from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, ArrowUpRight, Sparkles, Layers } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react"
 
 export interface FeaturedExperienceItem {
   id: string
@@ -46,17 +46,12 @@ export default function FeaturedExperiences({ experiences }: FeaturedExperiences
         
         {/* Editorial Section Header */}
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-2xl bg-[#0056D2]/10 border border-[#0056D2]/20 text-[#0056D2] text-xs font-mono font-bold tracking-wider uppercase">
-            <Layers className="w-3.5 h-3.5 text-[#0056D2]" />
-            <span>Curated Volunteer Archive</span>
-          </div>
-
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-foreground tracking-tight font-heading leading-tight">
             Featured Volunteer <span className="text-[#0056D2]">Experiences</span>
           </h2>
 
           <p className="text-sm sm:text-base text-slate-600 dark:text-muted-foreground font-normal leading-relaxed text-center max-w-2xl">
-            A curated portfolio of grassroots leadership, developer advocacy, and technical event production across universities, developer ecosystems, and tech summits.
+            Grassroots leadership, advocacy, and tech event work.
           </p>
 
           <div className="w-16 h-1 bg-[#0056D2] rounded-2xl" />

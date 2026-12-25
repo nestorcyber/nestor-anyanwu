@@ -8,6 +8,7 @@ import {
   getServices,
   getSkillGroups,
 } from "@/lib/content"
+import { stripHtmlToText } from "@/lib/utils"
 
 export interface SearchResult {
   id: string
@@ -144,7 +145,7 @@ export async function getSearchIndex(): Promise<SearchResult[]> {
     return {
       id: `journey-${j.id}`,
       title: `${j.title} | ${j.organization}`,
-      description: `${j.description} (${j.date})`,
+      description: `${stripHtmlToText(j.description)} (${j.date})`,
       category: isMembership ? "Membership" : "Experience",
       href: isMembership ? "/memberships" : "/experience",
       keywords: [
@@ -177,7 +178,7 @@ export async function getSearchIndex(): Promise<SearchResult[]> {
   const communityEntries: SearchResult[] = communityEntriesList.map((c) => ({
     id: `community-${c.slug}`,
     title: `${c.organization} | ${c.role}`,
-    description: c.description || `${c.organization} community impact and leadership role.`,
+    description: stripHtmlToText(c.description) || `${c.organization} community impact and leadership role.`,
     category: "Community" as const,
     href: `/community/${c.slug}`,
     keywords: [c.organization.toLowerCase(), c.role.toLowerCase(), ...(c.tags || []).map((t) => t.toLowerCase())],

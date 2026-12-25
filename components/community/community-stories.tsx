@@ -2,6 +2,7 @@ import React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight, Calendar } from "lucide-react"
+import { stripHtmlToText } from "@/lib/utils"
 
 export interface CommunityStoryItem {
   id: string
@@ -113,7 +114,7 @@ export default function CommunityStories({ stories = DEFAULT_STORIES }: Communit
                     </h3>
 
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-muted-foreground leading-relaxed font-normal line-clamp-3">
-                      {story.excerpt}
+                      {stripHtmlToText(story.excerpt)}
                     </p>
                   </div>
                 </div>

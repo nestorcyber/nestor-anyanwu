@@ -82,15 +82,14 @@ export default function PortfolioForm({ initial }: Props) {
     try {
       let res
       if (initial?.id) {
-        res = await supabase.from('portfolio_projects').update(payload).eq('id', initial.id)
+        res = await supabase.from('portfolio_projects').update(payload).eq('id', initial.id).select('id')
       } else if (initial?.slug) {
-        res = await supabase.from('portfolio_projects').update(payload).eq('slug', initial.slug)
+        res = await supabase.from('portfolio_projects').update(payload).eq('slug', initial.slug).select('id')
+        if (!res.error && (!res.data || res.data.length === 0)) {
+          res = await supabase.from('portfolio_projects').upsert(payload, { onConflict: 'slug' }).select('id')
+        }
       } else {
-        res = await supabase.from('portfolio_projects').insert(payload)
-      }
-
-      if (res.error && initial) {
-        res = await supabase.from('portfolio_projects').upsert(payload, { onConflict: 'slug' })
+        res = await supabase.from('portfolio_projects').insert(payload).select('id')
       }
 
       if (res.error) {
@@ -98,7 +97,16 @@ export default function PortfolioForm({ initial }: Props) {
         return
       }
 
-      await revalidatePortfolio(targetSlug)
+      if (!res.data || res.data.length === 0) {
+        setError('Update was not saved (no matching record or admin session expired). Please refresh and sign in again.')
+        return
+      }
+
+      const reval = await revalidatePortfolio(targetSlug, initial?.slug)
+      if (!reval.success) {
+        setError(`Saved to database, but live site refresh failed: ${reval.error || 'Please sign in again.'}`)
+        return
+      }
       await logAdminActivity(initial ? 'Updated Project' : 'Created Project', 'portfolio_projects', initial?.id || targetSlug, `Title: ${title}`)
 
       router.push('/admin/portfolio')

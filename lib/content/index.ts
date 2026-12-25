@@ -15,6 +15,7 @@ import {
 } from '@/lib/data'
 
 import { getOptimizedImageUrl } from '@/lib/cloudinary'
+import { stripHtmlToText } from '@/lib/utils'
 
 const PLACEHOLDER = '/placeholder.svg'
 
@@ -296,7 +297,7 @@ function mapJournal(row: Tables<'journal_articles'>): JournalArticle {
     id: row.id,
     slug: row.slug,
     title: row.title,
-    excerpt: row.excerpt,
+    excerpt: stripHtmlToText(row.excerpt),
     coverImage: getOptimizedImageUrl(row.cover_image || PLACEHOLDER, { width: 1200 }),
     category: row.category,
     tags: row.tags ?? [],
@@ -306,7 +307,7 @@ function mapJournal(row: Tables<'journal_articles'>): JournalArticle {
     lastUpdated: row.last_updated,
     author: row.author,
     seoTitle: row.seo_title,
-    seoDescription: row.seo_description,
+    seoDescription: row.seo_description ? stripHtmlToText(row.seo_description) : null,
     content: row.content,
     readingTimeMinutes: reading.minutes,
     wordCount: reading.wordCount,
@@ -318,7 +319,7 @@ function mapPortfolio(row: Tables<'portfolio_projects'>): PortfolioProject {
     id: row.id,
     slug: row.slug,
     title: row.title,
-    shortDescription: row.short_description,
+    shortDescription: stripHtmlToText(row.short_description),
     coverImage: getOptimizedImageUrl(row.cover_image || PLACEHOLDER, { width: 1200 }),
     gallery: (row.gallery ?? [])
       .filter(Boolean)
@@ -422,7 +423,7 @@ async function fetchJournalArticles(): Promise<JournalArticle[]> {
 export const getJournalArticles = unstable_cache(
   fetchJournalArticles,
   ['journal-articles'],
-  { revalidate: 3600, tags: ['journal'] }
+  { revalidate: 300, tags: ['journal'] }
 )
 
 function normalizeSlugParam(rawSlug: string): string {
@@ -462,11 +463,9 @@ async function fetchJournalArticleBySlug(slug: string): Promise<JournalArticle |
   )
 }
 
-export const getJournalArticleBySlug = unstable_cache(
-  fetchJournalArticleBySlug,
-  ['journal-article-by-slug'],
-  { revalidate: 3600, tags: ['journal'] }
-)
+export async function getJournalArticleBySlug(slug: string): Promise<JournalArticle | null> {
+  return fetchJournalArticleBySlug(slug)
+}
 
 async function fetchPortfolioProjects(): Promise<PortfolioProject[]> {
   const supabase = db()
@@ -525,7 +524,7 @@ async function fetchPortfolioProjects(): Promise<PortfolioProject[]> {
 export const getPortfolioProjects = unstable_cache(
   fetchPortfolioProjects,
   ['portfolio-projects'],
-  { revalidate: 3600, tags: ['portfolio'] }
+  { revalidate: 300, tags: ['portfolio'] }
 )
 
 async function fetchPortfolioProjectBySlug(slug: string): Promise<PortfolioProject | null> {
@@ -556,11 +555,9 @@ async function fetchPortfolioProjectBySlug(slug: string): Promise<PortfolioProje
   )
 }
 
-export const getPortfolioProjectBySlug = unstable_cache(
-  fetchPortfolioProjectBySlug,
-  ['portfolio-project-by-slug'],
-  { revalidate: 3600, tags: ['portfolio'] }
-)
+export async function getPortfolioProjectBySlug(slug: string): Promise<PortfolioProject | null> {
+  return fetchPortfolioProjectBySlug(slug)
+}
 
 export async function getProjectItems(): Promise<ProjectItem[]> {
   const projects = await getPortfolioProjects()
@@ -624,7 +621,7 @@ async function fetchCommunityEntries(): Promise<CommunityEntry[]> {
 export const getCommunityEntries = unstable_cache(
   fetchCommunityEntries,
   ['community-entries'],
-  { revalidate: 3600, tags: ['community'] }
+  { revalidate: 300, tags: ['community'] }
 )
 
 async function fetchCommunityEntryBySlug(slug: string): Promise<CommunityEntry | null> {
@@ -654,11 +651,9 @@ async function fetchCommunityEntryBySlug(slug: string): Promise<CommunityEntry |
   )
 }
 
-export const getCommunityEntryBySlug = unstable_cache(
-  fetchCommunityEntryBySlug,
-  ['community-entry-by-slug'],
-  { revalidate: 3600, tags: ['community'] }
-)
+export async function getCommunityEntryBySlug(slug: string): Promise<CommunityEntry | null> {
+  return fetchCommunityEntryBySlug(slug)
+}
 
 async function fetchJourneyItems(): Promise<JourneyItem[]> {
   const supabase = db()
@@ -677,7 +672,7 @@ async function fetchJourneyItems(): Promise<JourneyItem[]> {
           organization: row.organization,
           role: row.role || undefined,
           date: row.date_label,
-          description: row.description,
+          description: stripHtmlToText(row.description),
           type: row.type,
           details: row.details ?? [],
           images: row.images ?? [],
@@ -705,7 +700,7 @@ async function fetchJourneyItems(): Promise<JourneyItem[]> {
 export const getJourneyItems = unstable_cache(
   fetchJourneyItems,
   ['journey-items'],
-  { revalidate: 3600, tags: ['portfolio', 'community', 'journey'] }
+  { revalidate: 300, tags: ['portfolio', 'community', 'journey'] }
 )
 
 export async function getMemberships(): Promise<JourneyItem[]> {
@@ -726,7 +721,7 @@ async function fetchPortfolioStats(): Promise<PortfolioStat[]> {
         return data.map((row) => ({
           value: row.value,
           label: row.label,
-          description: row.description || undefined,
+          description: row.description ? stripHtmlToText(row.description) : undefined,
         }))
       }
     } catch {
@@ -740,7 +735,7 @@ async function fetchPortfolioStats(): Promise<PortfolioStat[]> {
 export const getPortfolioStats = unstable_cache(
   fetchPortfolioStats,
   ['portfolio-stats'],
-  { revalidate: 3600, tags: ['portfolio', 'stats'] }
+  { revalidate: 300, tags: ['portfolio', 'stats'] }
 )
 
 async function fetchServices(): Promise<ServiceItem[]> {
@@ -763,7 +758,7 @@ async function fetchServices(): Promise<ServiceItem[]> {
         dbServices = data.map((row) => ({
           id: row.id || row.slug,
           title: row.title,
-          description: row.description,
+          description: stripHtmlToText(row.description),
           iconName: row.icon_name || 'Code',
           ctaText: row.cta_text || 'Learn more',
           ctaHref: row.cta_href || '/contact',
@@ -784,7 +779,7 @@ async function fetchServices(): Promise<ServiceItem[]> {
 export const getServices = unstable_cache(
   fetchServices,
   ['services'],
-  { revalidate: 3600, tags: ['portfolio', 'services'] }
+  { revalidate: 300, tags: ['portfolio', 'services'] }
 )
 
 async function fetchSkillGroups(): Promise<SkillGroup[]> {
@@ -822,7 +817,7 @@ async function fetchSkillGroups(): Promise<SkillGroup[]> {
 export const getSkillGroups = unstable_cache(
   fetchSkillGroups,
   ['skill-groups'],
-  { revalidate: 3600, tags: ['portfolio', 'skills'] }
+  { revalidate: 300, tags: ['portfolio', 'skills'] }
 )
 
 async function fetchCertifications(): Promise<CertificationItem[]> {
@@ -846,7 +841,7 @@ async function fetchCertifications(): Promise<CertificationItem[]> {
             date: row.date_label || row.date || '',
             credentialUrl: row.credential_url || fallback?.credentialUrl,
             credentialId: row.credential_id || fallback?.credentialId,
-            description: row.description || fallback?.description,
+            description: (row.description || fallback?.description) ? stripHtmlToText(row.description || fallback?.description) : undefined,
             skills: row.skills || fallback?.skills,
             image: row.image_url || row.image || fallback?.image,
           }
@@ -863,7 +858,7 @@ async function fetchCertifications(): Promise<CertificationItem[]> {
 export const getCertifications = unstable_cache(
   fetchCertifications,
   ['certifications'],
-  { revalidate: 3600, tags: ['portfolio', 'certifications'] }
+  { revalidate: 300, tags: ['portfolio', 'certifications'] }
 )
 
 export type GalleryItem = {
@@ -902,7 +897,7 @@ async function fetchStandaloneGalleryImages(): Promise<GalleryItem[]> {
         return data.map((row: any) => ({
           id: row.id,
           title: row.title || null,
-          caption: row.caption || null,
+          caption: row.caption ? stripHtmlToText(row.caption) : null,
           altText: row.alt || row.title || null,
           imageUrl: getOptimizedImageUrl(row.image_url, { width: 1400, quality: 'auto' }),
           cloudinaryPublicId: row.cloudinary_public_id || null,
@@ -951,7 +946,7 @@ async function fetchStandaloneGalleryImages(): Promise<GalleryItem[]> {
 export const getStandaloneGalleryImages = unstable_cache(
   fetchStandaloneGalleryImages,
   ['gallery-images'],
-  { revalidate: 3600, tags: ['gallery', 'community'] }
+  { revalidate: 300, tags: ['gallery', 'community'] }
 )
 
 export function isImageInCategory(
@@ -1044,7 +1039,7 @@ async function fetchBrandPartners(): Promise<BrandPartner[]> {
 export const getBrandPartners = unstable_cache(
   fetchBrandPartners,
   ['brand-partners'],
-  { revalidate: 3600, tags: ['portfolio', 'brands'] }
+  { revalidate: 300, tags: ['portfolio', 'brands'] }
 )
 
 async function fetchSiteSettings(): Promise<SiteSettings> {
@@ -1083,5 +1078,5 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
 export const getSiteSettings = unstable_cache(
   fetchSiteSettings,
   ['site-settings'],
-  { revalidate: 3600, tags: ['site-settings'] }
+  { revalidate: 300, tags: ['site-settings'] }
 )

@@ -100,7 +100,7 @@ export default function ContributionPillars() {
             How I <span className="text-[#0056D2]">Contribute</span>
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground font-normal leading-relaxed text-center max-w-2xl">
-            The core functional units where I deploy hands-on execution during tech conferences, student computing leadership, hackathons, and community summits.
+            Hands-on roles across conferences, hackathons, and summits.
           </p>
           <div className="w-14 h-1 bg-[#0056D2] rounded-2xl mt-2" />
         </div>
@@ -119,8 +119,8 @@ export default function ContributionPillars() {
                 <div className="space-y-4">
                   {/* Top Row: Icon and Unit Number */}
                   <div className="flex items-center justify-between">
-                    <div className="w-12 h-12 rounded-2xl bg-[#0B1C2C] dark:bg-secondary text-[#0056D2] flex items-center justify-center shadow-md border border-[#0056D2]/30 transition-transform duration-300 group-hover:scale-105 group-hover:border-[#0056D2]">
-                      <Icon className="w-6 h-6 stroke-[2]" />
+                    <div className="w-12 h-12 rounded-2xl bg-[#0B1C2C] text-white flex items-center justify-center shadow-md border border-[#0056D2]/30 transition-transform duration-300 group-hover:scale-105 group-hover:border-[#0056D2]">
+                      <Icon className="w-6 h-6 stroke-[2] text-white" />
                     </div>
 
                     <span className="font-mono text-xs font-bold text-slate-500 dark:text-muted-foreground tracking-wider">

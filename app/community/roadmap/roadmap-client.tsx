@@ -19,6 +19,7 @@ import {
   Maximize2,
 } from "lucide-react"
 import type { CommunityEntry } from "@/lib/content"
+import { stripHtmlToText } from "@/lib/utils"
 import Footer from "@/components/footer"
 import CommunityCTA from "@/components/community/community-cta"
 import Lightbox from "@/components/shared/lightbox"
@@ -314,7 +315,7 @@ export default function RoadmapClient({ entries }: RoadmapClientProps) {
 
                           {/* Description */}
                           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-normal">
-                            {item.description}
+                            {stripHtmlToText(item.description)}
                           </p>
 
                           {/* Key Deliverables / Achievements */}

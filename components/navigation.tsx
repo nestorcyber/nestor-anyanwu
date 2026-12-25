@@ -185,10 +185,10 @@ export default function Navigation() {
         )}
       </AnimatePresence>
 
-      {/* ─── FLOATING ISLAND CAPSULE HEADER + DYNAMIC DROPDOWN DRAWER ─── */}
-      <header className="fixed top-3 sm:top-5 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-3xl">
-        {/* Top Floating Bar (z-50 so drawer emerges smoothly from UNDER this bar) */}
-        <div className="relative z-50 bg-white/90 dark:bg-[#020617]/90 backdrop-blur-xl border border-slate-200/90 dark:border-[#1E293B] shadow-xl rounded-2xl px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3 sm:gap-5">
+      {/* ─── TOP SCREEN NOTCH HEADER + DYNAMIC DROPDOWN DRAWER ─── */}
+      <header className="fixed top-0 left-1/2 -translate-x-1/2 z-50 w-[74%] sm:w-[86%] md:w-[90%] max-w-3xl">
+        {/* Top Notch Bar (Flush to viewport top with straight sides and rounded bottom corners) */}
+        <div className="relative z-50 bg-white dark:bg-[#020617] border-x border-b border-slate-200/90 dark:border-[#1E293B] shadow-xl rounded-b-2xl rounded-t-none px-3.5 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-5">
           {/* LEFT: Brand Wordmark */}
           <Link
             href="/"

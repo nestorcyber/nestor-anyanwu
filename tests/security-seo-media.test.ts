@@ -20,6 +20,7 @@ import {
   getCanonicalUrl,
 } from '../lib/seo'
 import { slugify } from '../lib/utils/slug'
+import { stripHtmlToText } from '../lib/utils'
 
 describe('sanitizeArticleHtml', () => {
   it('strips script tags and inline event handlers', () => {
@@ -172,5 +173,15 @@ describe('SEO & slug helpers', () => {
   it('slugifies titles consistently', () => {
     expect(slugify('Hello, World! 2026')).toBe('hello-world-2026')
     expect(slugify('  Multiple---Spaces  ')).toBe('multiple-spaces')
+  })
+
+  it('strips rich-text HTML tags and decodes common entities for plain-text cards', () => {
+    expect(
+      stripHtmlToText('<p>Directing ICT&nbsp;initiatives.</p><p><strong></strong>Empowering &amp; mentoring students.</p>')
+    ).toBe('Directing ICT initiatives. Empowering & mentoring students.')
+    expect(stripHtmlToText('<p></p><p><span style="font-size: 1rem;">Hello&nbsp;&quot;world&quot;</span></p>')).toBe(
+      'Hello "world"'
+    )
+    expect(stripHtmlToText(null)).toBe('')
   })
 })

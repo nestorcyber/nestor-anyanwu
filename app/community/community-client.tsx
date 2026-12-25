@@ -5,6 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import Footer from "@/components/footer"
 import { Calendar, Users, Award, ArrowUpRight, Mail } from "lucide-react"
+import { stripHtmlToText } from "@/lib/utils"
 
 export type CommunityEvent = {
   id: string
@@ -291,7 +292,7 @@ function EventCard({
           </p>
 
           <p className="text-xs text-muted-foreground font-light leading-relaxed line-clamp-2">
-            {event.description}
+            {stripHtmlToText(event.description)}
           </p>
 
           {event.tags && event.tags.length > 0 && (

@@ -10,6 +10,9 @@ export function createPublicClient() {
   if (!cachedPublicClient) {
     cachedPublicClient = createClient<Database>(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+      },
     })
   }
   return cachedPublicClient

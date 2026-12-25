@@ -2,6 +2,7 @@ import React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Sparkles } from "lucide-react"
+import { stripHtmlToText } from "@/lib/utils"
 
 export interface ArticleCardProps {
   title: string
@@ -57,7 +58,7 @@ export default function ArticleCard({
 
           {summary && (
             <p className="text-[13px] sm:text-[13.5px] text-slate-600 dark:text-muted-foreground font-normal leading-relaxed line-clamp-2 pt-0.5">
-              {summary}
+              {stripHtmlToText(summary)}
             </p>
           )}
         </div>

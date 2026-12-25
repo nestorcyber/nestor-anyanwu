@@ -4,6 +4,7 @@ import { useState, useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Search } from "lucide-react"
+import { stripHtmlToText } from "@/lib/utils"
 import ArticleCard from "@/components/shared/article-card"
 
 export interface JournalArticleItem {
@@ -97,7 +98,7 @@ export default function JournalClient({ articles }: JournalClientProps) {
       const matchesSearch =
         !query ||
         article.title.toLowerCase().includes(query) ||
-        article.excerpt.toLowerCase().includes(query) ||
+        stripHtmlToText(article.excerpt).toLowerCase().includes(query) ||
         article.tags.some((t) => t.toLowerCase().includes(query)) ||
         article.category.toLowerCase().includes(query)
 
@@ -146,7 +147,7 @@ export default function JournalClient({ articles }: JournalClientProps) {
                     </h3>
 
                     <p className="text-xs text-muted-foreground font-normal line-clamp-2 leading-relaxed">
-                      {article.excerpt}
+                      {stripHtmlToText(article.excerpt)}
                     </p>
                   </div>
 

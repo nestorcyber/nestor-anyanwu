@@ -2,6 +2,7 @@ import React from "react"
 import Image from "next/image"
 import { ShieldCheck, Globe, Cpu, Network, Award } from "lucide-react"
 import type { JourneyItem } from "@/lib/content"
+import { stripHtmlToText } from "@/lib/utils"
 
 export interface MembershipCardItem {
   id: string
@@ -231,7 +232,7 @@ export function mapJourneyToMembership(item: JourneyItem): MembershipCardItem {
     organization: org,
     role: role,
     date: item.date || "2025 - Present",
-    description: item.description,
+    description: stripHtmlToText(item.description),
     focus: details,
     logo: logo,
     image: logo,

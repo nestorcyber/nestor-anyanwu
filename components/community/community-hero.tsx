@@ -124,7 +124,7 @@ export default function CommunityHero({ photos = [], entries = [] }: CommunityHe
   return (
     <section
       ref={sectionRef}
-      className="relative w-full h-screen min-h-screen h-[100dvh] min-h-[100dvh] flex flex-col justify-between overflow-hidden bg-slate-950 text-white pt-24 sm:pt-28 md:pt-32 pb-0 border-b border-border/40"
+      className="relative w-full h-screen min-h-screen h-[100dvh] min-h-[100dvh] flex flex-col justify-between overflow-hidden bg-slate-950 text-white pt-20 sm:pt-24 md:pt-28 pb-0 border-b border-border/40"
     >
       {/* 1. Full Hero Background Image (Edge-to-Edge) */}
       <Image
@@ -142,8 +142,8 @@ export default function CommunityHero({ photos = [], entries = [] }: CommunityHe
       <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-black/60 pointer-events-none" />
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[650px] h-[350px] bg-[#0056D2]/15 rounded-full blur-3xl pointer-events-none" />
 
-      {/* 2. Top / Center Hero Headline & Content */}
-      <div className="site-container relative z-20 text-center space-y-3 sm:space-y-5 max-w-4xl mx-auto pt-2 sm:pt-4">
+      {/* 2. Centered Hero Headline & Content */}
+      <div className="site-container relative z-20 text-center space-y-3 sm:space-y-5 max-w-4xl mx-auto my-auto py-4">
         {/* Main Headline */}
         <h1
           data-community-hero-text
@@ -167,15 +167,15 @@ export default function CommunityHero({ photos = [], entries = [] }: CommunityHe
         </p>
       </div>
 
-      {/* 3. Bottom Polaroid Fanned Image Array (Nested directly into the bottom so the lower half is submerged) */}
-      <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 z-20 mt-auto translate-y-5 sm:translate-y-7 md:translate-y-9">
+      {/* 3. Bottom Polaroid Fanned Image Array (Nested deep enough that bottom stays tucked even on hover) */}
+      <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8 z-20 translate-y-6 sm:translate-y-8 md:translate-y-10">
         {/* Fanned Card Row */}
         <div className="flex items-end justify-center -space-x-4 sm:-space-x-8 md:-space-x-12 lg:-space-x-14">
           {showcaseCards.map((card, idx) => (
             <div
               key={idx}
               data-community-polaroid
-              className={`relative ${card.zIndex} ${card.rotation} ${card.marginTop} ${card.hideOnMobile} transition-all duration-500 ease-out hover:z-40 hover:scale-105 hover:-translate-y-4 cursor-pointer group`}
+              className={`relative ${card.zIndex} ${card.rotation} ${card.marginTop} ${card.hideOnMobile} transition-all duration-500 ease-out hover:z-40 hover:scale-[1.03] hover:-translate-y-2.5 cursor-pointer group`}
             >
               {/* Taller Portrait Card with Sharp Edges and Thin Crisp Stroke */}
               <div className="w-[155px] xs:w-[185px] sm:w-[215px] md:w-[250px] lg:w-[280px] aspect-[9/13.5] bg-white p-1 sm:p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.6)] border border-white/90 transition-all duration-300">
@@ -195,8 +195,8 @@ export default function CommunityHero({ photos = [], entries = [] }: CommunityHe
           ))}
         </div>
 
-        {/* Bottom Seamless Gradient Fade */}
-        <div className="absolute bottom-0 left-0 right-0 h-16 sm:h-24 md:h-32 bg-gradient-to-t from-background via-background/80 to-transparent pointer-events-none z-30" />
+        {/* Subtle Bottom Edge Fade */}
+        <div className="absolute bottom-0 left-0 right-0 h-6 sm:h-8 md:h-10 bg-gradient-to-t from-background/60 to-transparent pointer-events-none z-30" />
       </div>
     </section>
   )

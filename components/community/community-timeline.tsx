@@ -2,6 +2,7 @@ import React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import type { JourneyItem } from "@/lib/content"
+import { stripHtmlToText } from "@/lib/utils"
 import {
   Calendar,
   HeartHandshake,
@@ -242,7 +243,7 @@ export default function CommunityTimeline({ timeline = DEFAULT_TIMELINE }: Commu
 
                       {/* Description */}
                       <p className="text-xs sm:text-sm text-slate-600 dark:text-muted-foreground leading-relaxed font-normal">
-                        {item.description}
+                        {stripHtmlToText(item.description)}
                       </p>
 
                       {/* Details / Skills Tag Chips */}
