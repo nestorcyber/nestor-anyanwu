@@ -164,7 +164,7 @@ export default function GalleryPageClient({
           </div>
         </section>
 
-        {/* Clean 3-Column Editorial Grid Gallery Container */}
+        {/* Clean 4-Column Landscape Grid Gallery Container */}
         <div className="site-container w-full">
           {processedImages.length === 0 ? (
             <div className="text-center py-20 border border-dashed border-border/70 rounded-2xl bg-card/40 max-w-md mx-auto p-8 space-y-3">
@@ -177,8 +177,8 @@ export default function GalleryPageClient({
               </p>
             </div>
           ) : (
-            /* Responsive 3-Column Uniform Grid with Tight Hairline Gaps */
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-1 sm:gap-1.5">
+            /* Responsive 4-Column Uniform Landscape Grid */
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
               {processedImages.map((item) => {
                 const hasVideo = Boolean(item.videoDuration || item.videoUrl)
 

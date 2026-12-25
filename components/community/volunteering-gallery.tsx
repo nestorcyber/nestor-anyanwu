@@ -28,7 +28,7 @@ export default function VolunteeringGallery({ photos }: { photos?: GalleryPhoto[
   const validPhotos = (photos ?? []).filter(
     (p) => p.imageUrl && p.imageUrl.trim().length > 0 && !p.imageUrl.includes("placeholder")
   )
-  const displayPhotos = validPhotos.slice(0, 6)
+  const displayPhotos = validPhotos.slice(0, 8)
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const [, setImageErrorMap] = useState<Record<string, boolean>>({})
@@ -77,8 +77,8 @@ export default function VolunteeringGallery({ photos }: { photos?: GalleryPhoto[
           <div className="w-14 h-1 bg-[#0056D2] rounded-2xl mt-2" />
         </div>
 
-        {/* Clean 3-Column Uniform Grid with Tight Hairline Gaps */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-1 sm:gap-1.5">
+        {/* Clean 4-Column Landscape Grid */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
           {displayPhotos.map((photo, index) => {
             const currentSrc = photo.imageUrl
 
@@ -93,7 +93,7 @@ export default function VolunteeringGallery({ photos }: { photos?: GalleryPhoto[
                   alt={photo.title}
                   fill
                   className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  sizes="(max-width: 768px) 50vw, 420px"
+                  sizes="(max-width: 1024px) 50vw, 25vw"
                   onError={() => {
                     setImageErrorMap((prev) => ({ ...prev, [photo.id || String(index)]: true }))
                   }}

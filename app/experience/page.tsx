@@ -1,9 +1,10 @@
 import { Metadata } from "next"
+import Link from "next/link"
 import Footer from "@/components/footer"
 import PortfolioCTA from "@/components/portfolio/portfolio-cta"
 import ExperienceClient from "@/components/experience/experience-client"
 import { getJourneyItems } from "@/lib/content"
-import { Briefcase } from "lucide-react"
+import { ArrowUpRight, Briefcase } from "lucide-react"
 import JsonLd from "@/components/seo/json-ld"
 import { SITE_IDENTITY, buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo"
 
@@ -71,6 +72,65 @@ export default async function ExperiencePage() {
 
           {/* Interactive Filterable Timeline Content */}
           <ExperienceClient initialItems={journeyTimeline} />
+
+          {/* Explore More Navigation */}
+          <section className="w-full border-t border-border/70 bg-card/30 py-12 md:py-16">
+            <div className="site-container space-y-6">
+              <div className="space-y-2">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight font-heading">
+                  Explore <span className="text-[#0056D2]">More</span>
+                </h2>
+                <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
+                  Continue exploring my verified certifications, professional memberships, shipped projects, and community impact.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  {
+                    title: "Certifications",
+                    description:
+                      "Verified licenses, technical accreditations, and professional credentials.",
+                    href: "/certifications",
+                  },
+                  {
+                    title: "Memberships",
+                    description:
+                      "Industry councils, computing societies, and professional affiliations.",
+                    href: "/memberships",
+                  },
+                  {
+                    title: "Projects",
+                    description:
+                      "Software applications, web platforms, AI tools, and design deliverables.",
+                    href: "/projects",
+                  },
+                  {
+                    title: "Community",
+                    description:
+                      "Developer relations, volunteering, mentorship, and campus tech advocacy.",
+                    href: "/community",
+                  },
+                ].map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="group rounded-2xl border border-border bg-card p-6 flex flex-col justify-between gap-2 hover:border-[#0056D2]/50 transition-colors"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="text-base font-bold text-foreground font-heading group-hover:text-[#0056D2] dark:group-hover:text-[#60A5FA] transition-colors">
+                        {item.title}
+                      </h3>
+                      <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-[#0056D2] dark:group-hover:text-[#60A5FA] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 mt-0.5" />
+                    </div>
+                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                      {item.description}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
 
           {/* Experience CTA */}
           <PortfolioCTA

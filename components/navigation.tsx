@@ -46,7 +46,7 @@ function AppearanceModeRow({
 }) {
   return (
     <div className={`items-center justify-between ${className}`}>
-      <span className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
+      <span className="text-xs font-mono font-bold text-muted-foreground">
         Appearance Mode
       </span>
       <motion.button
@@ -54,7 +54,7 @@ function AppearanceModeRow({
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.96 }}
         onClick={onToggle}
-        className="px-4 py-2 rounded-2xl border border-border/80 bg-card text-foreground font-bold text-xs uppercase tracking-wider flex items-center gap-2.5 shadow-2xs hover:border-[#0056D2] transition-colors cursor-pointer"
+        className="px-4 py-2 rounded-2xl border border-border/80 bg-card text-foreground font-bold text-xs flex items-center gap-2.5 shadow-2xs hover:border-[#0056D2] transition-colors cursor-pointer"
         aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       >
         {isDark ? (
@@ -206,7 +206,7 @@ export default function Navigation() {
             </motion.span>
           </Link>
 
-          {/* CENTER: Desktop Navigation Links (ALL CAPS and bold per AGENTS.md) */}
+          {/* CENTER: Desktop Navigation Links (Title Case and bold) */}
           <nav className="hidden md:flex items-center gap-1 lg:gap-2" aria-label="Primary navigation">
             {desktopNavItems.map((item) => {
               const isActive =
@@ -220,7 +220,7 @@ export default function Navigation() {
                   href={item.href}
                   onClick={() => setIsOpen(false)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`group relative px-3 py-1.5 text-xs lg:text-[13px] font-bold uppercase tracking-wider transition-colors duration-200 rounded-2xl ${
+                  className={`group relative px-3 py-1.5 text-[13px] lg:text-sm font-bold transition-colors duration-200 rounded-2xl ${
                     isActive
                       ? "text-[#0056D2] dark:text-[#60A5FA]"
                       : "text-foreground hover:text-[#0056D2] dark:hover:text-[#60A5FA]"
@@ -230,14 +230,6 @@ export default function Navigation() {
                     text={item.label}
                     duplicateClassName={isActive ? "text-[#0044a8]" : "text-[#0056D2]"}
                   />
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-active-indicator"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#0056D2]"
-                      aria-hidden="true"
-                    />
-                  )}
                 </Link>
               )
             })}
@@ -310,7 +302,7 @@ export default function Navigation() {
                           href={item.href}
                           onClick={() => setIsOpen(false)}
                           aria-current={isActive ? "page" : undefined}
-                          className={`group flex items-center justify-between py-3.5 font-bold uppercase text-xl lg:text-2xl tracking-wider transition-colors cursor-pointer ${
+                          className={`group flex items-center justify-between py-3.5 font-bold text-xl lg:text-2xl tracking-tight transition-colors cursor-pointer ${
                             isActive
                               ? "text-[#0056D2] dark:text-[#60A5FA]"
                               : "text-foreground hover:text-[#0056D2] dark:hover:text-[#60A5FA]"
@@ -353,7 +345,7 @@ export default function Navigation() {
                           href={item.href}
                           onClick={() => setIsOpen(false)}
                           aria-current={isActive ? "page" : undefined}
-                          className={`flex items-center justify-between py-2.5 text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                          className={`flex items-center justify-between py-2.5 text-sm font-bold transition-colors cursor-pointer ${
                             isActive
                               ? "text-[#0056D2] dark:text-[#60A5FA]"
                               : "text-foreground hover:text-[#0056D2] dark:hover:text-[#60A5FA]"
