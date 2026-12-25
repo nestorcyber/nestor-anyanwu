@@ -1,15 +1,28 @@
 import type { Metadata } from "next"
 import { getSocialShareImageUrl } from "@/lib/cloudinary"
 
+function normalizeCanonicalOrigin(raw: string): string {
+  const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`
+  try {
+    const parsed = new URL(withProtocol)
+    if (parsed.hostname.toLowerCase() === "nestor.name.ng") {
+      parsed.protocol = "https:"
+      parsed.hostname = "www.nestor.name.ng"
+    }
+    return parsed.origin
+  } catch {
+    return withProtocol.replace(/\/+$/, "")
+  }
+}
+
 function resolveSiteOrigin(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim()
   if (explicit) {
-    return explicit.replace(/\/+$/, "")
+    return normalizeCanonicalOrigin(explicit)
   }
   const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
   if (vercelProd) {
-    const withProtocol = /^https?:\/\//i.test(vercelProd) ? vercelProd : `https://${vercelProd}`
-    return withProtocol.replace(/\/+$/, "")
+    return normalizeCanonicalOrigin(vercelProd)
   }
   return "https://www.nestor.name.ng"
 }
@@ -150,6 +163,7 @@ export function buildPageMetadata({
       card: "summary_large_image",
       title: fullSocialTitle,
       description,
+      site: SITE_IDENTITY.twitterHandle,
       creator: SITE_IDENTITY.twitterHandle,
       images: [resolvedImage],
     },
@@ -165,7 +179,7 @@ export function buildWebSiteJsonLd() {
     "@type": "WebSite",
     "@id": WEBSITE_SCHEMA_ID,
     name: SITE_IDENTITY.name,
-    alternateName: [SITE_IDENTITY.alternateName, "Nestor"],
+    alternateName: SITE_IDENTITY.alternateName,
     url: SITE_IDENTITY.homepageUrl,
     description: SITE_IDENTITY.defaultDescription,
     inLanguage: "en",
@@ -197,12 +211,6 @@ export function buildPersonJsonLd() {
     alumniOf: {
       "@type": "EducationalOrganization",
       name: "Federal University of Technology Owerri (FUTO)",
-    },
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Owerri",
-      addressRegion: "Imo State",
-      addressCountry: "Nigeria",
     },
     sameAs: [...SITE_IDENTITY.sameAs],
     knowsAbout: [

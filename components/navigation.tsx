@@ -189,20 +189,20 @@ export default function Navigation() {
       <header className="fixed top-3 sm:top-5 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-3xl">
         {/* Top Floating Bar (z-50 so drawer emerges smoothly from UNDER this bar) */}
         <div className="relative z-50 bg-white/90 dark:bg-[#020617]/90 backdrop-blur-xl border border-slate-200/90 dark:border-[#1E293B] shadow-xl rounded-2xl px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3 sm:gap-5">
-          {/* LEFT: Monogram (N) Logo Badge */}
+          {/* LEFT: Brand Wordmark */}
           <Link
             href="/"
             onClick={() => setIsOpen(false)}
-            className="group flex items-center gap-2 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] rounded-2xl"
+            className="group flex items-center shrink-0 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] rounded-2xl px-1 py-0.5"
             aria-label="Nestor Anyanwu - Home"
           >
             <motion.span
-              whileHover={{ scale: 1.06 }}
-              whileTap={{ scale: 0.94 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
               transition={{ type: "spring", stiffness: 450, damping: 24 }}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl bg-black text-white dark:bg-[#F1F5F9] dark:text-[#020617] font-extrabold text-sm flex items-center justify-center tracking-tight shadow-sm"
+              className="font-heading text-base sm:text-lg font-extrabold tracking-tight whitespace-nowrap text-foreground group-hover:text-[#0056D2] dark:group-hover:text-[#60A5FA] transition-colors duration-200"
             >
-              (N)
+              Nestor Anyanwu
             </motion.span>
           </Link>
 

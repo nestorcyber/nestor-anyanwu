@@ -115,6 +115,7 @@ export const metadata: Metadata = {
     title: SITE_IDENTITY.defaultTitle,
     description: SITE_IDENTITY.defaultDescription,
     images: [SITE_IDENTITY.defaultOgImage],
+    site: SITE_IDENTITY.twitterHandle,
     creator: SITE_IDENTITY.twitterHandle,
   },
   robots: {

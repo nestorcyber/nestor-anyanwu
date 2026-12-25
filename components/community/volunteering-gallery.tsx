@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Maximize2,
-  MapPin,
   Images,
   ArrowRight,
 } from "lucide-react"
@@ -121,12 +120,6 @@ export default function VolunteeringGallery({ photos }: { photos?: GalleryPhoto[
                     <h4 className="text-xs sm:text-sm font-bold text-white font-heading leading-snug line-clamp-2">
                       {photo.title}
                     </h4>
-                    {photo.location && (
-                      <p className="text-[10px] sm:text-[11px] font-mono text-slate-300 flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-[#0056D2]" />
-                        {photo.location}
-                      </p>
-                    )}
                   </div>
                 </div>
 

@@ -278,7 +278,7 @@ const defaultSettings: SiteSettings = {
   aboutParagraph:
     'From directing national computing initiatives to engineering web applications and mentoring student developers, my mission centers on leveraging technology to drive real-world impact and empower future builders.',
   contactEmail: 'nestoranyanwu@gmail.com',
-  location: 'Owerri, Imo State, Nigeria',
+  location: '',
   availabilityStatus: 'Available for Work',
   socialLinks: {
     github: 'https://github.com/nestorcyber',
@@ -1067,7 +1067,7 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
     heroSubtitle: data.hero_subtitle,
     aboutParagraph: data.about_paragraph || defaultSettings.aboutParagraph,
     contactEmail: data.contact_email,
-    location: data.location,
+    location: '',
     availabilityStatus: data.availability_status,
     socialLinks: {
       github: data.social_github,

@@ -14,7 +14,6 @@ import {
   Maximize2,
   Minimize2,
   Play,
-  MapPin,
   Calendar,
   ExternalLink,
   ArrowLeft,
@@ -244,12 +243,6 @@ export default function GalleryPageClient({
                             {item.title}
                           </h4>
                         )}
-                        {item.location && (
-                          <p className="text-[9px] sm:text-[10px] text-white/80 font-light flex items-center gap-1 line-clamp-1">
-                            <MapPin className="w-2.5 h-2.5 shrink-0" />
-                            {item.location}
-                          </p>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -370,12 +363,6 @@ export default function GalleryPageClient({
               </div>
 
               <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-[11px] text-[#CBD5E1] font-mono shrink-0 pt-1 sm:pt-0">
-                {currentItem.location && (
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-accent" />
-                    {currentItem.location}
-                  </span>
-                )}
                 {currentItem.eventDate && (
                   <span className="flex items-center gap-1">
                     <Calendar className="w-3 h-3 text-accent" />

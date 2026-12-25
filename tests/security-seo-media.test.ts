@@ -12,7 +12,13 @@ import {
   stripHeaderControlChars,
   verifyUnsubscribeToken,
 } from '../lib/security'
-import { getCanonicalUrl } from '../lib/seo'
+import {
+  SITE_IDENTITY,
+  buildPageMetadata,
+  buildPersonJsonLd,
+  buildWebSiteJsonLd,
+  getCanonicalUrl,
+} from '../lib/seo'
 import { slugify } from '../lib/utils/slug'
 
 describe('sanitizeArticleHtml', () => {
@@ -133,6 +139,34 @@ describe('SEO & slug helpers', () => {
     expect(getCanonicalUrl('/')).toBe('https://www.nestor.name.ng/')
     expect(getCanonicalUrl('/about/')).toBe('https://www.nestor.name.ng/about')
     expect(getCanonicalUrl('journal/test-post')).toBe('https://www.nestor.name.ng/journal/test-post')
+  })
+
+  it('emits authoritative WebSite JSON-LD with exact site name identity', () => {
+    const schema = buildWebSiteJsonLd()
+    expect(schema['@type']).toBe('WebSite')
+    expect(schema.name).toBe('Nestor Anyanwu')
+    expect(schema.alternateName).toBe('Nestor Cyber')
+    expect(schema.url).toBe('https://www.nestor.name.ng/')
+  })
+
+  it('omits personal address/location from Person JSON-LD', () => {
+    const person = buildPersonJsonLd()
+    expect(person['@type']).toBe('Person')
+    expect('address' in person).toBe(false)
+  })
+
+  it('builds consistent homepage metadata with Open Graph and Twitter site identity', () => {
+    const meta = buildPageMetadata({
+      title: SITE_IDENTITY.defaultTitle,
+      absoluteTitle: true,
+      description: SITE_IDENTITY.defaultDescription,
+      path: '/',
+    })
+    expect(meta.alternates?.canonical).toBe('https://www.nestor.name.ng/')
+    expect(meta.openGraph?.siteName).toBe('Nestor Anyanwu')
+    expect(meta.openGraph?.url).toBe('https://www.nestor.name.ng/')
+    expect(meta.twitter?.site).toBe('@nestorcyber')
+    expect(meta.twitter?.creator).toBe('@nestorcyber')
   })
 
   it('slugifies titles consistently', () => {
