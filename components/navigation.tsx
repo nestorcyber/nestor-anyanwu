@@ -143,17 +143,15 @@ export default function Navigation() {
 
   // Desktop header inline links
   const desktopNavItems = [
-    { label: "Home", href: "/" },
     { label: "About", href: "/about" },
     { label: "Portfolio", href: "/portfolio" },
     { label: "Community", href: "/community" },
     { label: "Journal", href: "/journal" },
   ]
 
-  // Desktop drawer links (Only Gallery & Contact)
+  // Desktop drawer links
   const desktopDrawerItems = [
     { label: "Gallery", href: "/gallery" },
-    { label: "Contact", href: "/contact" },
   ]
 
   // Mobile drawer links (All site links)
@@ -235,8 +233,8 @@ export default function Navigation() {
             })}
           </nav>
 
-          {/* RIGHT SIDE: Clean Hamburger Menu / Close Toggle Button */}
-          <div className="flex items-center">
+          {/* RIGHT SIDE: Menu Toggle + Contact Button (Last on Desktop Navbar) */}
+          <div className="flex items-center gap-2">
             <motion.button
               type="button"
               whileTap={{ scale: 0.92 }}
@@ -256,6 +254,15 @@ export default function Navigation() {
                 <Menu size={20} className="stroke-[2.2] text-current" />
               )}
             </motion.button>
+
+            <Link
+              href="/contact"
+              onClick={() => setIsOpen(false)}
+              aria-current={pathname === "/contact" ? "page" : undefined}
+              className="hidden md:inline-flex items-center justify-center px-4 py-1.5 rounded-2xl bg-[#0056D2] hover:bg-[#0044a8] text-white text-[13px] lg:text-sm font-bold transition-colors duration-200 shadow-xs shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] focus-visible:ring-offset-2"
+            >
+              Contact
+            </Link>
           </div>
         </div>
 
