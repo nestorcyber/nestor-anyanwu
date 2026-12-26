@@ -253,6 +253,7 @@ export default function RoadmapClient({ entries }: RoadmapClientProps) {
                           {item.slug ? (
                             <Link
                               href={`/community/${item.slug}`}
+                              prefetch={false}
                               className="block relative w-full h-full"
                               aria-label={`View ${item.organization}`}
                             >
@@ -271,7 +272,7 @@ export default function RoadmapClient({ entries }: RoadmapClientProps) {
                               <div className="space-y-0.5 min-w-0">
                                 <h3 className="text-lg sm:text-xl font-bold text-foreground font-heading tracking-tight leading-snug group-hover:text-[#0056D2] transition-colors">
                                   {item.slug ? (
-                                    <Link href={`/community/${item.slug}`}>
+                                    <Link href={`/community/${item.slug}`} prefetch={false}>
                                       {item.organization}
                                     </Link>
                                   ) : (
@@ -319,6 +320,7 @@ export default function RoadmapClient({ entries }: RoadmapClientProps) {
                             {item.slug && (
                               <Link
                                 href={`/community/${item.slug}`}
+                                prefetch={false}
                                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#0056D2] hover:bg-[#0044a8] text-white text-xs font-bold transition-colors shadow-xs shrink-0 self-start sm:self-auto"
                               >
                                 <span>View More</span>

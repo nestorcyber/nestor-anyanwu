@@ -63,6 +63,7 @@ export default function FeaturedExperiences({ experiences }: FeaturedExperiences
             <article key={item.id || idx} className="group flex flex-col">
               <Link
                 href={item.slug ? `/community/${item.slug}` : "#"}
+                prefetch={false}
                 className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] rounded-2xl"
                 aria-label={`View ${item.organization || item.title}`}
               >
