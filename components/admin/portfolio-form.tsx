@@ -3,7 +3,7 @@
 import { FormEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { slugify, sanitizeSlugInput } from '@/lib/utils/slug'
+import { formatSlugSaveError, isValidUuid, sanitizeSlugInput, slugify } from '@/lib/utils/slug'
 import ImageUpload from '@/components/admin/image-upload'
 import MarkdownEditor from '@/components/admin/markdown-editor'
 import { logAdminActivity } from '@/lib/admin-activity'
@@ -27,6 +27,7 @@ export default function PortfolioForm({ initial }: Props) {
   const router = useRouter()
   const [title, setTitle] = useState(initial?.title ?? '')
   const [slug, setSlug] = useState(initial?.slug ?? '')
+  const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug))
   const [shortDescription, setShortDescription] = useState(initial?.short_description ?? '')
   const [coverImage, setCoverImage] = useState(initial?.cover_image ?? '')
   const [gallery, setGallery] = useState((initial?.gallery ?? []).join('\n'))
@@ -51,7 +52,24 @@ export default function PortfolioForm({ initial }: Props) {
     setSaving(true)
     setError('')
     const supabase = createClient()
-    const targetSlug = slug || slugify(title)
+    const targetSlug = slugify(slug) || slugify(title)
+    if (!targetSlug) {
+      setError('Please enter a valid custom slug.')
+      setSaving(false)
+      return
+    }
+    if (targetSlug === 'new') {
+      setError('"new" is a reserved page path. Please choose a different custom slug.')
+      setSaving(false)
+      return
+    }
+    // Keep internal case study links in sync when the slug is renamed
+    const normalizedCaseStudyUrl =
+      initial?.slug &&
+      targetSlug !== initial.slug &&
+      caseStudyUrl.trim() === `/portfolio/${initial.slug}`
+        ? `/portfolio/${targetSlug}`
+        : caseStudyUrl || null
     const payload = {
       title,
       slug: targetSlug,
@@ -71,7 +89,7 @@ export default function PortfolioForm({ initial }: Props) {
       role: role || null,
       github_url: githubUrl || null,
       live_url: liveUrl || null,
-      case_study_url: caseStudyUrl || null,
+      case_study_url: normalizedCaseStudyUrl,
       featured,
       draft,
       completion_date: completionDate || null,
@@ -80,9 +98,10 @@ export default function PortfolioForm({ initial }: Props) {
     }
 
     try {
+      const initialId = initial?.id
       let res
-      if (initial?.id) {
-        res = await supabase.from('portfolio_projects').update(payload).eq('id', initial.id).select('id')
+      if (isValidUuid(initialId)) {
+        res = await supabase.from('portfolio_projects').update(payload).eq('id', initialId).select('id')
       } else if (initial?.slug) {
         res = await supabase.from('portfolio_projects').update(payload).eq('slug', initial.slug).select('id')
         if (!res.error && (!res.data || res.data.length === 0)) {
@@ -93,7 +112,7 @@ export default function PortfolioForm({ initial }: Props) {
       }
 
       if (res.error) {
-        setError(res.error.message)
+        setError(formatSlugSaveError(res.error.message, res.error.code))
         return
       }
 
@@ -170,7 +189,7 @@ export default function PortfolioForm({ initial }: Props) {
           value={title}
           onChange={(e) => {
             setTitle(e.target.value)
-            if (!initial) setSlug(slugify(e.target.value))
+            if (!initial && !slugTouched) setSlug(slugify(e.target.value))
           }}
         />
       </Field>
@@ -178,9 +197,16 @@ export default function PortfolioForm({ initial }: Props) {
         <TextInput
           required
           value={slug}
-          onChange={(e) => setSlug(sanitizeSlugInput(e.target.value))}
+          onChange={(e) => {
+            setSlugTouched(true)
+            setSlug(sanitizeSlugInput(e.target.value))
+          }}
           onBlur={() => setSlug((prev) => slugify(prev) || slugify(title))}
+          placeholder="custom-url-slug"
         />
+        <p className="text-[11px] font-mono text-muted-foreground mt-1">
+          URL: /portfolio/{slugify(slug) || slugify(title) || 'custom-url-slug'}
+        </p>
       </Field>
       <Field label="Short description">
         <TextTextarea value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} />

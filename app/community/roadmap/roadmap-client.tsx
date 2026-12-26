@@ -3,26 +3,11 @@
 import React, { useState, useMemo } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import {
-  Calendar,
-  Camera,
-  Palette,
-  Code2,
-  Users2,
-  Truck,
-  LayoutGrid,
-  ArrowLeft,
-  ArrowRight,
-  Search,
-  CheckCircle2,
-  X,
-  Maximize2,
-} from "lucide-react"
+import { ArrowRight, Calendar, Search, Users2, X } from "lucide-react"
 import type { CommunityEntry } from "@/lib/content"
 import { stripHtmlToText } from "@/lib/utils"
 import Footer from "@/components/footer"
 import CommunityCTA from "@/components/community/community-cta"
-import Lightbox from "@/components/shared/lightbox"
 
 interface RoadmapClientProps {
   entries: CommunityEntry[]
@@ -42,60 +27,72 @@ type PillarCategory = typeof PILLAR_CATEGORIES[number]
 
 function getInitiativeCategory(entry: CommunityEntry): PillarCategory {
   const text = `${entry.organization} ${entry.role} ${entry.tags?.join(" ") || ""} ${entry.description}`.toLowerCase()
-  if (text.includes("media") || text.includes("photo") || text.includes("camera") || text.includes("press") || text.includes("video") || text.includes("documentation")) {
+  if (
+    text.includes("media") ||
+    text.includes("photo") ||
+    text.includes("camera") ||
+    text.includes("press") ||
+    text.includes("video") ||
+    text.includes("documentation")
+  ) {
     return "Media & Documentation"
   }
-  if (text.includes("design") || text.includes("brand") || text.includes("visual") || text.includes("graphic") || text.includes("collateral")) {
+  if (
+    text.includes("design") ||
+    text.includes("brand") ||
+    text.includes("visual") ||
+    text.includes("graphic") ||
+    text.includes("collateral")
+  ) {
     return "Design & Brand Staging"
   }
-  if (text.includes("ict") || text.includes("tech") || text.includes("code") || text.includes("developer") || text.includes("web") || text.includes("software") || text.includes("systems") || text.includes("infrastructure")) {
+  if (
+    text.includes("ict") ||
+    text.includes("tech") ||
+    text.includes("code") ||
+    text.includes("developer") ||
+    text.includes("web") ||
+    text.includes("software") ||
+    text.includes("systems") ||
+    text.includes("infrastructure")
+  ) {
     return "Technical & Systems"
   }
-  if (text.includes("logistics") || text.includes("front desk") || text.includes("hospitality") || text.includes("check-in") || text.includes("protocol") || text.includes("welfare")) {
+  if (
+    text.includes("logistics") ||
+    text.includes("front desk") ||
+    text.includes("hospitality") ||
+    text.includes("check-in") ||
+    text.includes("protocol") ||
+    text.includes("welfare")
+  ) {
     return "Logistics & Hospitality"
   }
-  if (text.includes("setup") || text.includes("staging") || text.includes("stage") || text.includes("hall") || text.includes("venue")) {
+  if (
+    text.includes("setup") ||
+    text.includes("staging") ||
+    text.includes("stage") ||
+    text.includes("hall") ||
+    text.includes("venue")
+  ) {
     return "Event Setup & Staging"
   }
   return "Community & DevRel"
 }
 
-function getInitiativeIcon(category: PillarCategory) {
-  switch (category) {
-    case "Media & Documentation":
-      return Camera
-    case "Design & Brand Staging":
-      return Palette
-    case "Technical & Systems":
-      return Code2
-    case "Logistics & Hospitality":
-      return Truck
-    case "Event Setup & Staging":
-      return LayoutGrid
-    case "Community & DevRel":
-    default:
-      return Users2
-  }
-}
-
 export default function RoadmapClient({ entries }: RoadmapClientProps) {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState<string>("All")
-  const [selectedImage, setSelectedImage] = useState<string | null>(null)
 
   // Filter items based on search and contribution category
   const filteredEntries = useMemo(() => {
     return entries.filter((item) => {
       const category = getInitiativeCategory(item)
 
-      // Category filter matching How I Contribute
-      if (selectedCategory !== "All") {
-        if (category !== selectedCategory) {
-          return false
-        }
+      if (selectedCategory !== "All" && category !== selectedCategory) {
+        return false
       }
 
-      // Search query
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase()
         const matchText = `${item.organization} ${item.role} ${item.description} ${item.achievements?.join(" ") || ""} ${item.tags?.join(" ") || ""}`.toLowerCase()
@@ -110,59 +107,36 @@ export default function RoadmapClient({ entries }: RoadmapClientProps) {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col w-full font-sans">
-      
-      {/* ─── Simple Clean Hero Header (Matching Certifications Style) ─── */}
-      <div className="w-full bg-card/40 border-b border-border/70 py-10 md:py-16">
-        <div className="site-container max-w-7xl mx-auto px-4 sm:px-6 md:px-8 space-y-4">
-          
-          {/* Breadcrumb Navigation */}
-          <div className="flex items-center gap-2 text-xs sm:text-sm font-mono text-muted-foreground">
-            <Link
-              href="/community"
-              className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors cursor-pointer group"
-            >
-              <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1 text-[#0056D2]" />
-              <span>Back to Community</span>
-            </Link>
-            <span>/</span>
-            <span className="text-[#0056D2] font-semibold">Community Roadmap</span>
-          </div>
-
-          {/* Left-Aligned Heading with Verified Icon */}
-          <div className="space-y-3">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-foreground tracking-tight font-heading leading-[1.18]">
-              Community &amp; <span className="text-[#0056D2]">Volunteering</span>{" "}
-              <span className="inline-flex items-center gap-2 sm:gap-3 whitespace-nowrap">
-                Roadmap
-                <span className="inline-flex items-center justify-center text-[#0056D2] w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 shrink-0 drop-shadow-[0_4px_12px_rgba(0,86,210,0.3)] align-middle">
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="w-full h-full fill-current"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.79-4-4-4-.495 0-.965.084-1.4.238C14.55 2.475 13.18 1.6 11.6 1.6s-2.95.875-3.6 2.148c-.435-.154-.905-.238-1.4-.238-2.21 0-4 1.79-4 4 0 .495.084.965.238 1.4C1.575 9.55.7 10.92.7 12.5s.875 2.95 2.148 3.6c-.154.435-.238.905-.238 1.4 0 2.21 1.79 4 4 4 .495 0 .965-.084 1.4-.238.65 1.273 2.02 2.148 3.6 2.148s2.95-.875 3.6-2.148c.435.154.905.238 1.4.238 2.21 0 4-1.79 4-4 0-.495-.084-.965-.238-1.4 1.273-.65 2.148-2.02 2.148-3.6zm-12.28 4.22l-4.24-4.24 1.41-1.41 2.83 2.83 6.36-6.36 1.41 1.41-7.77 7.77z" />
-                  </svg>
-                </span>
+      {/* Top Hero Section (Aligned with Subpage Standard) */}
+      <div className="w-full bg-card/40 border-b border-border/70 pt-18 sm:pt-20 md:pt-22 pb-8 md:pb-10">
+        <div className="site-container space-y-3">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-foreground tracking-tight font-heading leading-[1.18]">
+            Community &amp; <span className="text-[#0056D2]">Volunteering</span>{" "}
+            <span className="inline-flex items-center gap-2 sm:gap-3 whitespace-nowrap">
+              Roadmap
+              <span className="inline-flex items-center justify-center text-[#0056D2] w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 shrink-0 drop-shadow-[0_4px_12px_rgba(0,86,210,0.3)] align-middle">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="w-full h-full fill-current"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.79-4-4-4-.495 0-.965.084-1.4.238C14.55 2.475 13.18 1.6 11.6 1.6s-2.95.875-3.6 2.148c-.435-.154-.905-.238-1.4-.238-2.21 0-4 1.79-4 4 0 .495.084.965.238 1.4C1.575 9.55.7 10.92.7 12.5s.875 2.95 2.148 3.6c-.154.435-.238.905-.238 1.4 0 2.21 1.79 4 4 4 .495 0 .965-.084 1.4-.238.65 1.273 2.02 2.148 3.6 2.148s2.95-.875 3.6-2.148c.435.154.905.238 1.4.238 2.21 0 4-1.79 4-4 0-.495-.084-.965-.238-1.4 1.273-.65 2.148-2.02 2.148-3.6zm-12.28 4.22l-4.24-4.24 1.41-1.41 2.83 2.83 6.36-6.36 1.41 1.41-7.77 7.77z" />
+                </svg>
               </span>
-            </h1>
+            </span>
+          </h1>
 
-            {/* Subtitle / Description */}
-            <p className="text-sm sm:text-base md:text-lg text-muted-foreground font-normal leading-relaxed max-w-3xl">
-              Explore a chronological roadmap documenting technology volunteering, student engineering chapters, developer conferences, and tech advocacy initiatives.
-            </p>
-          </div>
-
+          <p className="text-sm sm:text-base md:text-lg text-muted-foreground font-normal leading-relaxed max-w-3xl">
+            Explore a chronological roadmap documenting technology volunteering, student engineering chapters, developer conferences, and tech advocacy initiatives.
+          </p>
         </div>
       </div>
 
-      {/* ─── Main Content Section ─── */}
-      <main className="flex-1 w-full relative py-10 sm:py-14 md:py-16">
-        <div className="site-container max-w-7xl mx-auto px-4 sm:px-6 md:px-8 space-y-8">
-          
-          {/* ─── Simple Search & Category Filter Bar (Matching Journal Style) ─── */}
+      {/* Main Content Section */}
+      <main className="flex-1 w-full relative py-10 md:py-14">
+        <div className="site-container space-y-8">
+          {/* Search & Category Filter Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-6">
-            
-            {/* Category Filter Buttons (How I Contribute Pillars) */}
             <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar">
               {PILLAR_CATEGORIES.map((cat) => (
                 <button
@@ -179,7 +153,6 @@ export default function RoadmapClient({ entries }: RoadmapClientProps) {
               ))}
             </div>
 
-            {/* Simple Search Input Box */}
             <div className="relative w-full sm:w-72 shrink-0">
               <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
@@ -193,200 +166,179 @@ export default function RoadmapClient({ entries }: RoadmapClientProps) {
                 <button
                   onClick={() => setSearchQuery("")}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  aria-label="Clear search"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
-
           </div>
 
-          {/* Filter Status */}
-          <div className="flex items-center justify-between text-xs font-mono text-muted-foreground px-1">
-            <span>
-              Showing {filteredEntries.length} of {entries.length} initiatives
-            </span>
-            {(selectedCategory !== "All" || searchQuery) && (
-              <button
-                onClick={() => {
-                  setSelectedCategory("All")
-                  setSearchQuery("")
-                }}
-                className="text-[#0056D2] hover:underline cursor-pointer font-bold"
-              >
-                Reset Filters
-              </button>
-            )}
-          </div>
-
-          {/* ─── Road Timeline Track ─── */}
+          {/* Side Road + Connected Plain Split Cards (Matching Career Roadmap Layout) */}
           {filteredEntries.length > 0 ? (
-            <div className="relative max-w-4xl mx-auto pt-4 pb-4">
-              
-              {/* Vertical Highway Road Track (Left Side) */}
-              <div className="absolute left-5 sm:left-7 md:left-9 top-4 bottom-8 w-6 sm:w-7 md:w-8 -translate-x-1/2 bg-[#0F172A] dark:bg-[#0F172A] border-x-2 border-[#1E293B] rounded-2xl shadow-inner flex items-center justify-center pointer-events-none overflow-hidden z-0">
-                {/* Center Road Dashed Lane Divider */}
-                <div className="w-[2px] h-full bg-[repeating-linear-gradient(to_bottom,#0056D2_0,#0056D2_14px,transparent_14px,transparent_28px)] opacity-80" />
+            <div className="relative max-w-6xl mx-auto">
+              {/* Continuous Vertical Side Road */}
+              <div
+                aria-hidden="true"
+                className="absolute left-4 sm:left-6 md:left-8 top-3 bottom-3 w-5 sm:w-6 md:w-7 -translate-x-1/2 pointer-events-none rounded-2xl bg-[#0F172A] border-x-2 border-[#0056D2]/60 shadow-[0_0_24px_rgba(0,86,210,0.2)] overflow-hidden"
+              >
+                {/* Dashed Center Highway Lane Line */}
+                <div
+                  className="w-[2px] h-full mx-auto opacity-90"
+                  style={{
+                    backgroundImage:
+                      "repeating-linear-gradient(to bottom, #0056D2 0px, #0056D2 12px, transparent 12px, transparent 24px)",
+                  }}
+                />
+                {/* Top & Bottom Soft Road Edge Fades */}
+                <div className="absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-background/70 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-background/80 to-transparent" />
               </div>
 
-              {/* Road Milestones Items */}
-              <div className="space-y-10 sm:space-y-12 relative z-10">
+              {/* Scrollable Vertical List of Plain Split Experience Cards */}
+              <div className="space-y-6 sm:space-y-7 md:space-y-8 py-2">
                 {filteredEntries.map((item, idx) => {
-                  const category = getInitiativeCategory(item)
-                  const InitiativeIcon = getInitiativeIcon(category)
-                  const hasImage = item.coverImage && !item.coverImage.includes("placeholder")
-                  const coverSrc = hasImage ? item.coverImage : (item.gallery && item.gallery[0] ? item.gallery[0] : null)
+                  const stepLabel = String(idx + 1).padStart(2, "0")
+                  const descriptionText = stripHtmlToText(item.description)
+                  const hasImage = Boolean(
+                    item.coverImage && !item.coverImage.includes("placeholder")
+                  )
+                  const coverSrc = hasImage
+                    ? item.coverImage
+                    : item.gallery && item.gallery[0]
+                      ? item.gallery[0]
+                      : null
+
+                  const imageContent = coverSrc ? (
+                    <Image
+                      src={coverSrc}
+                      alt={item.organization}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 300px"
+                      className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-muted-foreground/50">
+                      <Users2 className="w-8 h-8" />
+                    </div>
+                  )
 
                   return (
                     <div
                       key={item.id || item.slug || idx}
-                      className="relative flex items-start group"
+                      className="relative pl-11 sm:pl-16 md:pl-20"
                     >
-                      {/* Waypoint Node (Centered on Left Road Track) */}
-                      <div className="absolute left-5 sm:left-7 md:left-9 -translate-x-1/2 top-4 z-20">
-                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#020617] text-[#0056D2] flex items-center justify-center shadow-[0_0_18px_rgba(0,86,210,0.45)] border-2 border-[#0056D2] transition-transform duration-300 group-hover:scale-110 group-hover:bg-[#0056D2] group-hover:text-white">
-                          <InitiativeIcon className="w-5 h-5 stroke-[2]" />
-                        </div>
+                      {/* Horizontal Connector Bridge Linking Side Road to Card */}
+                      <div
+                        aria-hidden="true"
+                        className="absolute left-4 sm:left-6 md:left-8 top-10 md:top-1/2 -translate-y-1/2 w-7 sm:w-10 md:w-12 h-[2.5px] pointer-events-none flex items-center justify-end bg-[#0056D2]"
+                      >
+                        <span className="w-2 h-2 rounded-2xl translate-x-1/2 bg-[#0056D2] shadow-[0_0_10px_rgba(0,86,210,0.75)]" />
                       </div>
 
-                      {/* Horizontal Connector Branch */}
-                      <div className="absolute left-5 sm:left-7 md:left-9 top-9 w-8 sm:w-10 md:w-12 h-[2px] bg-gradient-to-r from-[#0056D2] to-[#0056D2]/40 pointer-events-none z-10" />
+                      {/* Road Checkpoint Milestone Node */}
+                      <div
+                        aria-hidden="true"
+                        className="absolute left-4 sm:left-6 md:left-8 top-10 md:top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-2xl bg-[#020617] border-2 border-[#0056D2] shadow-[0_0_18px_rgba(0,86,210,0.4)] flex items-center justify-center z-10 select-none"
+                      >
+                        <span className="text-[11px] sm:text-xs font-mono font-bold text-[#F1F5F9] tracking-tight">
+                          {stepLabel}
+                        </span>
+                      </div>
 
-                      {/* Milestone Card Container */}
-                      <div className="w-full pl-14 sm:pl-18 md:pl-22">
-                        <article className="bg-card border border-border hover:border-[#0056D2] rounded-2xl p-5 sm:p-7 elevated-card-shadow transition-all duration-300 space-y-4 relative">
-                          {/* Pointer notch */}
-                          <div className="hidden sm:block absolute -left-2 top-4 w-0 h-0 border-y-[6px] border-y-transparent border-r-[8px] border-r-border" />
+                      {/* Compact Plain Split Card: Photo Left, Details Right */}
+                      <article className="group relative bg-card border border-border hover:border-[#0056D2]/60 rounded-2xl overflow-hidden flex flex-col md:flex-row md:min-h-[195px] transition-all duration-300 shadow-sm hover:shadow-md">
+                        {/* Left Panel: Compact Experience Photo */}
+                        <div className="relative w-full md:w-[30%] lg:w-[28%] shrink-0 h-44 sm:h-48 md:h-auto bg-secondary/45 dark:bg-secondary/25 border-b md:border-b-0 md:border-r border-border overflow-hidden">
+                          {item.slug ? (
+                            <Link
+                              href={`/community/${item.slug}`}
+                              className="block relative w-full h-full"
+                              aria-label={`View ${item.organization}`}
+                            >
+                              {imageContent}
+                            </Link>
+                          ) : (
+                            imageContent
+                          )}
+                        </div>
 
-                          {/* Header Row */}
-                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2 border-b border-border/60">
-                            <div className="space-y-0.5">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-[11px] font-mono font-bold text-[#0056D2] uppercase tracking-wider">
-                                  {item.organization}
-                                </span>
-                                <span className="px-2 py-0.5 rounded-2xl bg-secondary text-[10px] font-mono text-muted-foreground font-semibold">
-                                  {category}
-                                </span>
-                              </div>
-                              <h3 className="text-lg sm:text-xl font-bold text-foreground font-heading tracking-tight group-hover:text-[#0056D2] transition-colors">
-                                {item.slug ? (
-                                  <Link href={`/community/${item.slug}`} className="hover:underline">
-                                    {item.organization}
-                                  </Link>
-                                ) : (
-                                  item.organization
+                        {/* Right Panel: Organization, Date, Role, Description & View More */}
+                        <div className="flex-1 flex flex-col justify-between p-4 sm:p-5 md:p-6 bg-card space-y-3">
+                          <div className="space-y-2">
+                            {/* Top Header: Student Club / Organization & Date */}
+                            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1.5 pb-2 border-b border-border/60">
+                              <div className="space-y-0.5 min-w-0">
+                                <h3 className="text-lg sm:text-xl font-bold text-foreground font-heading tracking-tight leading-snug group-hover:text-[#0056D2] transition-colors">
+                                  {item.slug ? (
+                                    <Link href={`/community/${item.slug}`}>
+                                      {item.organization}
+                                    </Link>
+                                  ) : (
+                                    item.organization
+                                  )}
+                                </h3>
+                                {item.role && (
+                                  <p className="text-xs sm:text-[13px] font-medium text-muted-foreground">
+                                    {item.role}
+                                  </p>
                                 )}
-                              </h3>
-                              {item.role && (
-                                <p className="text-xs sm:text-sm font-semibold text-[#0056D2]">
-                                  {item.role}
-                                </p>
+                              </div>
+
+                              {item.duration && (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-mono font-medium text-muted-foreground px-2 py-0.5 rounded-2xl bg-secondary/70 border border-border/80 whitespace-nowrap self-start shrink-0">
+                                  <Calendar className="w-3 h-3 text-[#0056D2]" />
+                                  <span>{item.duration}</span>
+                                </span>
                               )}
                             </div>
 
-                            <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
-                              <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-[#0056D2] px-2.5 py-1 rounded-2xl bg-[#0056D2]/10 border border-[#0056D2]/20 whitespace-nowrap">
-                                <Calendar className="w-3 h-3" />
-                                <span>{item.duration}</span>
-                              </span>
-                            </div>
+                            {/* Concise Description */}
+                            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-normal line-clamp-2">
+                              {descriptionText}
+                            </p>
                           </div>
 
-                          {/* Photo Attachment (If available) */}
-                          {coverSrc && (
-                            <div
-                              onClick={() => setSelectedImage(coverSrc)}
-                              className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden bg-[#020617] border border-border cursor-pointer group/img"
-                            >
-                              <Image
-                                src={coverSrc}
-                                alt={item.organization}
-                                fill
-                                className="object-cover transition-transform duration-500 group-hover/img:scale-105"
-                                sizes="(max-width: 768px) 100vw, 650px"
-                              />
-                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white gap-2 font-mono text-xs">
-                                <Maximize2 className="w-4 h-4" />
-                                <span>Click to expand</span>
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Description */}
-                          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-normal">
-                            {stripHtmlToText(item.description)}
-                          </p>
-
-                          {/* Key Deliverables / Achievements */}
-                          {item.achievements && item.achievements.length > 0 && (
-                            <div className="space-y-2 pt-2 border-t border-border/60">
-                              <h4 className="text-[11px] font-mono font-bold text-foreground/80 uppercase tracking-wider">
-                                Key Impact Deliverables
-                              </h4>
-                              <ul className="space-y-1.5">
-                                {item.achievements.map((achieve, aIdx) => (
-                                  <li key={aIdx} className="flex items-start gap-2 text-xs sm:text-sm text-foreground/90">
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0056D2] shrink-0 mt-0.5" />
-                                    <span>{achieve}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-
-                          {/* Impact Metrics Badges (If available) */}
-                          {item.impactStats && item.impactStats.length > 0 && (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2">
-                              {item.impactStats.map((stat, sIdx) => (
-                                <div key={sIdx} className="p-2.5 rounded-2xl bg-secondary/70 border border-border/50 text-center space-y-0.5">
-                                  <p className="text-sm font-black font-heading text-[#0056D2]">{stat.value}</p>
-                                  <p className="text-[10px] font-mono text-muted-foreground">{stat.label}</p>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-
-                          {/* Detail / Skills Tag Chips & Detail Link */}
-                          <div className="space-y-3 pt-2 border-t border-border/60">
-                            {item.tags && item.tags.length > 0 && (
+                          {/* Footer: Tags & View More Button */}
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-1">
+                            {item.tags && item.tags.length > 0 ? (
                               <div className="flex flex-wrap items-center gap-1.5">
-                                {item.tags.map((tag, tIdx) => (
+                                {item.tags.slice(0, 3).map((tag, tIdx) => (
                                   <span
                                     key={tIdx}
-                                    className="px-2.5 py-0.5 rounded-2xl bg-secondary text-muted-foreground text-[11px] font-medium"
+                                    className="text-[11px] font-medium px-2 py-0.5 rounded-2xl border border-border bg-secondary/60 text-foreground/80"
                                   >
                                     {tag}
                                   </span>
                                 ))}
                               </div>
+                            ) : (
+                              <div />
                             )}
 
                             {item.slug && (
-                              <div>
-                                <Link
-                                  href={`/community/${item.slug}`}
-                                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0056D2] hover:underline cursor-pointer"
-                                >
-                                  <span>View Full Case Study</span>
-                                  <ArrowRight className="w-3.5 h-3.5" />
-                                </Link>
-                              </div>
+                              <Link
+                                href={`/community/${item.slug}`}
+                                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#0056D2] hover:bg-[#0044a8] text-white text-xs font-bold transition-colors shadow-xs shrink-0 self-start sm:self-auto"
+                              >
+                                <span>View More</span>
+                                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                              </Link>
                             )}
                           </div>
-
-                        </article>
-                      </div>
+                        </div>
+                      </article>
                     </div>
                   )
                 })}
               </div>
-
             </div>
           ) : (
             <div className="text-center py-16 bg-card rounded-2xl border border-border/80 space-y-3">
               <p className="text-base font-bold text-foreground">No matching community initiatives found.</p>
-              <p className="text-xs text-muted-foreground">Try clearing your search query or selecting a different category filter.</p>
+              <p className="text-xs text-muted-foreground">
+                Try clearing your search query or selecting a different category filter.
+              </p>
               <button
                 onClick={() => {
                   setSelectedCategory("All")
@@ -398,42 +350,10 @@ export default function RoadmapClient({ entries }: RoadmapClientProps) {
               </button>
             </div>
           )}
-
         </div>
       </main>
 
-      {/* Image Lightbox Modal */}
-      <Lightbox
-        open={Boolean(selectedImage)}
-        onClose={() => setSelectedImage(null)}
-        ariaLabel="Initiative photograph lightbox"
-      >
-        <button
-          onClick={() => setSelectedImage(null)}
-          className="absolute top-5 right-5 z-50 w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-          aria-label="Close Lightbox"
-        >
-          <X className="w-6 h-6" />
-        </button>
-
-        {selectedImage && (
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl w-full max-h-[85vh] h-[60vh] sm:h-[75vh] bg-[#0F172A] rounded-2xl overflow-hidden border border-[#1E293B] shadow-2xl"
-          >
-            <Image
-              src={selectedImage}
-              alt="Initiative photograph"
-              fill
-              priority
-              className="object-contain"
-              sizes="1000px"
-            />
-          </div>
-        )}
-      </Lightbox>
-
-      {/* ─── Bottom CTA ─── */}
+      {/* Bottom CTA */}
       <CommunityCTA
         title="Ready to Partner on a Community Initiative?"
         description="Whether you are organizing a regional tech summit, looking for a technical workshop facilitator, or launching a grassroots student bootcamp, let's connect."
@@ -441,9 +361,8 @@ export default function RoadmapClient({ entries }: RoadmapClientProps) {
         buttonHref="/contact"
       />
 
-      {/* ─── Global Footer ─── */}
+      {/* Global Footer */}
       <Footer />
-
     </div>
   )
 }

@@ -19,11 +19,20 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     "/contact",
     "/gallery",
     "/community/gallery",
+    "/certifications",
+    "/memberships",
+    "/experience",
+    "/projects",
+    "/search",
+    "/privacy",
+    "/terms",
+    "/cookies",
   ]
   const isFullBleed =
     fullBleedRoutes.includes(pathname || "") ||
     Boolean(pathname?.startsWith("/journal/")) ||
-    Boolean(pathname?.startsWith("/community/"))
+    Boolean(pathname?.startsWith("/community/")) ||
+    Boolean(pathname?.startsWith("/portfolio/"))
 
   return (
     <SmoothScrollProvider>

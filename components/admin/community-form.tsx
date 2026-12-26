@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { logAdminActivity } from '@/lib/admin-activity'
 import { revalidateCommunity } from '@/app/actions/revalidate'
-import { sanitizeSlugInput, slugify } from '@/lib/utils/slug'
+import { formatSlugSaveError, isValidUuid, sanitizeSlugInput, slugify } from '@/lib/utils/slug'
 import ImageUpload from '@/components/admin/image-upload'
 import MarkdownEditor from '@/components/admin/markdown-editor'
 import {
@@ -56,6 +56,17 @@ export default function CommunityForm({ initial }: Props) {
 
     const supabase = createClient()
     const targetSlug = slugify(slug) || slugify(organization)
+    const reservedCommunitySlugs = new Set(['roadmap', 'gallery', 'new'])
+    if (!targetSlug) {
+      setError('Please enter a valid custom slug.')
+      setSaving(false)
+      return
+    }
+    if (reservedCommunitySlugs.has(targetSlug)) {
+      setError(`"${targetSlug}" is a reserved page path. Please choose a different custom slug.`)
+      setSaving(false)
+      return
+    }
     const payload = {
       organization,
       slug: targetSlug,
@@ -74,15 +85,20 @@ export default function CommunityForm({ initial }: Props) {
 
     try {
       const initialId = initial?.id
-      const isRealUuid = Boolean(initialId && /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(initialId))
-      const res = (isRealUuid && initialId)
-        ? await supabase.from('community_entries').update(payload).eq('id', initialId).select('id')
-        : initial?.slug
-          ? await supabase.from('community_entries').upsert(payload, { onConflict: 'slug' }).select('id')
-          : await supabase.from('community_entries').insert(payload).select('id')
+      let res
+      if (isValidUuid(initialId)) {
+        res = await supabase.from('community_entries').update(payload).eq('id', initialId).select('id')
+      } else if (initial?.slug) {
+        res = await supabase.from('community_entries').update(payload).eq('slug', initial.slug).select('id')
+        if (!res.error && (!res.data || res.data.length === 0)) {
+          res = await supabase.from('community_entries').upsert(payload, { onConflict: 'slug' }).select('id')
+        }
+      } else {
+        res = await supabase.from('community_entries').insert(payload).select('id')
+      }
 
       if (res.error) {
-        setError(res.error.message)
+        setError(formatSlugSaveError(res.error.message, res.error.code))
         return
       }
       if (!res.data || res.data.length === 0) {
@@ -155,9 +171,12 @@ export default function CommunityForm({ initial }: Props) {
             setSlugTouched(true)
             setSlug(sanitizeSlugInput(e.target.value))
           }}
-          onBlur={() => setSlug((prev) => slugify(prev))}
+          onBlur={() => setSlug((prev) => slugify(prev) || slugify(organization))}
           placeholder="custom-url-slug"
         />
+        <p className="text-[11px] font-mono text-muted-foreground mt-1">
+          URL: /community/{slugify(slug) || slugify(organization) || 'custom-url-slug'}
+        </p>
       </Field>
       <Field label="Role">
         <TextInput value={role} onChange={(e) => setRole(e.target.value)} />

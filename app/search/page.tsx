@@ -51,7 +51,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
   return (
     <>
-      <main className="min-h-screen bg-background text-foreground pt-28 pb-20 bg-grid-pattern">
+      <main className="min-h-screen bg-background text-foreground pt-18 sm:pt-20 md:pt-22 pb-20 bg-grid-pattern">
         <SectionContainer>
           <div className="space-y-8 max-w-5xl mx-auto">
             

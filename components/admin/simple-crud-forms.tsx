@@ -3,7 +3,7 @@
 import { FormEvent, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { slugify } from '@/lib/utils/slug'
+import { formatSlugSaveError, isValidUuid, sanitizeSlugInput, slugify } from '@/lib/utils/slug'
 import { revalidateGallery, revalidatePortfolio, revalidateSiteSettings } from '@/app/actions/revalidate'
 import { logAdminActivity } from '@/lib/admin-activity'
 import ImageUpload from '@/components/admin/image-upload'
@@ -306,6 +306,7 @@ export function ServiceForm({ initial }: { initial?: Tables<'services'> | null }
   const router = useRouter()
   const [title, setTitle] = useState(initial?.title ?? '')
   const [slug, setSlug] = useState(initial?.slug ?? '')
+  const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug))
   const [description, setDescription] = useState(initial?.description ?? '')
   const [iconName, setIconName] = useState(initial?.icon_name ?? 'Code')
   const [ctaText, setCtaText] = useState(initial?.cta_text ?? 'Learn more')
@@ -317,10 +318,12 @@ export function ServiceForm({ initial }: { initial?: Tables<'services'> | null }
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setSaving(true)
+    setError('')
     const supabase = createClient()
+    const targetSlug = slugify(slug) || slugify(title)
     const payload = {
       title,
-      slug: slug || slugify(title),
+      slug: targetSlug,
       description,
       icon_name: iconName,
       cta_text: ctaText,
@@ -329,12 +332,14 @@ export function ServiceForm({ initial }: { initial?: Tables<'services'> | null }
     }
     try {
       const initialId = initial?.id
-      const isRealUuid = Boolean(initialId && /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(initialId))
+      const isRealUuid = isValidUuid(initialId)
       const res = (isRealUuid && initialId)
         ? await supabase.from('services').update(payload).eq('id', initialId).select('id')
-        : await supabase.from('services').insert(payload).select('id')
+        : initial?.slug
+          ? await supabase.from('services').update(payload).eq('slug', initial.slug).select('id')
+          : await supabase.from('services').insert(payload).select('id')
       if (res.error) {
-        setError(res.error.message)
+        setError(formatSlugSaveError(res.error.message, res.error.code))
         return
       }
       if (!res.data || res.data.length === 0) {
@@ -395,12 +400,21 @@ export function ServiceForm({ initial }: { initial?: Tables<'services'> | null }
           value={title}
           onChange={(e) => {
             setTitle(e.target.value)
-            if (!initial) setSlug(slugify(e.target.value))
+            if (!initial && !slugTouched) setSlug(slugify(e.target.value))
           }}
         />
       </Field>
       <Field label="Slug">
-        <TextInput required value={slug} onChange={(e) => setSlug(slugify(e.target.value))} />
+        <TextInput
+          required
+          value={slug}
+          onChange={(e) => {
+            setSlugTouched(true)
+            setSlug(sanitizeSlugInput(e.target.value))
+          }}
+          onBlur={() => setSlug((prev: string) => slugify(prev) || slugify(title))}
+          placeholder="custom-url-slug"
+        />
       </Field>
       <Field label="Description">
         <TextTextarea value={description} onChange={(e) => setDescription(e.target.value)} />
@@ -536,6 +550,7 @@ export function CertificationForm({ initial }: { initial?: any }) {
   const router = useRouter()
   const [title, setTitle] = useState(initial?.title ?? '')
   const [slug, setSlug] = useState(initial?.slug ?? '')
+  const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug))
   const [provider, setProvider] = useState(initial?.provider ?? '')
   const [description, setDescription] = useState(initial?.description ?? '')
   const [imageUrl, setImageUrl] = useState(initial?.image_url ?? initial?.image ?? '')
@@ -551,9 +566,10 @@ export function CertificationForm({ initial }: { initial?: any }) {
     setError('')
     try {
       const supabase = createClient()
+      const targetSlug = slugify(slug) || slugify(title)
       const payload: any = {
         title,
-        slug: slug || slugify(title),
+        slug: targetSlug,
         provider,
         description: description || null,
         image_url: imageUrl || null,
@@ -562,13 +578,12 @@ export function CertificationForm({ initial }: { initial?: any }) {
         sort_order: Number(sortOrder) || 0,
       }
       const initialId = initial?.id
-      const isRealUuid = Boolean(
-        initialId &&
-        /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(initialId)
-      )
+      const isRealUuid = isValidUuid(initialId)
       let res = (isRealUuid && initialId)
         ? await supabase.from('certifications').update(payload).eq('id', initialId).select('id')
-        : await supabase.from('certifications').insert(payload).select('id')
+        : initial?.slug
+          ? await supabase.from('certifications').update(payload).eq('slug', initial.slug).select('id')
+          : await supabase.from('certifications').insert(payload).select('id')
 
       // Check if image column is named 'image' instead of 'image_url'
       if (res.error && res.error.message.includes('image_url')) {
@@ -664,12 +679,21 @@ export function CertificationForm({ initial }: { initial?: any }) {
           placeholder="e.g. Data Privacy Ambassador"
           onChange={(e) => {
             setTitle(e.target.value)
-            if (!initial) setSlug(slugify(e.target.value))
+            if (!initial && !slugTouched) setSlug(slugify(e.target.value))
           }}
         />
       </Field>
       <Field label="Slug">
-        <TextInput required value={slug} onChange={(e) => setSlug(slugify(e.target.value))} />
+        <TextInput
+          required
+          value={slug}
+          onChange={(e) => {
+            setSlugTouched(true)
+            setSlug(sanitizeSlugInput(e.target.value))
+          }}
+          onBlur={() => setSlug((prev: string) => slugify(prev) || slugify(title))}
+          placeholder="custom-url-slug"
+        />
       </Field>
       <Field label="Issued By (Provider / Organization)">
         <TextInput

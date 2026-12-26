@@ -299,16 +299,16 @@ function mapJournal(row: Tables<'journal_articles'>): JournalArticle {
     title: row.title,
     excerpt: stripHtmlToText(row.excerpt),
     coverImage: getOptimizedImageUrl(row.cover_image || PLACEHOLDER, { width: 1200 }),
-    category: row.category,
-    tags: row.tags ?? [],
-    featured: row.featured,
-    pinned: row.pinned,
+    category: row.category || 'Technology',
+    tags: Array.isArray(row.tags) ? row.tags.filter(Boolean) : [],
+    featured: Boolean(row.featured),
+    pinned: Boolean(row.pinned),
     publishedDate: row.published_date || new Date().toISOString().split('T')[0],
     lastUpdated: row.last_updated,
-    author: row.author,
+    author: row.author || 'Nestor Anyanwu',
     seoTitle: row.seo_title,
     seoDescription: row.seo_description ? stripHtmlToText(row.seo_description) : null,
-    content: row.content,
+    content: row.content || '',
     readingTimeMinutes: reading.minutes,
     wordCount: reading.wordCount,
   }
@@ -321,20 +321,20 @@ function mapPortfolio(row: Tables<'portfolio_projects'>): PortfolioProject {
     title: row.title,
     shortDescription: stripHtmlToText(row.short_description),
     coverImage: getOptimizedImageUrl(row.cover_image || PLACEHOLDER, { width: 1200 }),
-    gallery: (row.gallery ?? [])
+    gallery: (Array.isArray(row.gallery) ? row.gallery : [])
       .filter(Boolean)
       .map((url) => getOptimizedImageUrl(url, { width: 1200 })),
-    category: row.category,
-    technologies: row.technologies ?? [],
-    status: row.status,
+    category: row.category || 'Software',
+    technologies: Array.isArray(row.technologies) ? row.technologies.filter(Boolean) : [],
+    status: row.status || 'Completed',
     client: row.client,
     role: row.role,
     githubUrl: row.github_url,
     liveUrl: row.live_url,
     caseStudyUrl: row.case_study_url,
-    featured: row.featured,
+    featured: Boolean(row.featured),
     completionDate: row.completion_date,
-    fullDescription: row.full_description,
+    fullDescription: row.full_description || '',
   }
 }
 
@@ -343,17 +343,17 @@ function mapCommunity(row: Tables<'community_entries'>): CommunityEntry {
     id: row.id,
     slug: row.slug,
     organization: row.organization,
-    role: row.role,
-    duration: row.duration,
+    role: row.role || '',
+    duration: row.duration || '',
     coverImage: getOptimizedImageUrl(row.cover_image || PLACEHOLDER, { width: 1200 }),
-    gallery: (row.gallery ?? [])
+    gallery: (Array.isArray(row.gallery) ? row.gallery : [])
       .filter(Boolean)
       .map((url) => getOptimizedImageUrl(url, { width: 1200 })),
-    achievements: row.achievements ?? [],
-    impactStats: (row.impact_stats as ImpactStat[]) ?? [],
-    featured: row.featured,
-    tags: row.tags ?? [],
-    description: row.description,
+    achievements: Array.isArray(row.achievements) ? row.achievements.filter(Boolean) : [],
+    impactStats: Array.isArray(row.impact_stats) ? (row.impact_stats as ImpactStat[]) : [],
+    featured: Boolean(row.featured),
+    tags: Array.isArray(row.tags) ? row.tags.filter(Boolean) : [],
+    description: row.description || '',
   }
 }
 
@@ -441,11 +441,21 @@ async function fetchJournalArticleBySlug(slug: string): Promise<JournalArticle |
   if (supabase) {
     try {
       const nowIso = new Date().toISOString()
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('journal_articles')
         .select('*')
         .eq('slug', target)
         .maybeSingle()
+
+      if (!error && !data && target !== target.toLowerCase()) {
+        const lowerRes = await supabase
+          .from('journal_articles')
+          .select('*')
+          .eq('slug', target.toLowerCase())
+          .maybeSingle()
+        data = lowerRes.data
+        error = lowerRes.error
+      }
 
       if (!error && data && !data.draft && (!data.scheduled_at || data.scheduled_at <= nowIso)) {
         return mapJournal(data)
@@ -533,11 +543,21 @@ async function fetchPortfolioProjectBySlug(slug: string): Promise<PortfolioProje
 
   if (supabase) {
     try {
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('portfolio_projects')
         .select('*')
         .eq('slug', target)
         .maybeSingle()
+
+      if (!error && !data && target !== target.toLowerCase()) {
+        const lowerRes = await supabase
+          .from('portfolio_projects')
+          .select('*')
+          .eq('slug', target.toLowerCase())
+          .maybeSingle()
+        data = lowerRes.data
+        error = lowerRes.error
+      }
 
       if (!error && data && !data.draft) {
         return mapPortfolio(data)
@@ -629,11 +649,21 @@ async function fetchCommunityEntryBySlug(slug: string): Promise<CommunityEntry |
   const supabase = db()
   if (supabase) {
     try {
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from('community_entries')
         .select('*')
         .eq('slug', target)
         .maybeSingle()
+
+      if (!error && !data && target !== target.toLowerCase()) {
+        const lowerRes = await supabase
+          .from('community_entries')
+          .select('*')
+          .eq('slug', target.toLowerCase())
+          .maybeSingle()
+        data = lowerRes.data
+        error = lowerRes.error
+      }
 
       if (!error && data && !data.draft) {
         return mapCommunity(data)

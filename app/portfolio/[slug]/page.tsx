@@ -88,8 +88,8 @@ export default async function PortfolioDetailPage({ params }: Props) {
           { name: project.title, path: projectPath },
         ])}
       />
-      <main className="min-h-screen bg-background text-foreground pt-0 pb-16">
-      <SectionContainer className="py-4 sm:py-6 md:py-8">
+      <main className="min-h-screen bg-background text-foreground pt-18 sm:pt-20 md:pt-22 pb-16">
+      <SectionContainer className="py-4 sm:py-6">
         {/* Header */}
         <div className="space-y-3 max-w-4xl mb-8">
           <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-foreground">

@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Clock, Eye } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { sanitizeSlugInput, slugify } from '@/lib/utils/slug'
+import { formatSlugSaveError, isValidUuid, sanitizeSlugInput, slugify } from '@/lib/utils/slug'
 import { stripHtmlToText } from '@/lib/utils'
 import { calculateReadingTime } from '@/lib/content/reading-time'
 import ImageUpload from '@/components/admin/image-upload'
@@ -103,6 +103,17 @@ export default function JournalForm({ initial }: Props) {
     setError('')
     const supabase = createClient()
     const targetSlug = slugify(slug) || slugify(title)
+    const reservedJournalSlugs = new Set(['new', 'preview'])
+    if (!targetSlug) {
+      setError('Please enter a valid custom slug.')
+      setSaving(false)
+      return
+    }
+    if (reservedJournalSlugs.has(targetSlug)) {
+      setError(`"${targetSlug}" is a reserved page path. Please choose a different custom slug.`)
+      setSaving(false)
+      return
+    }
     const plainExcerpt = excerpt
       ? stripHtmlToText(excerpt)
       : (() => {
@@ -136,11 +147,12 @@ export default function JournalForm({ initial }: Props) {
 
     try {
       const saveArticle = async (body: JournalSavePayload) => {
-        if (initial?.id) {
+        const initialId = initial?.id
+        if (isValidUuid(initialId)) {
           const updated = await supabase
             .from('journal_articles')
             .update(body)
-            .eq('id', initial.id)
+            .eq('id', initialId)
             .select('id')
           return updated
         }
@@ -169,7 +181,7 @@ export default function JournalForm({ initial }: Props) {
       }
 
       if (res.error) {
-        setError(res.error.message)
+        setError(formatSlugSaveError(res.error.message, res.error.code))
         return
       }
 
@@ -339,9 +351,12 @@ export default function JournalForm({ initial }: Props) {
                   setSlugTouched(true)
                   setSlug(sanitizeSlugInput(e.target.value))
                 }}
-                onBlur={() => setSlug((prev) => slugify(prev))}
+                onBlur={() => setSlug((prev) => slugify(prev) || slugify(title))}
                 placeholder="custom-url-slug"
               />
+              <p className="text-[11px] font-mono text-muted-foreground mt-1">
+                URL: /journal/{slugify(slug) || slugify(title) || 'custom-url-slug'}
+              </p>
             </Field>
 
             <Field label="Excerpt">

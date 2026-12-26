@@ -139,7 +139,7 @@ export default function GalleryPageClient({
     <>
       <main className="min-h-screen min-h-[100dvh] bg-background text-foreground pt-0 pb-24 font-sans">
         {/* Centered Header Bar */}
-        <section className="w-full pt-24 sm:pt-28 md:pt-32 pb-8 sm:pb-12 mb-8 sm:mb-10 bg-gradient-to-b from-[#0056D2]/[0.05] via-background to-background dark:from-[#0056D2]/10 dark:via-background dark:to-background border-b border-border/40">
+        <section className="w-full pt-18 sm:pt-20 md:pt-22 pb-8 sm:pb-10 mb-8 sm:mb-10 bg-gradient-to-b from-[#0056D2]/[0.05] via-background to-background dark:from-[#0056D2]/10 dark:via-background dark:to-background border-b border-border/40">
           <div className="site-container">
             {backLink && (
               <div className="mb-4">

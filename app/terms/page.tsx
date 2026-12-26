@@ -22,7 +22,7 @@ export default function TermsOfUsePage() {
           { name: "Terms of Use", path: "/terms" },
         ])}
       />
-      <main className="min-h-screen bg-background text-foreground pt-24 pb-20">
+      <main className="min-h-screen bg-background text-foreground pt-18 sm:pt-20 md:pt-22 pb-20">
         <SectionContainer className="max-w-4xl space-y-10">
           <header className="space-y-3 border-b border-border pb-6">
             <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#0056D2] dark:text-[#60A5FA] block">

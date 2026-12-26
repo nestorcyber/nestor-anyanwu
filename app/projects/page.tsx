@@ -47,7 +47,7 @@ export default async function ProjectsPage() {
       <main className="flex-1 w-full min-w-0 flex flex-col justify-between overflow-x-hidden">
         <div>
           {/* Top Page Banner */}
-          <div className="w-full bg-card/40 border-b border-border/70 py-10 md:py-14">
+          <div className="w-full bg-card/40 border-b border-border/70 pt-18 sm:pt-20 md:pt-22 pb-8 md:pb-10">
             <div className="site-container space-y-3">
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-foreground tracking-tight font-heading leading-[1.15]">
                 All Projects &amp; Deliverables

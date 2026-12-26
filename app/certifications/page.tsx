@@ -41,7 +41,7 @@ export default async function CertificationsPage() {
       <main className="flex-1 w-full min-w-0 flex flex-col justify-between overflow-x-hidden">
         <div>
           {/* Top Hero Section */}
-          <div className="w-full bg-card/40 border-b border-border/70 py-10 md:py-16">
+          <div className="w-full bg-card/40 border-b border-border/70 pt-18 sm:pt-20 md:pt-22 pb-8 md:pb-10">
             <div className="site-container space-y-4">
               
               {/* Left-Aligned Heading with Verified Checkmark Beside Text */}
