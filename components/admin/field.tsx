@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, TextareaHTMLAttributes, SelectHTMLAttributes } from 'react'
 
 const inputClass =
-  'w-full rounded-2xl border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-foreground/40'
+  'w-full rounded-2xl border border-border/80 bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-[#0056D2] focus:ring-1 focus:ring-[#0056D2]/30 transition-colors'
 
 export function Field({
   label,
@@ -12,7 +12,7 @@ export function Field({
 }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-xs uppercase tracking-wide text-muted-foreground">{label}</span>
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
       {children}
     </label>
   )
@@ -230,15 +230,24 @@ export function DangerButton(props: React.ButtonHTMLAttributes<HTMLButtonElement
 
 export function PageHeader({
   title,
+  description,
   action,
 }: {
   title: string
+  description?: string
   action?: React.ReactNode
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-      <h1 className="text-xl font-semibold sm:text-2xl">{title}</h1>
-      {action ? <div className="w-full sm:w-auto [&>a]:block [&>a>button]:w-full sm:[&>a>button]:w-auto">{action}</div> : null}
+    <div className="mb-6 pb-5 border-b border-border/70 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <div className="space-y-1">
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">{title}</h1>
+        {description ? (
+          <p className="text-xs sm:text-sm text-muted-foreground">{description}</p>
+        ) : null}
+      </div>
+      {action ? (
+        <div className="flex items-center gap-2.5 shrink-0">{action}</div>
+      ) : null}
     </div>
   )
 }

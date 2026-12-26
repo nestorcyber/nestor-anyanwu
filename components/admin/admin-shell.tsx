@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
-  LayoutDashboard,
+  Home,
   BookOpen,
   FolderKanban,
   Users,
@@ -18,70 +18,51 @@ import {
   Activity,
   Settings,
   ExternalLink,
-  Search,
   Menu,
   Moon,
   Sun,
   LogOut,
-  UserCheck,
-  PanelLeftClose,
-  PanelLeftOpen,
+  Building2,
+  type LucideIcon,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { createClient } from '@/lib/supabase/client'
 
-type NavGroup = {
-  title: string
-  items: { href: string; label: string; icon: any }[]
+type NavItem = {
+  href: string
+  label: string
+  icon: LucideIcon
 }
 
-const NAV_GROUPS: NavGroup[] = [
-  {
-    title: 'MAIN',
-    items: [{ href: '/admin', label: 'Dashboard Overview', icon: LayoutDashboard }],
-  },
-  {
-    title: 'PORTFOLIO & WORK',
-    items: [
-      { href: '/admin/portfolio', label: 'Projects & Case Studies', icon: FolderKanban },
-      { href: '/admin/services', label: 'Services Offered', icon: Briefcase },
-      { href: '/admin/skills', label: 'Skills Matrix', icon: Wrench },
-      { href: '/admin/certifications', label: 'Certifications', icon: Award },
-      { href: '/admin/memberships', label: 'Memberships & Affiliations', icon: ShieldCheck },
-      { href: '/admin/stats', label: 'Impact Statistics', icon: BarChart3 },
-    ],
-  },
-  {
-    title: 'CAREER & ROADMAP',
-    items: [
-      { href: '/admin/journey', label: 'Career Milestones', icon: Milestone },
-    ],
-  },
-  {
-    title: 'COMMUNITY & ADVOCACY',
-    items: [
-      { href: '/admin/community', label: 'Community & Advocacy', icon: Users },
-      { href: '/admin/brands', label: 'Brand Partners', icon: Briefcase },
-    ],
-  },
-  {
-    title: 'CONTENT & MEDIA',
-    items: [
-      { href: '/admin/journal', label: 'Journal Articles & Writing', icon: BookOpen },
-      { href: '/admin/gallery', label: 'Media Library & Photos', icon: ImageIcon },
-    ],
-  },
-  {
-    title: 'SYSTEM & SETTINGS',
-    items: [
-      { href: '/admin/activity', label: 'Activity Logs', icon: Activity },
-      { href: '/admin/settings', label: 'Site Settings', icon: Settings },
-    ],
-  },
+const PRIMARY_NAV_ITEMS: NavItem[] = [
+  { href: '/admin', label: 'Home', icon: Home },
+  { href: '/admin/journal', label: 'Journal', icon: BookOpen },
+  { href: '/admin/portfolio', label: 'Projects', icon: FolderKanban },
+  { href: '/admin/community', label: 'Community', icon: Users },
+  { href: '/admin/journey', label: 'Experience', icon: Milestone },
+  { href: '/admin/gallery', label: 'Gallery', icon: ImageIcon },
+  { href: '/admin/services', label: 'Services', icon: Briefcase },
+  { href: '/admin/skills', label: 'Skills', icon: Wrench },
+  { href: '/admin/certifications', label: 'Certifications', icon: Award },
+  { href: '/admin/memberships', label: 'Memberships', icon: ShieldCheck },
+  { href: '/admin/brands', label: 'Brands', icon: Building2 },
+  { href: '/admin/stats', label: 'Impact Stats', icon: BarChart3 },
+  { href: '/admin/activity', label: 'Activity', icon: Activity },
 ]
 
+const FOOTER_NAV_ITEMS: NavItem[] = [
+  { href: '/admin/settings', label: 'Settings', icon: Settings },
+]
+
+function getSectionLabel(pathname: string): string {
+  if (pathname === '/admin') return 'Home'
+  const all = [...PRIMARY_NAV_ITEMS, ...FOOTER_NAV_ITEMS]
+  const match = all.find((item) => item.href !== '/admin' && pathname.startsWith(item.href))
+  return match?.label ?? 'Admin'
+}
+
 function ThemeToggle() {
-  const { theme, setTheme } = useTheme()
+  const { theme, resolvedTheme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -93,79 +74,74 @@ function ThemeToggle() {
       <button
         type="button"
         aria-label="Toggle theme"
-        className="inline-flex h-8 w-8 items-center justify-center rounded-2xl border border-border text-muted-foreground"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-2xl text-muted-foreground"
       >
         <Sun className="h-4 w-4" />
       </button>
     )
   }
 
-  const isDark = theme === 'dark'
+  const isDark = (resolvedTheme || theme) === 'dark'
 
   return (
     <button
       type="button"
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-2xl border border-border text-foreground hover:bg-secondary transition-colors"
+      className="inline-flex h-8 w-8 items-center justify-center rounded-2xl text-muted-foreground hover:bg-secondary/70 hover:text-foreground transition-colors cursor-pointer"
     >
       {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </button>
   )
 }
 
-function SidebarNav({
+function SidebarNavList({
+  items,
   pathname,
   collapsed,
   onNavigate,
 }: {
+  items: NavItem[]
   pathname: string
   collapsed: boolean
   onNavigate?: () => void
 }) {
   return (
-    <div className="space-y-5">
-      {NAV_GROUPS.map((group) => (
-        <div key={group.title} className="space-y-1">
-          {!collapsed && (
-            <p className="px-3 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground/70 transition-opacity duration-200">
-              {group.title}
-            </p>
-          )}
-          <nav className="flex flex-col gap-1">
-            {group.items.map((item) => {
-              const Icon = item.icon
-              const active =
-                item.href === '/admin'
-                  ? pathname === '/admin'
-                  : pathname.startsWith(item.href)
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={onNavigate}
-                  title={item.label}
-                  className={`group flex items-center ${
-                    collapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3.5 py-2.5'
-                  } rounded-2xl text-xs font-semibold transition-all ${
-                    active
-                      ? 'bg-[#0056D2] text-white shadow-sm'
-                      : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-                  }`}
-                >
-                  <Icon
-                    className={`h-4 w-4 shrink-0 transition-colors ${
-                      active ? 'text-white' : 'text-muted-foreground group-hover:text-foreground'
-                    }`}
-                  />
-                  {!collapsed && <span className="truncate">{item.label}</span>}
-                </Link>
-              )
-            })}
-          </nav>
-        </div>
-      ))}
-    </div>
+    <nav className="flex flex-col gap-0.5">
+      {items.map((item) => {
+        const Icon = item.icon
+        const active =
+          item.href === '/admin'
+            ? pathname === '/admin'
+            : pathname.startsWith(item.href)
+
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onNavigate}
+            title={item.label}
+            className={`group flex items-center ${
+              collapsed ? 'justify-center px-2 py-2' : 'gap-3 px-3 py-2'
+            } rounded-2xl text-[13px] transition-colors ${
+              active
+                ? 'bg-slate-200/75 dark:bg-secondary text-foreground font-semibold'
+                : 'text-slate-600 dark:text-muted-foreground hover:bg-slate-100/90 dark:hover:bg-secondary/60 hover:text-foreground font-medium'
+            }`}
+          >
+            <Icon
+              className={`h-[17px] w-[17px] shrink-0 stroke-[1.75] transition-colors ${
+                active
+                  ? 'text-foreground'
+                  : 'text-slate-500 dark:text-muted-foreground group-hover:text-foreground'
+              }`}
+            />
+            {!collapsed && <span className="truncate">{item.label}</span>}
+          </Link>
+        )
+      })}
+    </nav>
   )
 }
 
@@ -176,13 +152,13 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const isPreview = pathname === '/admin/journal/preview'
   const [open, setOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
 
-  // Detect if on an editor page (full page view)
-  const isEditingPage = pathname.endsWith('/new') || (pathname.split('/').length >= 4 && pathname.startsWith('/admin/'))
+  const sectionLabel = getSectionLabel(pathname)
+  const isEditingPage =
+    pathname.endsWith('/new') ||
+    (pathname.split('/').length >= 4 && pathname.startsWith('/admin/'))
 
   useEffect(() => {
-    // Restore saved sidebar collapsed state
     try {
       const saved = localStorage.getItem('admin_sidebar_collapsed')
       if (saved !== null) {
@@ -193,7 +169,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     }
   }, [])
 
-  const toggleCollapsed = () => {
+  const toggleSidebar = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setOpen((prev) => !prev)
+      return
+    }
     setCollapsed((prev) => {
       const next = !prev
       try {
@@ -230,81 +210,69 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      {/* Top Header Bar (Fixed / Sticky across Desktop & Mobile) */}
-      <header className="sticky top-0 z-40 flex h-14 md:h-16 items-center justify-between border-b border-border bg-card/95 px-4 md:px-6 backdrop-blur transition-all">
-        <div className="flex items-center gap-3">
-          {/* Mobile Menu Toggle Button */}
+    <div className="min-h-screen bg-white dark:bg-background text-foreground flex flex-col">
+      {/* Minimal Clean Top Header Bar */}
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border/70 bg-white/95 dark:bg-background/95 px-4 md:px-5 backdrop-blur-sm">
+        <div className="flex items-center gap-3 min-w-0">
+          {/* Unified Sidebar Toggle (Mobile Drawer / Desktop Collapse) */}
           <button
             type="button"
-            aria-label="Toggle navigation drawer"
-            onClick={() => setOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-2xl border border-border text-foreground hover:bg-secondary md:hidden transition-colors"
+            aria-label="Toggle navigation sidebar"
+            onClick={toggleSidebar}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-2xl text-slate-600 dark:text-muted-foreground hover:bg-slate-100 dark:hover:bg-secondary hover:text-foreground transition-colors cursor-pointer shrink-0"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-[18px] w-[18px] stroke-[1.8]" />
           </button>
 
-          {/* Desktop Collapse Sidebar Button */}
-          <button
-            type="button"
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            onClick={toggleCollapsed}
-            className="hidden md:inline-flex h-9 w-9 items-center justify-center rounded-2xl border border-border text-foreground hover:bg-secondary transition-colors"
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
-          </button>
-
-          {/* Brand Logo & CMS Title */}
-          <Link href="/admin" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-2xl bg-[#0056D2] text-white font-extrabold text-sm flex items-center justify-center font-mono shadow-xs">
-              N
-            </div>
-            <div className="hidden sm:block">
-              <h1 className="text-sm font-extrabold tracking-tight text-foreground leading-none">Nestor CMS</h1>
-              <p className="text-[10px] font-mono text-muted-foreground mt-0.5">Admin Dashboard</p>
-            </div>
-          </Link>
+          {/* Brand Mark + Name | Active Section */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Link href="/admin" className="flex items-center gap-2 shrink-0">
+              <span className="w-7 h-7 rounded-2xl bg-[#0056D2] text-white font-bold text-xs flex items-center justify-center">
+                N
+              </span>
+              <span className="text-sm font-bold tracking-tight text-foreground">
+                Nestor Anyanwu
+              </span>
+            </Link>
+            <span className="h-4 w-px bg-border shrink-0 hidden sm:inline-block" aria-hidden="true" />
+            <span className="text-sm font-normal text-muted-foreground truncate hidden sm:inline-block">
+              {sectionLabel}
+            </span>
+          </div>
         </div>
 
-        {/* Center Search Input (Blogger Style) */}
-        <div className="flex-1 max-w-md mx-4 hidden sm:block">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (searchQuery.trim()) {
-                router.push(`/admin/journal?q=${encodeURIComponent(searchQuery.trim())}`)
-              }
-            }}
-            className="relative"
-          >
-            <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              aria-label="Search journal posts"
-              placeholder="Search journal posts..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-9 pl-9 pr-4 bg-secondary/60 text-xs text-foreground placeholder:text-muted-foreground rounded-2xl border border-border/80 focus:outline-none focus:border-[#0056D2] focus:ring-1 focus:ring-[#0056D2] transition-all"
-            />
-          </form>
-        </div>
-
-        {/* Right Action Icons & Theme Toggle */}
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
+        {/* Minimal Right Utility Icons */}
+        <div className="flex items-center gap-1.5">
           <Link
             href="/"
             target="_blank"
-            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-2xl border border-border bg-secondary hover:bg-secondary/80 text-foreground transition-colors"
+            title="View live website"
+            aria-label="View live website"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-2xl text-muted-foreground hover:bg-secondary/70 hover:text-foreground transition-colors"
           >
-            <span>View Site</span>
-            <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
+            <ExternalLink className="h-4 w-4 stroke-[1.8]" />
           </Link>
 
-          <div className="w-8 h-8 rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 flex items-center justify-center text-xs font-bold font-mono">
-            NA
-          </div>
+          <Link
+            href="/admin/activity"
+            title="Activity logs"
+            aria-label="Activity logs"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-2xl text-muted-foreground hover:bg-secondary/70 hover:text-foreground transition-colors"
+          >
+            <Activity className="h-4 w-4 stroke-[1.8]" />
+          </Link>
+
+          <ThemeToggle />
+
+          <button
+            type="button"
+            onClick={logout}
+            title="Sign out"
+            aria-label="Sign out"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-2xl text-muted-foreground hover:bg-red-500/10 hover:text-red-500 transition-colors cursor-pointer"
+          >
+            <LogOut className="h-4 w-4 stroke-[1.8]" />
+          </button>
         </div>
       </header>
 
@@ -313,69 +281,51 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         <button
           type="button"
           aria-label="Close menu"
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs md:hidden"
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs md:hidden"
           onClick={() => setOpen(false)}
         />
       )}
 
-      {/* Main Persistent Desktop App Layout */}
-      <div className="flex flex-1 min-h-screen">
-        {/* Sidebar Container (Collapsible Desktop / Drawer Mobile) */}
+      {/* Main App Layout */}
+      <div className="flex flex-1 min-h-0">
+        {/* Clean Minimal Left Sidebar */}
         <aside
-          className={`fixed bottom-0 top-14 md:top-16 left-0 z-50 flex flex-col border-r border-border bg-card p-3 transition-all duration-300 ${
-            collapsed ? 'w-full sm:w-[250px] md:w-[68px]' : 'w-full sm:w-[250px] md:w-[250px]'
+          className={`fixed bottom-0 top-14 left-0 z-50 flex flex-col border-r border-border/70 bg-slate-50/80 dark:bg-card/40 px-2.5 py-3 transition-all duration-200 ${
+            collapsed ? 'w-[228px] md:w-[60px]' : 'w-[228px]'
           } ${open ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
         >
-          {/* Grouped Navigation Links */}
-          <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-            <SidebarNav pathname={pathname} collapsed={collapsed} onNavigate={() => setOpen(false)} />
+          <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
+            <SidebarNavList
+              items={PRIMARY_NAV_ITEMS}
+              pathname={pathname}
+              collapsed={collapsed}
+              onNavigate={() => setOpen(false)}
+            />
           </div>
 
-          {/* Sidebar Footer User Info */}
-          <div className="pt-3 border-t border-border mt-auto">
-            <div className={`flex items-center ${collapsed ? 'justify-center p-1.5' : 'justify-between p-2'} rounded-2xl bg-secondary/50 border border-border/50`}>
-              {!collapsed ? (
-                <>
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-2xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                      <UserCheck className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-foreground truncate">Nestor Anyanwu</p>
-                      <p className="text-[10px] text-muted-foreground truncate">Admin</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={logout}
-                    title="Sign out"
-                    className="p-1.5 text-muted-foreground hover:text-red-500 transition-colors rounded-2xl"
-                  >
-                    <LogOut className="h-4 w-4" />
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={logout}
-                  title="Sign out"
-                  className="p-2 text-muted-foreground hover:text-red-500 transition-colors rounded-2xl"
-                >
-                  <LogOut className="h-4 w-4" />
-                </button>
-              )}
-            </div>
+          <div className="pt-2.5 mt-2.5 border-t border-border/70">
+            <SidebarNavList
+              items={FOOTER_NAV_ITEMS}
+              pathname={pathname}
+              collapsed={collapsed}
+              onNavigate={() => setOpen(false)}
+            />
           </div>
         </aside>
 
-        {/* Dynamic Content Wrapper (Full Page Workspace) */}
+        {/* Main Content Canvas */}
         <div
-          className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ${
-            collapsed ? 'md:ml-[68px]' : 'md:ml-[250px]'
+          className={`flex-1 flex flex-col min-w-0 transition-all duration-200 ${
+            collapsed ? 'md:ml-[60px]' : 'md:ml-[228px]'
           }`}
         >
-          {/* Main Workspace Area: Full Page Mode on Editor Pages */}
-          <main className={`flex-1 w-full ${isEditingPage ? 'max-w-none p-4 sm:p-6 md:p-8' : 'max-w-7xl mx-auto p-4 sm:p-6 md:p-8'}`}>
+          <main
+            className={`flex-1 w-full ${
+              isEditingPage
+                ? 'max-w-none px-5 sm:px-8 py-6 sm:py-7'
+                : 'max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 py-6 sm:py-8'
+            }`}
+          >
             {children}
           </main>
         </div>

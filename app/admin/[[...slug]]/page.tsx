@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { notFound, redirect } from 'next/navigation'
-import { Share2, MessageSquare, BarChart2, ExternalLink } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/supabase/admin'
 import { PageHeader } from '@/components/admin/field'
@@ -133,123 +133,126 @@ export default async function AdminCatchAllPage({ params }: Props) {
     ]
 
     return (
-      <div className="space-y-8">
-        {/* Header Title Section */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Dashboard</h1>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Manage your website content, media, and publishing from one place.
+      <div className="space-y-6">
+        {/* Clean Page Header (Reference Style) */}
+        <div className="pb-5 border-b border-border/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+              Dashboard Overview
+            </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Manage your articles, portfolio projects, community initiatives, and media from one place.
             </p>
           </div>
-          <Link
-            href="/"
-            target="_blank"
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-2xl bg-[#0056D2] text-white hover:bg-[#0044a8] transition-colors shrink-0 shadow-xs"
-          >
-            <span>Preview Website</span>
-          </Link>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Link
+              href="/"
+              target="_blank"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-2xl border border-border bg-background hover:bg-secondary text-foreground transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
+              <span>View Website</span>
+            </Link>
+            <Link
+              href="/admin/journal/new"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-2xl bg-[#0056D2] text-white hover:bg-[#0044a8] transition-colors"
+            >
+              <span>+ New Post</span>
+            </Link>
+          </div>
         </div>
 
-        {/* Real Content Statistics Cards (Reference Inspired) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Clean 4-Column Summary Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           {statCards.map((card) => (
-            <div
+            <Link
               key={card.label}
-              className="bg-card border border-border/80 rounded-2xl p-5 shadow-2xs space-y-4 flex flex-col justify-between"
+              href={card.href}
+              className="group bg-white dark:bg-card border border-border/80 hover:border-foreground/25 rounded-2xl p-4 sm:p-5 transition-colors flex flex-col justify-between gap-3"
             >
               <div>
-                <p className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">{card.count}</p>
-                <p className="text-xs font-medium text-muted-foreground mt-1">{card.label}</p>
+                <p className="text-xs font-medium text-muted-foreground">{card.label}</p>
+                <p className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight mt-1.5">
+                  {card.count}
+                </p>
               </div>
-              <Link
-                href={card.href}
-                className="text-xs font-semibold text-accent hover:underline inline-flex items-center gap-1"
-              >
+              <span className="text-xs font-medium text-[#0056D2] group-hover:underline">
                 {card.actionLabel}
-              </Link>
-            </div>
+              </span>
+            </Link>
           ))}
         </div>
 
-        {/* Quick Action Bar */}
-        <div className="bg-card border border-border/80 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
-          <p className="text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground">
-            Quick Actions
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/admin/journal/new"
-              className="px-4 py-2 text-xs font-semibold rounded-2xl bg-[#0056D2] text-white hover:bg-[#0044a8] transition-colors shadow-2xs"
-            >
-              + New Journal Post
-            </Link>
-            <Link
-              href="/admin/portfolio/new"
-              className="px-4 py-2 text-xs font-semibold rounded-2xl border border-border bg-secondary hover:bg-secondary/80 text-foreground transition-colors"
-            >
-              + New Project
-            </Link>
-            <Link
-              href="/admin/gallery"
-              className="px-4 py-2 text-xs font-semibold rounded-2xl border border-border bg-secondary hover:bg-secondary/80 text-foreground transition-colors"
-            >
-              + Upload Media
-            </Link>
-            <Link
-              href="/admin/settings"
-              className="px-4 py-2 text-xs font-semibold rounded-2xl border border-border bg-secondary hover:bg-secondary/80 text-foreground transition-colors"
-            >
-              Manage Site Settings
-            </Link>
-          </div>
+        {/* Clean Quick Links Row */}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/portfolio/new"
+            className="px-3.5 py-1.5 text-xs font-medium rounded-2xl border border-border bg-background hover:bg-secondary text-foreground transition-colors"
+          >
+            + New Project
+          </Link>
+          <Link
+            href="/admin/community/new"
+            className="px-3.5 py-1.5 text-xs font-medium rounded-2xl border border-border bg-background hover:bg-secondary text-foreground transition-colors"
+          >
+            + New Community Entry
+          </Link>
+          <Link
+            href="/admin/gallery"
+            className="px-3.5 py-1.5 text-xs font-medium rounded-2xl border border-border bg-background hover:bg-secondary text-foreground transition-colors"
+          >
+            Upload Media
+          </Link>
+          <Link
+            href="/admin/settings"
+            className="px-3.5 py-1.5 text-xs font-medium rounded-2xl border border-border bg-background hover:bg-secondary text-foreground transition-colors"
+          >
+            Site Settings
+          </Link>
         </div>
 
-        {/* Content Activity Grid: Recent Journal Posts & Admin Activity Log */}
+        {/* Clean Reference-Style Data Tables */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left Column (Col 1-7): Recent Journal Posts Table */}
-          <div className="lg:col-span-7 bg-card border border-border/80 rounded-2xl p-5 shadow-2xs space-y-4">
+          {/* Recent Journal Posts Table */}
+          <div className="lg:col-span-7 space-y-3">
             <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-bold text-foreground">Recent Journal Posts</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">Manage your latest journal entries.</p>
-              </div>
-              <Link href="/admin/journal" className="text-xs font-semibold text-accent hover:underline">
+              <h2 className="text-sm font-semibold text-foreground">Recent Journal Posts</h2>
+              <Link href="/admin/journal" className="text-xs font-medium text-[#0056D2] hover:underline">
                 View all →
               </Link>
             </div>
 
-            <div className="border border-border/70 rounded-2xl overflow-hidden">
+            <div className="bg-white dark:bg-card border border-border/80 rounded-2xl overflow-hidden">
               <table className="w-full text-left text-xs">
-                <thead className="bg-secondary/60 text-muted-foreground font-semibold uppercase tracking-wider text-[10px] border-b border-border/70">
+                <thead className="bg-slate-50/90 dark:bg-secondary/40 text-muted-foreground font-medium border-b border-border/70">
                   <tr>
-                    <th className="p-3">Title</th>
-                    <th className="p-3">Status</th>
-                    <th className="p-3">Category</th>
-                    <th className="p-3 text-right">Actions</th>
+                    <th className="px-4 py-3 font-medium">Title</th>
+                    <th className="px-4 py-3 font-medium">Category</th>
+                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 font-medium text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
                   {recentJournal && recentJournal.length > 0 ? (
                     recentJournal.map((item: any) => (
-                      <tr key={item.id} className="hover:bg-secondary/40 transition-colors">
-                        <td className="p-3 font-medium text-foreground max-w-[180px] truncate">{item.title}</td>
-                        <td className="p-3">
+                      <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-secondary/30 transition-colors">
+                        <td className="px-4 py-3 font-medium text-foreground max-w-[220px] truncate">
+                          <Link href={`/admin/journal/${item.id}`} className="hover:text-[#0056D2] transition-colors">
+                            {item.title}
+                          </Link>
+                        </td>
+                        <td className="px-4 py-3 text-muted-foreground">{item.category}</td>
+                        <td className="px-4 py-3">
                           {item.draft ? (
-                            <span className="px-2 py-0.5 text-[10px] font-semibold rounded-2xl border bg-amber-500/10 text-amber-500 border-amber-500/20">
-                              Draft
-                            </span>
+                            <span className="text-amber-600 dark:text-amber-400 font-medium">Draft</span>
                           ) : (
-                            <span className="px-2 py-0.5 text-[10px] font-semibold rounded-2xl border bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
-                              Published
-                            </span>
+                            <span className="text-emerald-600 dark:text-emerald-400 font-medium">Published</span>
                           )}
                         </td>
-                        <td className="p-3 text-muted-foreground">{item.category}</td>
-                        <td className="p-3 text-right">
+                        <td className="px-4 py-3 text-right">
                           <Link
                             href={`/admin/journal/${item.id}`}
-                            className="text-xs font-semibold text-accent hover:underline"
+                            className="text-xs font-medium text-[#0056D2] hover:underline"
                           >
                             Edit
                           </Link>
@@ -258,8 +261,11 @@ export default async function AdminCatchAllPage({ params }: Props) {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={4} className="p-4 text-center text-muted-foreground">
-                        No posts yet.
+                      <td colSpan={4} className="px-4 py-12 text-center">
+                        <p className="text-sm font-semibold text-foreground">No records found</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Create your first journal post to see it listed here.
+                        </p>
                       </td>
                     </tr>
                   )}
@@ -268,37 +274,41 @@ export default async function AdminCatchAllPage({ params }: Props) {
             </div>
           </div>
 
-          {/* Right Column (Col 8-12): Recent Admin Activity Feed */}
-          <div className="lg:col-span-5 bg-card border border-border/80 rounded-2xl p-5 shadow-2xs space-y-4">
+          {/* Recent Admin Activity Table */}
+          <div className="lg:col-span-5 space-y-3">
             <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-bold text-foreground">Recent Activity</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">Administrative actions log.</p>
-              </div>
-              <Link href="/admin/activity" className="text-xs font-semibold text-accent hover:underline">
+              <h2 className="text-sm font-semibold text-foreground">Recent Activity</h2>
+              <Link href="/admin/activity" className="text-xs font-medium text-[#0056D2] hover:underline">
                 View logs →
               </Link>
             </div>
 
-            {recentLogs && recentLogs.length > 0 ? (
-              <div className="border border-border/70 rounded-2xl divide-y divide-border/60">
-                {recentLogs.map((log: any) => (
-                  <div key={log.id} className="p-3 text-xs space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-foreground">{log.action}</span>
-                      <span className="text-[10px] font-mono text-muted-foreground">
-                        {new Date(log.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </span>
+            <div className="bg-white dark:bg-card border border-border/80 rounded-2xl overflow-hidden">
+              {recentLogs && recentLogs.length > 0 ? (
+                <div className="divide-y divide-border/60">
+                  {recentLogs.map((log: any) => (
+                    <div key={log.id} className="px-4 py-3 text-xs space-y-0.5 hover:bg-slate-50/70 dark:hover:bg-secondary/30 transition-colors">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-foreground">{log.action}</span>
+                        <span className="text-[11px] text-muted-foreground">
+                          {new Date(log.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                      </div>
+                      {log.details ? (
+                        <p className="text-[11px] text-muted-foreground truncate">{log.details}</p>
+                      ) : null}
                     </div>
-                    {log.details ? <p className="text-[11px] text-muted-foreground truncate">{log.details}</p> : null}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="p-6 text-center text-xs text-muted-foreground border border-dashed border-border/70 rounded-2xl">
-                No recent activity recorded.
-              </p>
-            )}
+                  ))}
+                </div>
+              ) : (
+                <div className="px-4 py-12 text-center">
+                  <p className="text-sm font-semibold text-foreground">No activity yet</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Recent edits and publishing events will appear here.
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -349,120 +359,109 @@ export default async function AdminCatchAllPage({ params }: Props) {
       ]
       return (
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Journal Articles</h1>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                Manage, edit, and publish your journal posts.
+          <div className="pb-5 border-b border-border/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="space-y-1">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">Journal Articles</h1>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Write, edit, and publish articles and technical essays.
               </p>
             </div>
-            <Link href="/admin/journal/new">
-              <button className="px-4 py-2 text-xs font-extrabold rounded-2xl bg-[#0056D2] text-white hover:bg-[#0044a8] transition-colors shadow-xs">
-                + New Article
-              </button>
+            <Link
+              href="/admin/journal/new"
+              className="inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold rounded-2xl bg-[#0056D2] text-white hover:bg-[#0044a8] transition-colors shrink-0"
+            >
+              + New Article
             </Link>
           </div>
 
-          {/* Admin Posts List Cards matching UI screenshot */}
-          <div className="space-y-3.5">
-            {items.map((row: any) => {
-              const isDraft = row.draft
-              const title = row.title || '(Untitled)'
-              const formattedDate = row.publishedDate ? formatDate(row.publishedDate) : 'Aug 13'
-              const authorName = row.author || 'Nestor Cyber'
-              const tagList = Array.isArray(row.tags) && row.tags.length > 0 ? row.tags : [row.category || 'Technology']
+          {/* Clean Reference-Style Table */}
+          <div className="bg-white dark:bg-card border border-border/80 rounded-2xl overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50/90 dark:bg-secondary/40 text-muted-foreground border-b border-border/70">
+                <tr>
+                  <th className="px-4 py-3 font-medium">Article</th>
+                  <th className="px-4 py-3 font-medium hidden sm:table-cell">Category</th>
+                  <th className="px-4 py-3 font-medium hidden md:table-cell">Published</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/60">
+                {items.map((row: any) => {
+                  const isDraft = row.draft
+                  const title = row.title || '(Untitled)'
+                  const formattedDate = row.publishedDate ? formatDate(row.publishedDate) : '—'
 
-              return (
-                <div
-                  key={row.id}
-                  className="group bg-card border border-border/80 rounded-2xl p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  {/* Left Side: Thumbnail / Initial Avatar + Title & Meta & Tags */}
-                  <div className="flex items-center gap-4 min-w-0">
-                    {/* Main Cover Image */}
-                    <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-secondary shrink-0 border border-border">
-                      <Image
-                        src={row.coverImage || "https://res.cloudinary.com/z3wgqisj/image/upload/v1785954620/nestor/journal/rd2b3dve5ae5qnicxhsj.jpg"}
-                        alt={title}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-
-                    {/* Title & Meta Subline (Draft/Published, Date, Tag Pills) */}
-                    <div className="min-w-0 space-y-1.5">
-                      <Link
-                        href={`/admin/journal/${row.id}`}
-                        className="text-base sm:text-lg font-bold text-foreground hover:text-[#0056D2] transition-colors truncate block font-heading"
-                      >
-                        {title}
-                      </Link>
-
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                        {isDraft ? (
-                          <span className="font-bold text-amber-600 dark:text-amber-500">Draft</span>
-                        ) : (
-                          <span className="font-semibold text-muted-foreground">Published</span>
-                        )}
-                        <span className="text-border">•</span>
-                        <span className="text-muted-foreground font-medium">{formattedDate}</span>
-
-                        {/* Tags */}
-                        {tagList.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-1.5 ml-1">
-                            {tagList.map((tag: string, i: number) => (
-                              <span
-                                key={i}
-                                className="px-2.5 py-0.5 text-[11px] font-medium rounded-2xl bg-secondary text-foreground/80 border border-border"
-                              >
-                                {tag}
-                              </span>
-                            ))}
+                  return (
+                    <tr key={row.id} className="hover:bg-slate-50/70 dark:hover:bg-secondary/30 transition-colors">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="relative w-10 h-10 rounded-2xl overflow-hidden bg-secondary shrink-0 border border-border/70">
+                            <Image
+                              src={row.coverImage || "https://res.cloudinary.com/z3wgqisj/image/upload/v1785954620/nestor/journal/rd2b3dve5ae5qnicxhsj.jpg"}
+                              alt={title}
+                              fill
+                              sizes="40px"
+                              className="object-cover"
+                            />
                           </div>
+                          <div className="min-w-0">
+                            <Link
+                              href={`/admin/journal/${row.id}`}
+                              className="text-sm font-semibold text-foreground hover:text-[#0056D2] transition-colors line-clamp-1"
+                            >
+                              {title}
+                            </Link>
+                            <p className="text-[11px] text-muted-foreground truncate">/{row.slug}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">
+                        {row.category || 'Technology'}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground hidden md:table-cell whitespace-nowrap">
+                        {formattedDate}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        {isDraft ? (
+                          <span className="text-amber-600 dark:text-amber-400 font-medium">Draft</span>
+                        ) : (
+                          <span className="text-emerald-600 dark:text-emerald-400 font-medium">Published</span>
                         )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Right Side: Author Avatar & Name + Stat Icons + Edit Button */}
-                  <div className="flex items-center justify-between sm:justify-end gap-5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-foreground/80">{authorName}</span>
-                      <div className="w-5 h-5 rounded-2xl bg-[#0056D2] text-white text-[10px] font-bold flex items-center justify-center shadow-2xs">
-                        {authorName[0]?.toUpperCase() || 'N'}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3 text-muted-foreground text-xs">
-                      <button title="Share" className="hover:text-foreground transition-colors">
-                        <Share2 className="w-4 h-4" />
-                      </button>
-                      <span className="flex items-center gap-1" title="Comments">
-                        <MessageSquare className="w-4 h-4" />
-                        <span>0</span>
-                      </span>
-                      <span className="flex items-center gap-1" title="Views">
-                        <BarChart2 className="w-4 h-4" />
-                        <span>{row.views || 0}</span>
-                      </span>
-                    </div>
-
-                    <Link
-                      href={`/admin/journal/${row.id}`}
-                      className="px-3.5 py-1.5 text-xs font-extrabold rounded-2xl bg-[#0056D2] text-white hover:bg-[#0044a8] transition-colors shadow-2xs"
-                    >
-                      Edit
-                    </Link>
-                  </div>
-                </div>
-              )
-            })}
-
-            {!items.length ? (
-              <div className="p-8 text-center text-xs text-muted-foreground bg-card border border-border/80 rounded-2xl">
-                No articles published yet.
-              </div>
-            ) : null}
+                      </td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-3">
+                          <Link
+                            href={`/journal/${row.slug}`}
+                            target="_blank"
+                            className="text-muted-foreground hover:text-foreground transition-colors"
+                            title="View public article"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </Link>
+                          <Link
+                            href={`/admin/journal/${row.id}`}
+                            className="px-3 py-1.5 text-xs font-medium rounded-2xl border border-border bg-background hover:bg-secondary text-foreground transition-colors"
+                          >
+                            Edit
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+                {!items.length ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-14 text-center">
+                      <p className="text-sm font-semibold text-foreground">No records found</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Create a new article to get started.
+                      </p>
+                    </td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
           </div>
         </div>
       )
@@ -564,17 +563,18 @@ export default async function AdminCatchAllPage({ params }: Props) {
 
       return (
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Projects &amp; Portfolio</h1>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                Manage, edit, and drag to reorder your portfolio deliverables and case studies.
+          <div className="pb-5 border-b border-border/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="space-y-1">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">Projects &amp; Portfolio</h1>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Manage, edit, and reorder your portfolio deliverables and case studies.
               </p>
             </div>
-            <Link href="/admin/portfolio/new">
-              <button className="px-4 py-2 text-xs font-extrabold rounded-2xl bg-[#0056D2] text-white hover:bg-[#0044a8] transition-colors shadow-xs cursor-pointer">
-                + New Project
-              </button>
+            <Link
+              href="/admin/portfolio/new"
+              className="inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold rounded-2xl bg-[#0056D2] text-white hover:bg-[#0044a8] transition-colors shrink-0"
+            >
+              + New Project
             </Link>
           </div>
 
@@ -680,17 +680,18 @@ export default async function AdminCatchAllPage({ params }: Props) {
 
       return (
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Community &amp; Advocacy Initiatives</h1>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                Manage, edit, and drag to reorder community leadership initiatives, advocacy case studies, and volunteer programs.
+          <div className="pb-5 border-b border-border/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="space-y-1">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">Community &amp; Advocacy</h1>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Manage, edit, and reorder community leadership initiatives and volunteer programs.
               </p>
             </div>
-            <Link href="/admin/community/new">
-              <button className="px-4 py-2 text-xs font-extrabold rounded-2xl bg-[#0056D2] text-white hover:bg-[#0044a8] transition-colors shadow-xs cursor-pointer">
-                + New Community Entry
-              </button>
+            <Link
+              href="/admin/community/new"
+              className="inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold rounded-2xl bg-[#0056D2] text-white hover:bg-[#0044a8] transition-colors shrink-0"
+            >
+              + New Community Entry
             </Link>
           </div>
 
